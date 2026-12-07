@@ -1,6 +1,6 @@
 /**
  * Server-only Research Library resolution.
- * Keep Mistral / Neon / scoring out of client bundles — import this only from
+ * Keep Groq / Neon / scoring out of client bundles — import this only from
  * Server Components and Route Handlers.
  */
 import { EXAMPLE_SIGNATURES } from "@/lib/example-signatures";

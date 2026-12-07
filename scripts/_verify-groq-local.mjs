@@ -1,5 +1,5 @@
 /**
- * Secure local credential verification for P6-S7.
+ * Secure local credential verification for P6-S7 (GroqCloud).
  * Never prints the key or any fragment (no length, prefix, suffix, hash of value).
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -28,9 +28,9 @@ const PLACEHOLDER_EXACT = new Set([
 function parseKeyFromFile(text) {
   const line = text
     .split(/\r?\n/)
-    .find((l) => /^MISTRAL_API_KEY\s*=/.test(l) && !l.trimStart().startsWith("#"));
+    .find((l) => /^GROQ_API_KEY\s*=/.test(l) && !l.trimStart().startsWith("#"));
   if (!line) return { found: false, value: "" };
-  let raw = line.replace(/^MISTRAL_API_KEY\s*=\s*/, "").trim();
+  let raw = line.replace(/^GROQ_API_KEY\s*=\s*/, "").trim();
   if (
     (raw.startsWith('"') && raw.endsWith('"')) ||
     (raw.startsWith("'") && raw.endsWith("'"))
@@ -63,7 +63,7 @@ if (existsSync(envPath)) {
   parsed = parseKeyFromFile(readFileSync(envPath, "utf8"));
 }
 
-pass("key-present", parsed.found, parsed.found ? "MISTRAL_API_KEY line found" : "MISTRAL_API_KEY line missing");
+pass("key-present", parsed.found, parsed.found ? "GROQ_API_KEY line found" : "GROQ_API_KEY line missing");
 pass(
   "key-nonempty",
   parsed.found && parsed.value.trim().length > 0,
@@ -89,17 +89,17 @@ const combined = `${loadCheck.stdout || ""}\n${loadCheck.stderr || ""}`;
 const jsonLine = combined
   .split(/\r?\n/)
   .map((l) => l.trim())
-  .find((l) => l.startsWith("{") && l.includes("mistralPresent"));
+  .find((l) => l.startsWith("{") && l.includes("groqPresent"));
 
 if (jsonLine) {
   try {
     const j = JSON.parse(jsonLine);
-    loadOk = Boolean(j.loaded && j.mistralPresent && j.notPlaceholder);
+    loadOk = Boolean(j.loaded && j.groqPresent && j.notPlaceholder);
     pass(
       "runner-loads-env",
       loadOk,
       loadOk
-        ? "loadEnvLocal + mistralKeyPresent succeeded (no secret logged)"
+        ? "loadEnvLocal + groqKeyPresent succeeded (no secret logged)"
         : "loader ran but key still unavailable or placeholder-like"
     );
   } catch {

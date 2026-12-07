@@ -2,7 +2,7 @@
  * P6-S7 live AI QA — infrastructure always; live model calls on demand only.
  *
  * CI / default: validates adapters, context restrictions, JSON parsing, BLOCKED-without-key.
- * Live seed eval: GRYPS_QA_LIVE=1 GRYPS_QA_LIVE_APPROVE=1 + MISTRAL_API_KEY
+ * Live seed eval: GRYPS_QA_LIVE=1 GRYPS_QA_LIVE_APPROVE=1 + GROQ_API_KEY
  *
  * Never modifies live GRYPS application sources. Never commits.
  */
@@ -64,11 +64,15 @@ async function main(): Promise<void> {
     "Agent A/B/C mapping"
   );
 
-  const resolved = resolveLiveProvider({ prefer: "mistral" });
+  const resolved = resolveLiveProvider();
   console.log("Provider availability:");
   for (const a of resolved.availability) {
     console.log(`  ${a.provider}: available=${a.available}${a.reason ? ` (${a.reason})` : ""}`);
   }
+  assert(
+    resolved.availability.every((a) => a.provider === "groq"),
+    "Groq is the only live provider id"
+  );
 
   // Mock mode still works
   const mock = createQaProvider("mock");
@@ -143,7 +147,7 @@ async function main(): Promise<void> {
         },
       ],
     }),
-    { provider: "mistral", model: "mistral-small-latest" }
+    { provider: "groq", model: "openai/gpt-oss-20b" }
   );
   assert(good.ok && good.findings.length === 1, "accept well-formed finding");
 
@@ -225,7 +229,7 @@ async function main(): Promise<void> {
     writeLiveStatusReport({
       liveExecuted: false,
       reason:
-        "Credentials or approval flags missing — set MISTRAL_API_KEY via environment (never commit), GRYPS_QA_LIVE=1, GRYPS_QA_LIVE_APPROVE=1",
+        "Credentials or approval flags missing — set GROQ_API_KEY via environment (never commit), GRYPS_QA_LIVE=1, GRYPS_QA_LIVE_APPROVE=1",
       rows: [],
       provider: resolved.availability,
     });

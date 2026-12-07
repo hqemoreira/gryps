@@ -40,7 +40,7 @@ Technologies this repo actually uses:
 - **CSS custom properties** + Tailwind CSS v4 (PostCSS layer)
 - Deterministic Signature engine **v0.4** (`lib/deterministic-score.ts`)
 - **MapLibre GL** (+ Leaflet on legacy signatures map) · key-free Esri raster basemap
-- **Neon** Postgres (EU) · **Mistral** (optional recommendation prose) · **Resend** (unlock email)
+- **Neon** Postgres (EU) · **GroqCloud** (optional recommendation prose / Mimir / live QA) · **Resend** (unlock email)
 - **Vercel** Analytics · deploy on Vercel
 
 ## Local development
@@ -67,7 +67,8 @@ Set via Vercel CLI / dashboard — never commit secrets. See [`.env.example`](./
 | Variable              | Purpose                                                |
 | --------------------- | ------------------------------------------------------ |
 | `NEON_DATABASE_URL`   | Postgres (signatures / submissions / contact / unlock) |
-| `MISTRAL_API_KEY`     | Optional Advisor recommendation prose                  |
+| `GROQ_API_KEY`        | Optional Advisor prose + Mimir + live QA               |
+| `GROQ_MODEL`          | Optional; default `openai/gpt-oss-20b`                 |
 | `RESEND_API_KEY`      | Unlock / contact email                                 |
 | `RESEND_FROM`         | Verified Resend from-address (optional)                |
 | `NEXT_PUBLIC_APP_URL` | Canonical origin for magic links (optional)            |

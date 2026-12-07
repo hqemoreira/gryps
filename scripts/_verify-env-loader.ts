@@ -1,7 +1,7 @@
 /**
  * Presence-only loader check. Never prints secret values.
  */
-import { loadEnvLocal, mistralKeyPresent } from "../lib/qa/live/load-env-local";
+import { loadEnvLocal, groqKeyPresent } from "../lib/qa/live/load-env-local";
 
 const PLACEHOLDERS = new Set([
   "",
@@ -19,8 +19,8 @@ const PLACEHOLDERS = new Set([
 ]);
 
 const r = loadEnvLocal();
-const present = mistralKeyPresent();
-const v = (process.env.MISTRAL_API_KEY ?? "").trim();
+const present = groqKeyPresent();
+const v = (process.env.GROQ_API_KEY ?? "").trim();
 const placeholder =
   PLACEHOLDERS.has(v.toLowerCase()) ||
   /^\$\{?[A-Z0-9_]+\}?$/.test(v) ||
@@ -30,7 +30,7 @@ const placeholder =
 process.stdout.write(
   JSON.stringify({
     loaded: r.loaded,
-    mistralPresent: present,
+    groqPresent: present,
     notPlaceholder: present && !placeholder,
   }) + "\n"
 );

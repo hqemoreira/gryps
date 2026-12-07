@@ -5,10 +5,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HERO_DEMO_GRADE, HERO_DEMO_SCORE } from "../lib/hero-demo";
-import { loadEnvLocal, mistralKeyPresent } from "../lib/qa/live/load-env-local";
+import { loadEnvLocal, groqKeyPresent } from "../lib/qa/live/load-env-local";
 import { runLiveQaOrchestrator } from "../lib/qa/live/live-orchestrator";
 import { LIVE_P6_S7_AGENTS } from "../lib/qa/live/prompts";
-import { MISTRAL_DEFAULT_QA_MODEL } from "../lib/qa/live/providers/mistral";
+import { GROQ_DEFAULT_QA_MODEL } from "../lib/qa/live/providers/groq";
 import { createDevelopmentTask } from "../lib/qa/task-definition";
 
 async function main(): Promise<void> {
@@ -17,8 +17,8 @@ async function main(): Promise<void> {
     console.error("FAIL: homepage regression must remain 83 · B");
     process.exit(1);
   }
-  if (!mistralKeyPresent()) {
-    console.error("FAIL: MISTRAL_API_KEY not available (presence-only check)");
+  if (!groqKeyPresent()) {
+    console.error("FAIL: GROQ_API_KEY not available (presence-only check)");
     process.exit(1);
   }
 
@@ -32,7 +32,7 @@ async function main(): Promise<void> {
     objective:
       "Controlled first live QA evaluation of a clean isolated fixture (no live app defects).",
     description:
-      "Three independent Mistral reviewers inspect only the provided clean sandbox context. Agents are read-only.",
+      "Three independent GroqCloud reviewers inspect only the provided clean sandbox context. Agents are read-only.",
     scope: ["docs/methodology/qa-fixtures/seeded-defects/SD-00-clean/"],
     exclusions: [
       "lib/deterministic-score.ts",
@@ -57,7 +57,7 @@ async function main(): Promise<void> {
     forceLive: true,
     batchMode: false,
     sandboxRoot,
-    model: MISTRAL_DEFAULT_QA_MODEL,
+    model: GROQ_DEFAULT_QA_MODEL,
     protectedBoundaryStatus: "verified",
     baseline: {
       branch: "development/phase-4-evidence-integrity",
@@ -135,7 +135,7 @@ async function main(): Promise<void> {
       reason: a.reason,
       modelDefault: a.modelDefault,
     })),
-    modelRequested: MISTRAL_DEFAULT_QA_MODEL,
+    modelRequested: GROQ_DEFAULT_QA_MODEL,
     decision: report.decision,
     decisionRationale: report.decisionRationale,
     liveAgentsExecuted: report.liveAgentsExecuted,

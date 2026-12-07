@@ -1,9 +1,10 @@
 /**
- * Generic OpenAI-compatible Chat Completions HTTP adapter (P6-S7).
- * No OpenAI SDK dependency — raw fetch only.
- * Enabled only when GRYPS_QA_OPENAI_COMPAT_BASE_URL + API key env are set.
- * Does not invent vendor endpoints; caller supplies base URL.
+ * GroqCloud live QA adapter (Phase-4 / P6-S7).
+ * OpenAI-compatible Chat Completions via fetch — no SDK.
+ * Aligns with lib/llm.ts (GROQ_API_KEY, default openai/gpt-oss-20b).
+ * Supports response_format json_object for structured reviewer output.
  */
+import { DEFAULT_MODEL, getGroqApiKey, GROQ_URL, LLM_MODEL } from "@/lib/llm";
 import type {
   ChatCompletionRequest,
   ChatCompletionResult,
@@ -11,43 +12,37 @@ import type {
   ProviderAvailability,
 } from "@/lib/qa/live/providers/types";
 
-export class OpenAiCompatibleLiveProvider implements LiveModelProvider {
-  readonly id = "openai_compatible" as const;
-  readonly displayName = "OpenAI-compatible HTTP";
-  private readonly baseUrl: string | undefined;
-  private readonly apiKey: string | undefined;
+export const GROQ_DEFAULT_QA_MODEL = LLM_MODEL || DEFAULT_MODEL;
+
+/** Approximate public list prices for cost ceilings (informational; verify before batch spend). */
+export const GROQ_OSS_20B_COST_PER_1M = {
+  inputUsd: 0.1,
+  outputUsd: 0.5,
+  basis: "openai/gpt-oss-20b approximate public list on GroqCloud (verify current pricing before batch)",
+};
+
+export class GroqLiveProvider implements LiveModelProvider {
+  readonly id = "groq" as const;
+  readonly displayName = "GroqCloud";
+  private readonly apiKey: string | null;
   private readonly defaultModel: string;
 
-  constructor(options?: { baseUrl?: string; apiKey?: string; defaultModel?: string }) {
-    this.baseUrl = options?.baseUrl ?? process.env.GRYPS_QA_OPENAI_COMPAT_BASE_URL ?? undefined;
-    this.apiKey =
-      options?.apiKey ??
-      process.env.GRYPS_QA_OPENAI_COMPAT_API_KEY ??
-      process.env.OPENAI_API_KEY ??
-      undefined;
-    this.defaultModel =
-      options?.defaultModel ?? process.env.GRYPS_QA_OPENAI_COMPAT_MODEL ?? "gpt-4o-mini";
+  constructor(options?: { apiKey?: string; defaultModel?: string }) {
+    this.apiKey = options?.apiKey?.trim() || getGroqApiKey();
+    this.defaultModel = options?.defaultModel ?? GROQ_DEFAULT_QA_MODEL;
   }
 
   checkAvailability(): ProviderAvailability {
-    if (!this.baseUrl?.trim()) {
+    if (!this.apiKey) {
       return {
-        provider: "openai_compatible",
+        provider: "groq",
         available: false,
-        reason: "GRYPS_QA_OPENAI_COMPAT_BASE_URL not set",
-        modelDefault: this.defaultModel,
-      };
-    }
-    if (!this.apiKey?.trim()) {
-      return {
-        provider: "openai_compatible",
-        available: false,
-        reason: "OpenAI-compatible API key not set",
+        reason: "GROQ_API_KEY not set in process environment",
         modelDefault: this.defaultModel,
       };
     }
     return {
-      provider: "openai_compatible",
+      provider: "groq",
       available: true,
       modelDefault: this.defaultModel,
     };
@@ -55,17 +50,17 @@ export class OpenAiCompatibleLiveProvider implements LiveModelProvider {
 
   async complete(req: ChatCompletionRequest): Promise<ChatCompletionResult> {
     const avail = this.checkAvailability();
-    if (!avail.available) throw new Error(avail.reason ?? "OpenAI-compatible unavailable");
-
+    if (!avail.available) {
+      throw new Error(avail.reason ?? "Groq provider unavailable");
+    }
     const model = req.model || this.defaultModel;
     const timeoutMs = req.timeoutMs ?? 60_000;
-    const url = `${this.baseUrl!.replace(/\/$/, "")}/chat/completions`;
     const t0 = Date.now();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
-      const res = await fetch(url, {
+      const res = await fetch(GROQ_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -96,11 +91,11 @@ export class OpenAiCompatibleLiveProvider implements LiveModelProvider {
         error?: { message?: string };
       };
       if (!res.ok) {
-        throw new Error(body.error?.message ?? `HTTP ${res.status}`);
+        throw new Error(body.error?.message ?? `Groq HTTP ${res.status}`);
       }
       const content = body.choices?.[0]?.message?.content ?? "";
       return {
-        provider: "openai_compatible",
+        provider: "groq",
         model: body.model ?? model,
         content,
         finishReason: body.choices?.[0]?.finish_reason,
@@ -115,6 +110,11 @@ export class OpenAiCompatibleLiveProvider implements LiveModelProvider {
         requestId: body.id,
         rawExcerpt: content.slice(0, 500),
       };
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        throw new Error(`Groq timeout after ${timeoutMs}ms`);
+      }
+      throw err;
     } finally {
       clearTimeout(timer);
     }

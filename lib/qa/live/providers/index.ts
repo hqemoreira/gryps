@@ -1,5 +1,4 @@
-import { MistralLiveProvider, MISTRAL_DEFAULT_QA_MODEL } from "@/lib/qa/live/providers/mistral";
-import { OpenAiCompatibleLiveProvider } from "@/lib/qa/live/providers/openai-compatible";
+import { GroqLiveProvider, GROQ_DEFAULT_QA_MODEL } from "@/lib/qa/live/providers/groq";
 import type {
   LiveModelProvider,
   LiveProviderId,
@@ -7,35 +6,20 @@ import type {
 } from "@/lib/qa/live/providers/types";
 
 export type { LiveModelProvider, LiveProviderId, ProviderAvailability };
-export { MistralLiveProvider, MISTRAL_DEFAULT_QA_MODEL, OpenAiCompatibleLiveProvider };
-
-export type ResolveProviderOptions = {
-  /** Prefer mistral | openai_compatible | auto */
-  prefer?: "mistral" | "openai_compatible" | "auto";
-};
+export { GroqLiveProvider, GROQ_DEFAULT_QA_MODEL };
 
 /**
- * Resolve the first available configured provider.
- * Does not invent availability — checks env/credentials only.
+ * Resolve the sole live inference provider (GroqCloud).
+ * No Mistral / OpenAI-compatible fallback — missing key ⇒ unavailable.
  */
-export function resolveLiveProvider(options: ResolveProviderOptions = {}): {
+export function resolveLiveProvider(): {
   provider: LiveModelProvider | null;
   availability: ProviderAvailability[];
 } {
-  const mistral = new MistralLiveProvider();
-  const openaiCompat = new OpenAiCompatibleLiveProvider();
-  const availability = [mistral.checkAvailability(), openaiCompat.checkAvailability()];
-
-  const prefer = options.prefer ?? "auto";
-  const order: LiveModelProvider[] =
-    prefer === "openai_compatible"
-      ? [openaiCompat, mistral]
-      : prefer === "mistral"
-        ? [mistral, openaiCompat]
-        : [mistral, openaiCompat];
-
-  for (const p of order) {
-    if (p.checkAvailability().available) return { provider: p, availability };
+  const groq = new GroqLiveProvider();
+  const availability = [groq.checkAvailability()];
+  if (groq.checkAvailability().available) {
+    return { provider: groq, availability };
   }
   return { provider: null, availability };
 }

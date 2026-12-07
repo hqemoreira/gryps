@@ -206,7 +206,7 @@ export async function runLiveP6S7Reviewers(options: {
   const controls = options.controls ?? DEFAULT_LIVE_COST_CONTROLS;
   const budget = new LiveExecutionBudget(controls);
   const avail = options.provider.checkAvailability();
-  const model = options.model ?? avail.modelDefault ?? "mistral-small-latest";
+  const model = options.model ?? avail.modelDefault ?? "openai/gpt-oss-20b";
   const outcomes: LiveAgentOutcome[] = [];
 
   // Agent A then B independently

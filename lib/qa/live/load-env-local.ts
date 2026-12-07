@@ -40,7 +40,7 @@ export function loadEnvLocal(cwd: string = process.cwd()): {
 }
 
 /** Presence-only — never returns or logs the secret value. */
-export function mistralKeyPresent(): boolean {
-  const v = process.env.MISTRAL_API_KEY;
+export function groqKeyPresent(): boolean {
+  const v = process.env.GROQ_API_KEY;
   return typeof v === "string" && v.trim().length > 0;
 }

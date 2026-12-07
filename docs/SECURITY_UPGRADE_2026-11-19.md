@@ -24,7 +24,7 @@ References: [Oct 14 2026 security update](https://nextjs.org/blog/nextjs-securit
 | --- | --- | --- |
 | `next` | ^16.4.0 (resolved 16.4.0) | **16.4.6** (exact) |
 | `eslint-config-next` | ^16.4.0 | **16.4.6** (exact) |
-| `zod` (override) | 4.4.3 (transitive via `@mistralai/mistralai`) | **4.6.7** |
+| `zod` (override) | 4.4.3 (transitive via `(retired-provider-sdk)`) | **4.6.7** |
 
 Unchanged: `react` / `react-dom` **19.3.0**, Vercel config (`vercel.json` empty `{}`), App Router usage. No major framework migration.
 

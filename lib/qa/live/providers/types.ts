@@ -1,9 +1,9 @@
 /**
- * Multi-provider chat interfaces for live QA (P6-S7).
- * Verified against Mistral Chat Completions + JSON mode docs.
+ * Live QA chat interfaces (P6-S7).
+ * GroqCloud OpenAI-compatible Chat Completions + JSON object mode.
  */
 
-export type LiveProviderId = "mistral" | "openai_compatible" | "unavailable";
+export type LiveProviderId = "groq" | "unavailable";
 
 export type ChatMessage = {
   role: "system" | "user" | "assistant";
@@ -15,7 +15,7 @@ export type ChatCompletionRequest = {
   messages: ChatMessage[];
   temperature?: number;
   maxTokens?: number;
-  /** When true, request JSON object mode (Mistral response_format json_object). */
+  /** When true, request JSON object mode (response_format json_object). */
   jsonObject?: boolean;
   timeoutMs?: number;
 };

@@ -72,3 +72,14 @@ next-env.d.ts
 .qa/
 # Note: do not add a blanket `.env*` here — it would override `!.env.example` above.
 # `.env` / `.env.*` already cover `.env.local` and Vercel pull artifacts.
+
+# Local audit / sprint dumps (Batch 1 · A2) — generated artefacts only.
+# Do NOT ignore Phase 5 local-only engagement markdown (keep visible as ??).
+# Do NOT ignore docs/development/ masters or methodology sources.
+docs/methodology/_p6-s12-*.log
+scripts/_sprint5-comparison-out.json
+scripts/_sprint5-historical-inputs.json
+/{}
+
+# Local experiment-record working directory (Batch 2.1) — runtime JSON only
+.gryps-experiments/

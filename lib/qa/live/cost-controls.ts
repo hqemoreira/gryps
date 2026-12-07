@@ -1,7 +1,7 @@
 /**
  * Cost and execution controls for live QA (P6-S7).
  */
-import { MISTRAL_SMALL_COST_PER_1M } from "@/lib/qa/live/providers/mistral";
+import { GROQ_OSS_20B_COST_PER_1M } from "@/lib/qa/live/providers/groq";
 import type { ChatCompletionUsage, CostEstimate } from "@/lib/qa/live/providers/types";
 
 export type LiveCostControls = {
@@ -57,7 +57,7 @@ export class LiveExecutionBudget {
 
   recordCall(usage: ChatCompletionUsage | undefined, label: string): CostEstimate {
     this.calls += 1;
-    const estimate = estimateMistralSmallCost(usage);
+    const estimate = estimateGroqQaCost(usage);
     this.estimatedUsd += estimate.estimatedUsd;
     this.logs.push(
       `${new Date().toISOString()} ${label} tokens=${usage?.totalTokens ?? "?"} ~$${estimate.estimatedUsd.toFixed(5)}`
@@ -66,16 +66,16 @@ export class LiveExecutionBudget {
   }
 }
 
-export function estimateMistralSmallCost(usage?: ChatCompletionUsage): CostEstimate {
+export function estimateGroqQaCost(usage?: ChatCompletionUsage): CostEstimate {
   const prompt = usage?.promptTokens ?? 0;
   const completion = usage?.completionTokens ?? 0;
   const estimatedUsd =
-    (prompt / 1_000_000) * MISTRAL_SMALL_COST_PER_1M.inputUsd +
-    (completion / 1_000_000) * MISTRAL_SMALL_COST_PER_1M.outputUsd;
+    (prompt / 1_000_000) * GROQ_OSS_20B_COST_PER_1M.inputUsd +
+    (completion / 1_000_000) * GROQ_OSS_20B_COST_PER_1M.outputUsd;
   return {
     currency: "USD",
     estimatedUsd,
-    basis: MISTRAL_SMALL_COST_PER_1M.basis,
+    basis: GROQ_OSS_20B_COST_PER_1M.basis,
   };
 }
 

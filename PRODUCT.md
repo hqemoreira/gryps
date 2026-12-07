@@ -23,7 +23,7 @@ On the Advisor (`/#advisor`): enter coordinates + operational profile → genera
 
 ## Constraints
 
-- Stack: Next.js, Neon, MapLibre, optional Mistral
+- Stack: Next.js, Neon, MapLibre, optional GroqCloud
 - Brand: polar / ops console — dark surfaces, Space Grotesk + JetBrains Mono, ice-blue accents
 - Non-goals: customer deployments, SLAs, live RF monitoring, procurement advice, SaaS billing
 - Commercial status: non-commercial learning / hiring proof

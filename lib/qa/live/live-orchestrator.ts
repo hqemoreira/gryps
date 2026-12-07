@@ -83,7 +83,7 @@ export async function runLiveQaOrchestrator(
   options: LiveOrchestratorOptions = {}
 ): Promise<LiveOrchestratorResult> {
   loadEnvLocal();
-  const resolved = resolveLiveProvider({ prefer: "mistral" });
+  const resolved = resolveLiveProvider();
   const provider = options.provider ?? resolved.provider;
 
   if (!options.forceLive && !liveExecutionRequested()) {
@@ -109,7 +109,7 @@ export async function runLiveQaOrchestrator(
       task,
       options,
       resolved.availability,
-      "No live provider available — configure MISTRAL_API_KEY (or OpenAI-compatible env)"
+      "No live provider available — configure GROQ_API_KEY"
     );
   }
 

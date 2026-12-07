@@ -2,7 +2,7 @@
 
 /** Bump when scoring rules change. Monitoring diffs this field. */
 export const MODEL_VERSION = "gryps-signature-v0.4";
-/** Numeric score authority — Mistral is optional prose only */
+/** Numeric score authority — Groq is optional prose / Mimir only */
 export const SCORING_ENGINE = "deterministic-v0.4";
 /** User-facing engine tag (spaced middle dots; matches page chrome). */
 export const SCORING_ENGINE_DISPLAY = "deterministic · v0.4";

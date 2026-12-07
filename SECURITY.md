@@ -30,7 +30,7 @@ In scope (examples):
 
 Out of scope (examples):
 
-- Denial of service against third-party APIs (Neon, Mistral, Resend, Vercel)
+- Denial of service against third-party APIs (Neon, GroqCloud, Resend, Vercel)
 - Issues that require already-compromised cloud credentials
 - Social engineering of the operator’s personal accounts
 
@@ -39,13 +39,13 @@ Out of scope (examples):
 - Never commit API keys, tokens, service-account JSON, or live connection strings.
 - Use `.env.local` locally (gitignored) and platform secret stores (Vercel / GitHub Actions) for deployed environments.
 - Placeholders only in [`.env.example`](./.env.example).
-- Required runtime secrets: `NEON_DATABASE_URL`, optional `MISTRAL_API_KEY`, `RESEND_API_KEY` / `RESEND_FROM`.
+- Required runtime secrets: `NEON_DATABASE_URL`, optional `GROQ_API_KEY`, `RESEND_API_KEY` / `RESEND_FROM`.
 - SEO ops scripts may use Google credentials under `~/.config/gryps/` (never under the repo tree).
 
 ## Application notes
 
 - GRYPS is a **non-commercial research prototype**. Advisor runs may store abbreviated assessments and optional email for unlock — treat as personal data under GDPR-style minimization.
-- Deterministic Signature scores are not AI-generated; optional Mistral prose must not invent availability %, SLAs, or live telemetry.
+- Deterministic Signature scores are not AI-generated; optional Groq prose must not invent availability %, SLAs, or live telemetry.
 - Rate limiting on `/api/advise` is soft / prototype-grade — not a hardened edge WAF.
 
 ## Dependency updates
