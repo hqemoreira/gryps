@@ -14,7 +14,7 @@
 - **Landing:** Arctic ops-console composition — sticky Signature card, polar atmosphere around (not through) the Signature, GrypsMark footer lockup.
 - **Legal chrome:** Terms/Privacy at `/terms` and `/privacy` — labeled non-commercial R&D — not multi-section commercial “Legal”.
 - **Monitoring:** versioning fields support future T0/T1 comparison; live drift alerting is **not** productized. No freemium / free-trial CTAs. Prototype line: Research prototype · Non-commercial · Model-based analysis.
-- **Claims:** Confidence = assessment/data-basis confidence (not availability %). Provider orbital notes = reference / model commentary (not SLA). Optional Mistral prose must not invent availability %, precise latency SLAs, or live telemetry.
+- **Claims:** Confidence = assessment/data-basis confidence (not availability %). Provider orbital notes = reference / model commentary (not SLA). Optional GroqCloud prose must not invent availability %, precise latency SLAs, or live telemetry.
 - **Research Library:** Curated 8–12 named assessments at `/research` — not customer cases. Catalog in `lib/research-library.ts`.
 - **Language:** Prefer Research / Prototype / Experimental / Assessment / Methodology / Evidence / Scenario / Intelligence. Avoid Buy / Get a quote / For customers / Our solution / Book a consultation / Enterprise plans.
 - **Deferred commercial (internal — do not build now; do not publish as a public checklist):** payments, subscriptions, customer billing, sales CRM, commercial lead capture, customer contracts, paid reports, customer onboarding, team collaboration, commercial API, marketplace, advertising.
@@ -410,7 +410,8 @@ changes in this product repo.
 | Key                   | Used in                                                                    | Purpose                                                                                                                                                                                                                      |
 | --------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEON_DATABASE_URL`   | `api/advise/*`, `lib/signatures-db.ts`, `api/notify/verify`, `api/contact` | Neon PostgreSQL connection string                                                                                                                                                                                            |
-| `MISTRAL_API_KEY`     | `lib/scoring.ts`                                                           | Optional Mistral recommendation prose                                                                                                                                                                                        |
+| `GROQ_API_KEY`        | `lib/scoring.ts`, `app/api/mimir/chat/route.ts`                             | Optional GroqCloud recommendation prose + Mimir                                                                                                                                                                              |
+| `GROQ_MODEL`          | `lib/llm.ts`                                                               | Optional; default `openai/gpt-oss-20b`                                                                                                                                                                                       |
 | `RESEND_API_KEY`      | `lib/mail.ts`                                                              | Send unlock confirmation emails (magic link)                                                                                                                                                                                 |
 | `RESEND_FROM`         | `lib/mail.ts`                                                              | From address on a **verified** Resend domain you own (do not publish a brand inbox until DNS + mailbox exist). Until verified, Resend only delivers to the Resend account owner and rejects arbitrary test recipients. |
 | `NEXT_PUBLIC_APP_URL` | `lib/mail.ts`                                                              | Canonical site origin for magic-link URLs (prefer over Vercel preview host)                                                                                                                                                  |
@@ -439,7 +440,7 @@ Manual unlock tests: use a mailbox you control on a verified domain, or the on-p
 - Use a typographic em dash (`—`) for parenthetical breaks and paired asides in
   both EN and FI product copy. Do not use ASCII `--` or spaced hyphen pairs.
 - Keep product and feature names in English in both locales when intentional
-  (GRYPS, Resilience Signature, Connectivity Advisor, Capacity Map, Mistral).
+  (GRYPS, Resilience Signature, Connectivity Advisor, Capacity Map, GroqCloud).
 - UI languages are **EN and FI only** — no third language.
 - Prefer natural Finnish over calques (e.g. `alusta` / `palvelu`, not `platformin`).
 
@@ -472,7 +473,7 @@ legal pages (footer-linked; route group `app/(prototype)/`). Both locales must s
 - Plain, short notices — not multi-section commercial T&Cs
 - Operator: Henrique Moreira · Espoo, Finland · public contact via `/terms` form only (no published personal inbox on the product)
 - Non-commercial research / demonstration prototype — no company, no revenue, no sale
-- AI processing disclosed: **Mistral** (+ Vercel hosting) for demonstration Resilience Signature
+- AI processing disclosed: **GroqCloud** (+ Vercel hosting) for optional prose / Mimir; scores remain deterministic
 - No marketing tracking / analytics cookies claimed in Privacy
 - Optional email only when the user requests full-assessment unlock / save / updates; confirmation via magic link (Resend). Deletion via Terms contact form
 - Point-of-exposure UI: `[AI]` badge remains on Advisor outputs; Terms link is `/terms`

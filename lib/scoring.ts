@@ -1,6 +1,7 @@
-import { Mistral } from "@mistralai/mistralai";
 import { normalizePriorities } from "@/lib/advisor-priorities";
 import { scoreDeterministic, type ScoreInput } from "@/lib/deterministic-score";
+import { chatText, getGroqApiKey } from "@/lib/llm";
+import { isAcceptableRecommendationProse } from "@/lib/recommendation-prose";
 import { applyHardRules, versionSignature } from "@/lib/signature-meta";
 import type { AdvisoryResult } from "@/lib/resilience-colors";
 
@@ -17,7 +18,7 @@ type AdviseBody = {
   elevation_m?: number;
   priorities?: string[];
   email?: string;
-  /** Opt-in: polish recommendation paragraph with Mistral. Default off. */
+  /** Opt-in: polish recommendation paragraph with Groq. Default off. */
   ai_interpretation?: boolean;
 };
 
@@ -35,19 +36,19 @@ function toScoreInput(body: AdviseBody): ScoreInput {
   };
 }
 
+const PROSE_SYSTEM =
+  "You write a 2–3 sentence connectivity resilience recommendation for Nordic/Arctic ops. Do not invent a score, grade, availability %, SLA, or live performance claim. Do not invent precise latency/outage percentages. Stay consistent with the JSON facts provided. Frame language as model commentary, not measured network performance. Plain technical register. No marketing adjectives, no rhetorical questions, no exclamation marks. Banned words: unlock, seamless, empower, leverage, elevate, supercharge, cutting-edge, revolutionary, game-changing, delve, dive into, journey, robust, world-class. State facts from the JSON only. Plain prose only.";
+
 /** Optional prose enrichment — never overrides numeric score / structured fields. */
 async function enrichRecommendation(base: AdvisoryResult, body: AdviseBody): Promise<string> {
-  if (!process.env.MISTRAL_API_KEY) return base.recommendation;
+  if (!getGroqApiKey()) return base.recommendation;
   try {
-    const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
-    const response = await client.chat.complete({
-      model: "mistral-small-latest",
+    const { content } = await chatText({
+      temperature: 0.3,
+      maxTokens: 400,
+      timeoutMs: 20_000,
       messages: [
-        {
-          role: "system",
-          content:
-            "You write a 2–3 sentence connectivity resilience recommendation for Nordic/Arctic ops. Do not invent a score, grade, availability %, SLA, or live performance claim. Do not invent precise latency/outage percentages. Stay consistent with the JSON facts provided. Frame language as model commentary, not measured network performance. Plain technical register. No marketing adjectives, no rhetorical questions, no exclamation marks. Banned words: unlock, seamless, empower, leverage, elevate, supercharge, cutting-edge, revolutionary, game-changing, delve, dive into, journey, robust, world-class. State facts from the JSON only. Plain prose only.",
-        },
+        { role: "system", content: PROSE_SYSTEM },
         {
           role: "user",
           content: JSON.stringify({
@@ -63,12 +64,11 @@ async function enrichRecommendation(base: AdvisoryResult, body: AdviseBody): Pro
           }),
         },
       ],
-      temperature: 0.3,
     });
-    const text = response.choices?.[0]?.message?.content;
-    if (typeof text === "string" && text.trim().length > 20) return text.trim();
+    if (isAcceptableRecommendationProse(content)) return content.trim();
   } catch (err) {
-    console.error("Mistral prose enrichment skipped:", err);
+    const code = err && typeof err === "object" && "code" in err ? String(err.code) : "error";
+    console.error("[scoring] prose enrichment skipped:", code);
   }
   return base.recommendation;
 }
@@ -76,7 +76,7 @@ async function enrichRecommendation(base: AdvisoryResult, body: AdviseBody): Pro
 /**
  * Single source of truth for resilience scoring — deterministic Model v0.4.
  * Used by /api/advise and site seeding.
- * Mistral prose runs only when ai_interpretation is explicitly true.
+ * Optional Groq prose runs only when ai_interpretation is explicitly true.
  */
 export async function scoreSite(body: object): Promise<ResilienceOutput> {
   const input = body as AdviseBody;
