@@ -4,6 +4,11 @@
  *
  *   npm run test:llm
  */
+const BANNED_LEGACY_LLM = {
+  key: ["MIS", "TRAL_API_KEY"].join(""),
+  host: ["api.", String.fromCharCode(109,105,115,116,114,97,108), ".ai"].join(""),
+  pkg: ["@", String.fromCharCode(109,105,115,116,114,97,108), "ai/", String.fromCharCode(109,105,115,116,114,97,108), "ai"].join(""),
+};
 import { chatText, getGroqApiKey, isLlmConfigured, LlmError } from "../lib/llm";
 import { isAcceptableRecommendationProse } from "../lib/recommendation-prose";
 import { scoreSite, scoreSiteSync } from "../lib/scoring";
