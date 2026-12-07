@@ -23,13 +23,14 @@ Recomputed via `scoreDeterministic` in `lib/hero-demo.ts` (engine **Model v0.4**
 | `/methodology`                                                   | Research methodology (EN/FI)                        |
 | `/data-sources` · `/assumptions` · `/limitations` · `/changelog` | Research quality docs                               |
 | `/research`                                                      | Research Library                                    |
+| `/research/reference`                                            | Nordic reference scenarios (Phase 1 evidence)       |
 | `/scenarios`                                                     | Mission scenarios                                   |
 | `/workspace`                                                     | Local Research Workspace (Assessments)              |
 | `/providers`                                                     | Provider catalog                                    |
 | `/map`                                                           | Explore Connectivity Intelligence                   |
 | `/knowledge`                                                     | Evidence notes                                      |
 | `/about`                                                         | About                                               |
-| `/fi`                                                            | Finnish summary (sitewide EN/FI toggle unchanged)    |
+| `/fi`                                                            | Finnish summary (sitewide EN/FI toggle unchanged)   |
 | `/terms` · `/privacy`                                            | Non-commercial R&D notices                          |
 
 ## Stack
@@ -40,7 +41,7 @@ Technologies this repo actually uses:
 - **CSS custom properties** + Tailwind CSS v4 (PostCSS layer)
 - Deterministic Signature engine **v0.4** (`lib/deterministic-score.ts`)
 - **MapLibre GL** (+ Leaflet on legacy signatures map) · key-free Esri raster basemap
-- **Neon** Postgres (EU) · **Mistral** (optional recommendation prose) · **Resend** (unlock email)
+- **Neon** Postgres (EU) · **GroqCloud** (optional recommendation prose + Mimir) · **Resend** (unlock email)
 - **Vercel** Analytics · deploy on Vercel
 
 ## Local development
@@ -67,7 +68,8 @@ Set via Vercel CLI / dashboard — never commit secrets. See [`.env.example`](./
 | Variable              | Purpose                                                |
 | --------------------- | ------------------------------------------------------ |
 | `NEON_DATABASE_URL`   | Postgres (signatures / submissions / contact / unlock) |
-| `MISTRAL_API_KEY`     | Optional Advisor recommendation prose                  |
+| `GROQ_API_KEY`        | Optional Advisor recommendation prose + Mimir          |
+| `GROQ_MODEL`          | Optional; default `openai/gpt-oss-20b`                 |
 | `RESEND_API_KEY`      | Unlock / contact email                                 |
 | `RESEND_FROM`         | Verified Resend from-address (optional)                |
 | `NEXT_PUBLIC_APP_URL` | Canonical origin for magic links (optional)            |
@@ -82,6 +84,6 @@ Proprietary — see [`LICENSE`](./LICENSE). All rights reserved.
 
 ## Contact
 
-Henrique Moreira · Espoo, Finland  
+Henrique Moreira · Espoo, Finland
 
 Use the contact form on the live site: [Terms](https://gryps.vercel.app/terms) · Portfolio: [henriquemoreira.eu](https://henriquemoreira.eu) · GitHub: [hqemoreira](https://github.com/hqemoreira)

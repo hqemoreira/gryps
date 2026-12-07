@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Mistral } from "@mistralai/mistralai";
+import { chatText, getGroqApiKey } from "@/lib/llm";
 import { MIMIR_SYSTEM_PROMPT } from "@/lib/mimir/prompt";
 import { formatRetrievalContext, retrieveChunks } from "@/lib/mimir/retrieve";
 import { logMimirMessage } from "@/lib/mimir/log";
@@ -78,8 +78,10 @@ export async function POST(req: NextRequest) {
   const refusal =
     "That's not in my materials — see the Methodology page or contact the GRYPS team.";
 
+  const groqReady = Boolean(getGroqApiKey());
+
   // Deterministic refusal path when retrieval is weak and no API key
-  if (confidence === "low" && !process.env.MISTRAL_API_KEY) {
+  if (confidence === "low" && !groqReady) {
     await logMimirMessage({
       sessionId,
       role: "assistant",
@@ -96,9 +98,8 @@ export async function POST(req: NextRequest) {
 
   let reply = refusal;
 
-  if (process.env.MISTRAL_API_KEY) {
+  if (groqReady) {
     try {
-      const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
       const userPayload = [
         retrievalBlock,
         signatureContext ? `\nCURRENT SIGNATURE CONTEXT:\n${signatureContext}` : "",
@@ -107,23 +108,24 @@ export async function POST(req: NextRequest) {
         .filter(Boolean)
         .join("\n");
 
-      const response = await client.chat.complete({
-        model: "mistral-small-latest",
+      const { content } = await chatText({
+        temperature: 0.2,
+        maxTokens: 600,
+        timeoutMs: 30_000,
         messages: [
           { role: "system", content: MIMIR_SYSTEM_PROMPT },
           ...history.map((m) => ({ role: m.role, content: m.content })),
           { role: "user", content: userPayload },
         ],
-        temperature: 0.2,
       });
-      const text = response.choices?.[0]?.message?.content;
-      if (typeof text === "string" && text.trim().length > 0) {
-        reply = text.trim();
+      if (content.trim().length > 0) {
+        reply = content.trim();
       } else if (confidence === "low") {
         reply = refusal;
       }
     } catch (err) {
-      console.error("[mimir] chat failed:", err);
+      const code = err && typeof err === "object" && "code" in err ? String(err.code) : "error";
+      console.error("[mimir] chat failed:", code);
       reply =
         confidence === "low"
           ? refusal

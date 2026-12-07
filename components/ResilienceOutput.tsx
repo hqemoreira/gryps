@@ -107,7 +107,7 @@ const MEO_CHARS: OrbitalCharacteristics = {
 
 // Provider-name -> orbital class, for well-known REAL providers whose actual
 // architecture is publicly documented and unambiguous. Checked BEFORE the
-// type-string fallback below, since Mistral's self-reported "type" field has
+// type-string fallback below, since provider self-reported "type" field has
 // no enum constraint (lib/scoring.ts) and was observed to drift for the same
 // provider across queries (Inmarsat labeled GEO in one run, LEO in another,
 // within the same session) -- real-world provider identity is the more

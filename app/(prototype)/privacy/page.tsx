@@ -26,7 +26,7 @@ const COPY = {
       "Vercel — hosting (EU/US edge as configured by the platform).",
       "Neon Postgres (EU) — storage of demo submissions and emails you provide for unlock / notify.",
       "Resend — transactional confirmation email when you request a full assessment unlock (only if configured).",
-      "Mistral AI (EU-hosted API) — optional recommendation prose only; it never changes the deterministic score, grade, risks, or ranked providers.",
+      "GroqCloud — optional recommendation prose and Mimir assistant replies (server-side only). It never changes the deterministic score, grade, risks, or ranked providers. This prototype does not claim EU-only processing or provider training guarantees for GroqCloud.",
     ],
     retentionH: "Retention",
     retentionBody:
@@ -66,7 +66,7 @@ const COPY = {
       "Vercel — hosting (EU/US-edge alustan konfiguraation mukaan).",
       "Neon Postgres (EU) — demolähetysten ja unlock-/ilmoitussähköpostien tallennus.",
       "Resend — transactionaalinen vahvistussähköposti, kun pyydät täyden arvion avausta (jos konfiguroitu).",
-      "Mistral AI (EU-hostattu API) — vain valinnainen suositusproosa; se ei koskaan muuta determinististä pistettä, arvosanaa, riskejä tai toimittajasuosituksia.",
+      "GroqCloud — valinnainen suositusproosa ja Mimir-avustajan vastaukset (vain palvelinpuolella). Se ei koskaan muuta determinististä pistettä, arvosanaa, riskejä tai toimittajasuosituksia. Tämä prototyyppi ei väitä GroqCloudille EU-only-käsittelyä tai koulutustakuita.",
     ],
     retentionH: "Säilytys",
     retentionBody:
