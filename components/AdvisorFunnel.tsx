@@ -16,6 +16,7 @@ const COPY = {
     latency: "Typical orbital-class latency (reference)",
     why: "Model commentary",
     topRisks: "Top risks",
+    noMaterialRisks: "No material risk flags",
     teaser:
       "This is an abbreviated preview. Email only if you want the detailed assessment — evidence chain, provider comparison, risk factors, and methodology.",
     model: "Research prototype · Non-commercial · Model-based analysis",
@@ -32,6 +33,7 @@ const COPY = {
     latency: "Tyypillinen rataluokan latenssi (viite)",
     why: "Mallikommentti",
     topRisks: "Keskeiset riskit",
+    noMaterialRisks: "Ei merkittäviä riskilippuja",
     teaser:
       "Tämä on lyhennetty esikatselu. Avaa yksityiskohtainen arvio saadaksesi näyttöketjun, toimittajavertailun, riskitekijät ja menetelmän tämän Signaturen taustalla.",
     model: "Tutkimusprototyyppi · Ei-kaupallinen · Mallipohjainen analyysi",
@@ -288,27 +290,27 @@ export function InitialAssessment({
           ))}
         </div>
 
-        {topRisks.length > 0 && (
-          <div
+        <div
+          style={{
+            marginTop: 16,
+            padding: "12px 14px",
+            backgroundColor: "var(--surface2)",
+            border: "1px solid var(--border)",
+            borderRadius: 8,
+          }}
+        >
+          <p
             style={{
-              marginTop: 16,
-              padding: "12px 14px",
-              backgroundColor: "var(--surface2)",
-              border: "1px solid var(--border)",
-              borderRadius: 8,
+              fontFamily: "var(--font-data)",
+              fontSize: 9,
+              color: "var(--text-dim)",
+              letterSpacing: "0.1em",
+              marginBottom: 8,
             }}
           >
-            <p
-              style={{
-                fontFamily: "var(--font-data)",
-                fontSize: 9,
-                color: "var(--text-dim)",
-                letterSpacing: "0.1em",
-                marginBottom: 8,
-              }}
-            >
-              {t.topRisks}
-            </p>
+            {t.topRisks}
+          </p>
+          {topRisks.length > 0 ? (
             <ul style={{ margin: 0, paddingLeft: 18 }}>
               {topRisks.map((risk) => (
                 <li
@@ -336,8 +338,20 @@ export function InitialAssessment({
                 </li>
               ))}
             </ul>
-          </div>
-        )}
+          ) : (
+            <p
+              style={{
+                fontFamily: "var(--font-ui)",
+                fontSize: 13,
+                color: "var(--text-muted)",
+                lineHeight: 1.45,
+                margin: 0,
+              }}
+            >
+              {t.noMaterialRisks}
+            </p>
+          )}
+        </div>
 
         <div
           style={{

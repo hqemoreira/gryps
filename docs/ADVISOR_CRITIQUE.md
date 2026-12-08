@@ -19,6 +19,8 @@ Scope: first Advisor job only (`/#advisor`). Not a full-site redesign.
 - Initial Assessment shows two-layer composition bars (hiring clarity for Model v0.4).
 - Model version + short input hash on teaser.
 - Empty-providers amber nudge before submit.
+- Initial Assessment always shows Top risks (empty → “No material risk flags”, matching hero).
+- Provider / priority chips expose `aria-pressed` for the 60s walkthrough.
 
 ## Deferred
 

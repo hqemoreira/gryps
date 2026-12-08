@@ -1108,6 +1108,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
               <button
                 key={p.id}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => toggleProvider(p.id)}
                 style={{
                   ...chipBase,
@@ -1122,6 +1123,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
           })}
           <button
             type="button"
+            aria-pressed={providers.includes("none")}
             onClick={() => toggleProvider("none")}
             style={{
               ...chipBase,
@@ -1188,6 +1190,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
                 key={id}
                 type="button"
                 disabled={atCap}
+                aria-pressed={selected}
                 onClick={() => togglePriority(id)}
                 style={{
                   ...chipBase,
