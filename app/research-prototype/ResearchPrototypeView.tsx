@@ -17,7 +17,7 @@ const COPY = {
     intro:
       "GRYPS is an experimental research prototype exploring how geographic, operational, and connectivity data can be combined into a structured decision-support framework for remote connectivity scenarios.",
     phase:
-      "The project is currently developed for research and prototyping purposes. Commercialization and monetization are outside the current scope.",
+      "Personal reskilling project · Non-commercial research / hiring skill demo — not a product for sale · No accounts / no billing.",
     results: PROTOTYPE_RESULTS_DISCLAIMER_EN,
     areasH2: "Current research areas",
     roadmapH2: "Development roadmap",
@@ -36,7 +36,7 @@ const COPY = {
     intro:
       "GRYPS on kokeellinen tutkimusprototyyppi, joka tutkii, miten maantieteellinen, toiminnallinen ja yhteysdata voidaan yhdistää rakenteiseksi päätöstukikehykseksi etäisten yhteyksien skenaarioihin.",
     phase:
-      "Hanketta kehitetään tällä hetkellä tutkimusta ja prototypointia varten. Kaupallistaminen ja monetisaatio eivät kuulu nykyiseen laajuuteen.",
+      "Henkilökohtainen uudelleenkouluttautumisprojekti · Ei-kaupallinen tutkimus- / hiring-taitodemo — ei myynnissä · Ei tilejä / ei laskutusta.",
     results: PROTOTYPE_RESULTS_DISCLAIMER_FI,
     areasH2: "Nykyiset tutkimusalueet",
     roadmapH2: "Kehitysroadmap",

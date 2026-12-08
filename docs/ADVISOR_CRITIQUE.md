@@ -2,6 +2,8 @@
 
 Scope: first Advisor job only (`/#advisor`). Not a full-site redesign.
 
+**Focus lock:** GRYPS is the only active public build — keep polishing this path; do not start sibling products. Hiring path: [HIRING_WALKTHROUGH.md](./HIRING_WALKTHROUGH.md).
+
 ## P0 (Floor)
 
 - Focus/loading: CTA now `aria-busy` while analysing.

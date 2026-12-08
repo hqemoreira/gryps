@@ -5,7 +5,7 @@ import { METHODOLOGY_LABEL } from "@/lib/model-constants";
 export const metadata: Metadata = {
   title: `Research & Prototype — ${METHODOLOGY_LABEL} | GRYPS`,
   description:
-    "GRYPS is an experimental research prototype for remote connectivity decision support. Commercialization is outside the current scope. Indicative assessments — not procurement, certification, or engineering advice.",
+    "GRYPS is a non-commercial research / hiring skill demo for remote connectivity decision support. Not a product for sale. Indicative assessments — not procurement, certification, or engineering advice.",
   alternates: { canonical: "https://gryps.vercel.app/research-prototype" },
 };
 

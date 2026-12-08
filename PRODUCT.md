@@ -35,3 +35,14 @@ Never invent: live RF measurements, SLA %, customer logos, compliance certificat
 ## Success look
 
 Advisor first job is obvious; Model v0.4 layers visible on the teaser; same inputs reproduce the same Signature; copy stays research-prototype.
+
+## Focus lock (portfolio-wide)
+
+Portfolio showcase = GRYPS → Triangora → Morea. GRYPS is the hiring lead (hygiene first). Triangora is the allowed deep-build after GRYPS hygiene. Shelved (Velu, Grantemia, Iraun, Lycaon, DisclAI) stay frozen. No Oso / new products. Owner focus: `C:\GitHub\Projects\hqemoreira\FOCUS.md`.
+
+### Build queue (this repo)
+
+1. Harden Advisor primary job (`/#advisor` → Signature) for hiring walkthrough reliability.
+2. Keep methodology / reproducibility docs accurate for Model v0.4.
+3. Apply craft patterns (evals, evidence honesty, shared context) **here or in private FORGE** — never as a new public brand.
+4. Defer non-Advisor surfaces unless they strengthen the 60-second hiring proof.

@@ -10,6 +10,6 @@ export const PROTOTYPE_STATUS_CHIP = {
 
 /** Formal footer disclosure (authoritative full line). */
 export const PROTOTYPE_FOOTER_DISCLOSURE = {
-  en: "Non-commercial R&D research prototype · Not for sale",
-  fi: "Ei-kaupallinen T&K-tutkimusprototyyppi · Ei myynnissä",
+  en: "Personal reskilling project · Non-commercial · Not a product for sale · No accounts / no billing",
+  fi: "Henkilökohtainen uudelleenkouluttautumisprojekti · Ei-kaupallinen · Ei myynnissä · Ei tilejä / ei laskutusta",
 } as const;

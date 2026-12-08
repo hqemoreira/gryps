@@ -1,11 +1,14 @@
 # GRYPS
 
+Personal reskilling project · Non-commercial · Not a product for sale · No accounts / no billing.
+
 Non-commercial R&D / research prototype — OT connectivity resilience for Nordic–Arctic operations.
 
 Assessment-first **Resilience Signature** scoring for satellite dependency and redundancy gaps. Scores and documents; does **not** live-monitor links, sell airtime, or operate a NOC.
 
 **Live:** [https://gryps.vercel.app](https://gryps.vercel.app)  
-**Posture:** Research · Prototype · Experimental — open via the live URL (not a SaaS storefront).
+**Posture:** Research · Prototype · Experimental — open via the live URL (not a SaaS storefront).  
+**Focus:** Hiring lead + hygiene first; Triangora deep-build next — walkthrough in [`docs/HIRING_WALKTHROUGH.md`](./docs/HIRING_WALKTHROUGH.md). Owner lock: `hqemoreira/FOCUS.md`.
 
 ## Golden demo
 
