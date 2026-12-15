@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS — Reading">
+  <!-- Intelligence instrument: staggered evidence bands + precision cursor. Not a circular G. -->
+  <g fill="#0B1220">
+    <path d="M18 28 H78 V44 H18 Z"/>
+    <path d="M18 54 H98 V70 H18 Z"/>
+    <path d="M18 80 H58 V96 H18 Z"/>
+    <path d="M88 18 H104 V110 H88 Z"/>
+    <circle cx="96" cy="62" r="9"/>
+  </g>
+</svg>

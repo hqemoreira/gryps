@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS — Threshold">
+  <!-- Form that crosses a boundary line — operations beyond conventional limits. -->
+  <g fill="#0B1220">
+    <path d="M12 70 H116 V84 H12 Z"/>
+    <path d="M42 84 L64 16 L86 84 Z"/>
+    <circle cx="64" cy="20" r="10"/>
+  </g>
+</svg>

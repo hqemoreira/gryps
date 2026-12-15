@@ -229,7 +229,7 @@ body {
   overflow: hidden;
   color: var(--text);
 }
-/* Orbital G: letterform follows text; diagonal + node use brand accents */
+/* Reveal mark: field/inner use --mark-* tokens from ThemeContext */
 .gryps-mark {
   color: var(--text);
   flex-shrink: 0;

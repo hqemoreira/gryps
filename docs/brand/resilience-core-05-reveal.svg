@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS — Reveal">
+  <!-- Solid field with a precise cut; a second structure appears in the aperture. -->
+  <g fill="#0B1220">
+    <path fill-rule="evenodd" d="M16 24 L112 16 L118 104 L22 112 Z M44 40 L86 34 L90 78 L48 84 Z"/>
+    <path d="M56 48 L72 46 L74 70 L58 72 Z"/>
+  </g>
+</svg>

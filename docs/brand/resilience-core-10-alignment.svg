@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS — Alignment">
+  <!-- Fragmented evidence shards sharing one alignment axis → unified picture. -->
+  <g fill="#0B1220">
+    <path d="M22 86 L46 40 L58 46 L34 92 Z"/>
+    <path d="M48 78 L72 28 L86 34 L62 84 Z"/>
+    <path d="M74 70 L98 22 L112 28 L88 76 Z"/>
+    <path d="M18 98 H114 V110 H18 Z"/>
+  </g>
+</svg>

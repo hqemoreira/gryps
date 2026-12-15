@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS — Breach Path">
+  <!-- Outer route fails (gap); inner route still reaches the operation. -->
+  <g fill="none" stroke="#0B1220" stroke-width="14" stroke-linecap="butt" stroke-linejoin="miter">
+    <!-- Broken outer path -->
+    <path d="M20 100 V28 H100"/>
+    <path d="M100 52 V100 H48"/>
+    <!-- Continuing inner path -->
+    <path d="M40 100 V48 H84 V84 H108" stroke-width="12"/>
+  </g>
+  <circle cx="108" cy="84" r="10" fill="#0B1220"/>
+</svg>

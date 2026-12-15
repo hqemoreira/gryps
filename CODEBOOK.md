@@ -322,39 +322,24 @@ this is an internal prioritization instrument.
 
 System glyph only (`components/MimirMark.tsx`, `public/mimir-mark.svg`): circle +
 Mannaz rune. Scales FAB → dialog header → empty state. Not a mascot; not a face.
-Product brand remains Orbital G.
+Product brand is **Reveal** (Orbital G retired). Mimir remains a system glyph only.
 
 ---
 
-## Brand mark — Orbital G (GrypsMark.tsx)
+## Brand mark — Reveal (GrypsMark.tsx)
 
-Canonical mark: thick incomplete **G** + signature **diagonal** + terminus **node**. Variants: Micro (≤24px), Core (default), Display (≥40px). Screen uses `currentColor` for the G (follows `--text`) and `--accent-blue` / `--accent-cyan` for the diagonal + node (light-theme secondary). Print uses darker fixed strokes.
+Canonical product mark: dense **field** with a precise **cut/window**; a second **inner** structure appears in the aperture. Concept **05 Reveal** from Phase 1.5 (`docs/brand/resilience-core-05-reveal.svg`). Brand idea: GRYPS makes hidden connectivity structure visible enough to support better decisions. Flat vector only — no gradients, glow, or 3D.
 
-Optional `animate`: ~2.4s **signal-travel** along the diagonal (glow → node peak). Replaces the old LEO→MEO→GEO broadcast. Honors `prefers-reduced-motion`.
+Variants: Micro (≤24px, enlarged aperture for 16px legibility), Core (default), Display (≥40px). Screen fills use `--mark-g-mid` (field) and `--mark-line-head` (inner). Print: `#0B1220` / `#0B5FBF`.
+
+Optional `animate`: subtle ~2.4s **inner opacity pulse**. Honors `prefers-reduced-motion`. Not trademark-cleared.
+
+See `docs/brand/README.md` for rationale, optical notes, and asset map. Exploration concepts 01–12 retained under `docs/brand/`.
 
 ## Animated canvas favicon (AnimatedFavicon.tsx)
 
-Runs a `requestAnimationFrame` loop on an offscreen `<canvas>`. Draws Micro Orbital G with diagonal signal-travel (~2.4s) and node peak. Writes to `link[rel='icon']` via `canvas.toDataURL()`. Static first paint: `app/icon.png` (Orbital G PNG). Apple touch: `app/apple-icon.png`.
-Upload tile for Vercel dashboard avatar: `public/gryps-avatar.png` (Settings → General → Project Avatar).
-
-```tsx
-useEffect(() => {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 32;
-  const ctx = canvas.getContext("2d")!;
-  let raf: number;
-
-  function draw(t: number) {
-    ctx.clearRect(0, 0, 32, 32);
-    // ... Orbital G + signal packet along diagonal
-    const link = document.querySelector("link[rel='icon']") as HTMLLinkElement;
-    if (link) link.href = canvas.toDataURL();
-    raf = requestAnimationFrame(draw);
-  }
-  raf = requestAnimationFrame(draw);
-  return () => cancelAnimationFrame(raf);
-}, []);
-```
+Runs a `requestAnimationFrame` loop on an offscreen `<canvas>`. Draws Micro Reveal with a subtle inner pulse (~2.4s). Writes to `link[rel='icon']` via `canvas.toDataURL()`. Static first paint: `app/icon.png` (Reveal PNG). Apple touch: `app/apple-icon.png`.
+Upload tile for Vercel dashboard avatar: `public/gryps-avatar.png` (Settings → General → Project Avatar). Regenerated via `node scripts/generate-icons.mjs`.
 
 ---
 
@@ -371,15 +356,15 @@ gryps/
 │   ├── signatures/             # Versioned Signature list + [slug] (noindex)
 │   ├── map/                    # Connectivity Intelligence map (MapLibre)
 │   ├── (prototype)/            # /terms · /privacy
-│   ├── icon.png                # Favicon (32×32) — Micro Orbital G
-│   ├── apple-icon.png          # Apple touch icon (180×180) — Orbital G tile
+│   ├── icon.png                # Favicon (32×32) — Micro Reveal
+│   ├── apple-icon.png          # Apple touch icon (180×180) — Reveal tile
 │   └── api/                    # advise, contact, signatures, submissions, notify
 ├── components/
 │   ├── OpsConsoleMap.tsx       # Shared MapLibre ops map
 │   ├── CapacityMap*.tsx        # Capacity map shell
 │   ├── SignaturesMap.tsx       # Signatures map (Leaflet)
 │   ├── PolarAtmosphere.tsx     # Landing polar geometry
-│   ├── GrypsMark.tsx           # Orbital G mark / print lockup
+│   ├── GrypsMark.tsx           # Reveal mark / print lockup
 │   └── Footer.tsx / Header.tsx
 └── lib/
     ├── deterministic-score.ts  # Signature engine v0.4 (two-layer)

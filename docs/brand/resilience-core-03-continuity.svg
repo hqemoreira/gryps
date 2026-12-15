@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS Resilience Core — Continuity">
+  <!-- Continuous engineered switchback (three runs) + terminus node. Flat monochrome. -->
+  <path d="M28 30 H100 V64 H28 V98 H100" fill="none" stroke="#0B1220" stroke-width="22" stroke-linejoin="miter" stroke-linecap="butt"/>
+  <circle cx="100" cy="98" r="12" fill="#0B1220"/>
+</svg>

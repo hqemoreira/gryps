@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS — Open Account">
+  <!-- Squared frame with a deliberate open corner — unknowns stay open. Not a letter G. -->
+  <path fill="none" stroke="#0B1220" stroke-width="16" stroke-linecap="butt" stroke-linejoin="miter"
+        d="M28 100 V28 H100 V72"/>
+  <circle cx="100" cy="28" r="11" fill="#0B1220"/>
+  <path fill="#0B1220" d="M72 88 H108 V108 H72 Z"/>
+</svg>

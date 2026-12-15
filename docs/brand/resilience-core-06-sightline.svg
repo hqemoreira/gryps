@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS — Sightline">
+  <!-- Asymmetric surveying instrument: horizon beam, off-centre tick, aperture. -->
+  <g fill="#0B1220">
+    <path d="M8 54 H120 V74 H8 Z"/>
+    <path d="M68 14 H88 V114 H68 Z"/>
+    <circle cx="78" cy="64" r="14" fill="none" stroke="#0B1220" stroke-width="7"/>
+  </g>
+</svg>

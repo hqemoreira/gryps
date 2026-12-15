@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GRYPS Resilience Core — Dynamic Core">
+  <!-- Offset irregular core + three unequal pathway wedges + tip node. Flat monochrome. -->
+  <g fill="#0B1220">
+    <path d="M48 56 L70 70 L56 98 L32 78 Z"/>
+    <path d="M66 66 L110 20 L122 34 L76 78 Z"/>
+    <path d="M42 68 L10 54 L16 38 L48 60 Z"/>
+    <path d="M56 90 L82 118 L66 122 L48 98 Z"/>
+    <circle cx="112" cy="24" r="9"/>
+  </g>
+</svg>
