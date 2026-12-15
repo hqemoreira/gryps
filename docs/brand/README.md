@@ -4,13 +4,13 @@
 
 ## Selection
 
-| Item | Value |
-|------|--------|
-| Concept | **05 Reveal** |
-| Source SVG | [`resilience-core-05-reveal.svg`](./resilience-core-05-reveal.svg) |
-| Production mark | [`mark.svg`](./mark.svg) (generated; matches Micro Reveal) |
-| Exploration archive | `resilience-core-01` … `12` retained as design history |
-| Review board | `/research/brand-mark-review` (local-only, noindex) |
+| Item                | Value                                                              |
+| ------------------- | ------------------------------------------------------------------ |
+| Concept             | **05 Reveal**                                                      |
+| Source SVG          | [`resilience-core-05-reveal.svg`](./resilience-core-05-reveal.svg) |
+| Production mark     | [`mark.svg`](./mark.svg) (generated; matches Micro Reveal)         |
+| Exploration archive | `resilience-core-01` … `12` retained as design history             |
+| Review board        | `/research/brand-mark-review` (local-only, noindex)                |
 
 ## Meaning
 
@@ -26,27 +26,27 @@ Geometry: a dense field with a precise cut; a second structure appears in the ap
 
 Exploration geometry was on a 128×128 board. Production uses a **32×32** artboard in `components/GrypsMark.tsx`.
 
-| Variant | Trigger | Adjustment |
-|---------|---------|------------|
-| Micro | size ≤ 24 (favicon / small nav) | Aperture ~18% larger; inner bar thickened so the cut remains legible at **16px** |
-| Core | default | Proportional to exploration |
-| Display | size ≥ 40 | Slightly tighter window for large sizes |
+| Variant | Trigger                         | Adjustment                                                                       |
+| ------- | ------------------------------- | -------------------------------------------------------------------------------- |
+| Micro   | size ≤ 24 (favicon / small nav) | Aperture ~18% larger; inner bar thickened so the cut remains legible at **16px** |
+| Core    | default                         | Proportional to exploration                                                      |
+| Display | size ≥ 40                       | Slightly tighter window for large sizes                                          |
 
 Fundamental concept unchanged — no added detail, no concept substitution.
 
 ## Asset map
 
-| Asset | Path |
-|-------|------|
-| React mark / print / OG helper | `components/GrypsMark.tsx` |
-| Animated favicon | `components/AnimatedFavicon.tsx` |
-| Icon generator | `scripts/generate-icons.mjs` |
-| Static favicon | `app/icon.png` |
-| Apple touch | `app/apple-icon.png` |
-| Vercel avatar | `public/gryps-avatar.png` |
-| Public SVG tile | `public/gryps-mark.svg` |
-| Docs SVG | `docs/brand/mark.svg` |
-| Open Graph | `app/opengraph-image.tsx` → `GrypsIconSvg` |
+| Asset                          | Path                                       |
+| ------------------------------ | ------------------------------------------ |
+| React mark / print / OG helper | `components/GrypsMark.tsx`                 |
+| Animated favicon               | `components/AnimatedFavicon.tsx`           |
+| Icon generator                 | `scripts/generate-icons.mjs`               |
+| Static favicon                 | `app/icon.png`                             |
+| Apple touch                    | `app/apple-icon.png`                       |
+| Vercel avatar                  | `public/gryps-avatar.png`                  |
+| Public SVG tile                | `public/gryps-mark.svg`                    |
+| Docs SVG                       | `docs/brand/mark.svg`                      |
+| Open Graph                     | `app/opengraph-image.tsx` → `GrypsIconSvg` |
 
 Wordmark, typography (Space Grotesk / JetBrains Mono), electric-blue palette (`#4FA8FF`), and **Mimir** are unchanged.
 

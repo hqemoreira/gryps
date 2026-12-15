@@ -3,10 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ResilienceOutput } from "@/components/ResilienceOutput";
 import { MimirAssistant } from "@/components/MimirAssistant";
-import {
-  buildMimirSignatureContext,
-  chipsFromResult,
-} from "@/lib/mimir/signature-context";
+import { buildMimirSignatureContext, chipsFromResult } from "@/lib/mimir/signature-context";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TypeLabel } from "@/components/TypeLabel";
 import { gradeColor } from "@/lib/resilience-colors";
@@ -234,7 +231,15 @@ export function ResearchAssessmentView({ data }: { data: ResolvedResearchAssessm
                 backgroundColor: "var(--surface)",
               }}
             >
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8,
+                  alignItems: "center",
+                  marginBottom: 8,
+                }}
+              >
                 <TypeLabel kind="MEASURED" />
                 <span
                   style={{
@@ -299,7 +304,16 @@ export function ResearchAssessmentView({ data }: { data: ResolvedResearchAssessm
           )}
 
           {entry.evidenceNotes && entry.evidenceNotes.length > 0 && (
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+            <ul
+              style={{
+                listStyle: "none",
+                padding: 0,
+                margin: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+              }}
+            >
               {entry.evidenceNotes.map((note) => (
                 <li
                   key={`${note.kind}-${note.en.slice(0, 24)}`}

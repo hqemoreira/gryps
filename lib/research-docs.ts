@@ -3,11 +3,7 @@
  * provenance, versioning, and explicit limitations.
  */
 
-import {
-  SCORING_ENGINE,
-  METHODOLOGY_VERSION,
-  METHODOLOGY_LABEL,
-} from "@/lib/model-constants";
+import { SCORING_ENGINE, METHODOLOGY_VERSION, METHODOLOGY_LABEL } from "@/lib/model-constants";
 
 export { METHODOLOGY_VERSION, METHODOLOGY_LABEL };
 

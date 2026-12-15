@@ -407,7 +407,8 @@ const UI = {
     scoreCompositionSub:
       "Mallin v0.4 kaksikerroksinen jako (Olosuhteet kiinteät · Lievennys hallittavissa) ennen kovia kattoja. Täysi kaava menetelmäsivulla.",
     scoreLayersLabel: "KAKSIKERROKSINEN JAKO",
-    scoreLayersSub: "Olosuhteet ovat kiinteitä paikkatietoja. Lievennys heijastaa operaattorin valintoja.",
+    scoreLayersSub:
+      "Olosuhteet ovat kiinteitä paikkatietoja. Lievennys heijastaa operaattorin valintoja.",
     layerConditions: "Paikan olosuhteet",
     layerMitigation: "Lievennyksen laatu",
     layerFixed: "kiinteä",
@@ -2379,14 +2380,11 @@ export function ResilienceOutput({
               </div>
             )}
             {(() => {
-              const caps =
-                score_composition?.caps_applied?.length
-                  ? score_composition.caps_applied
-                  : result.caps_applied;
+              const caps = score_composition?.caps_applied?.length
+                ? score_composition.caps_applied
+                : result.caps_applied;
               const notice = caps?.length ? capNoticesLine(caps, lang) : null;
-              return notice ? (
-                <p className="gryps-cap-notice">{notice}</p>
-              ) : null;
+              return notice ? <p className="gryps-cap-notice">{notice}</p> : null;
             })()}
             {score_composition?.layers && score_composition.layers.length > 0 && (
               <div
@@ -2685,9 +2683,7 @@ export function ResilienceOutput({
             </p>
           </div>
 
-          {score_composition && (
-            <LeversPanel levers={score_composition.levers ?? []} t={t} />
-          )}
+          {score_composition && <LeversPanel levers={score_composition.levers ?? []} t={t} />}
 
           <p
             className="gryps-no-print"

@@ -49,8 +49,7 @@ const COPY = {
     intro:
       "Tämä ei-kaupallinen T&K-prototyyppi käsittelee vain sen, mitä syötät vapaaehtoisesti demonstraatio-Resilience Signaturen tuottamiseksi. Se ei ole kaupallinen palvelu.",
     controllerH: "Rekisterinpitäjä",
-    controllerBody:
-      "Henrique Moreira, Espoo, Suomi. Yhteystieto: Ehdot-sivun yhteydenottolomake.",
+    controllerBody: "Henrique Moreira, Espoo, Suomi. Yhteystieto: Ehdot-sivun yhteydenottolomake.",
     whatH: "Mitä käsittelemme",
     whatItems: [
       "Kohteen koordinaatit, toimiala, autonomia, kriittisyys ja valitut yhteystoimittajat — Signaturen laskentaa varten (tallennetaan anonymisti ajon kanssa).",

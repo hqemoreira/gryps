@@ -1,11 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import {
-  ARTBOARD,
-  MARK_PALETTE,
-  revealCompound,
-  revealInner,
-} from "@/components/GrypsMark";
+import { ARTBOARD, MARK_PALETTE, revealCompound, revealInner } from "@/components/GrypsMark";
 
 /** Animated favicon — Reveal mark with a subtle inner opacity pulse. */
 export function AnimatedFavicon() {
@@ -35,13 +30,7 @@ export function AnimatedFavicon() {
     const scale = 26 / ARTBOARD;
     const off = 3;
 
-    function roundRect(
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      r: number
-    ) {
+    function roundRect(x: number, y: number, w: number, h: number, r: number) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
       ctx.lineTo(x + w - r, y);

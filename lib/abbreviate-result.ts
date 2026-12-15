@@ -122,8 +122,7 @@ export function abbreviateResult(full: AdvisoryResult): AbbreviatedAssessment {
     },
     layers: full.score_composition?.layers,
     confidence_range: full.score_composition?.confidence_range,
-    caps_applied:
-      full.score_composition?.caps_applied ?? full.caps_applied ?? [],
+    caps_applied: full.score_composition?.caps_applied ?? full.caps_applied ?? [],
     levers: full.score_composition?.levers?.slice(0, 3),
     recommended: {
       provider,

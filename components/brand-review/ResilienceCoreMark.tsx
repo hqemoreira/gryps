@@ -92,7 +92,12 @@ export function ResilienceCoreMark({
             strokeLinejoin="miter"
             strokeLinecap="butt"
           />
-          <circle cx={CONTINUITY_NODE.cx} cy={CONTINUITY_NODE.cy} r={CONTINUITY_NODE.r} fill={color} />
+          <circle
+            cx={CONTINUITY_NODE.cx}
+            cy={CONTINUITY_NODE.cy}
+            r={CONTINUITY_NODE.r}
+            fill={color}
+          />
         </>
       )}
       {id === "dynamic-core" && (
@@ -125,12 +130,7 @@ export function ResilienceCoreMark({
       )}
       {id === "breach-path" && (
         <>
-          <g
-            fill="none"
-            stroke={color}
-            strokeLinecap="butt"
-            strokeLinejoin="miter"
-          >
+          <g fill="none" stroke={color} strokeLinecap="butt" strokeLinejoin="miter">
             <path d={BREACH_OUTER_A} strokeWidth={14} />
             <path d={BREACH_OUTER_B} strokeWidth={14} />
             <path d={BREACH_INNER} strokeWidth={12} />

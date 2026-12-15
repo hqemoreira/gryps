@@ -104,7 +104,7 @@ See `HOMEPAGE_CONTENT_MOVES` in `lib/ia-nav.ts`.
 | Fonts      | `next/font/google` — Space Grotesk + JetBrains Mono                | Eliminates render-blocking Google Fonts import                                           |
 | Maps       | MapLibre GL + key-free Esri raster tiles                           | Ops console maps without a Carto/tile API key (`lib/basemap.ts`)                         |
 | Scoring    | Deterministic Signature engine v0.4 (`lib/deterministic-score.ts`) | Two-layer score / grade / risks / ranked providers / levers                              |
-| Assistant  | Mimir (`components/MimirAssistant.tsx`, `/api/mimir/chat`)        | Retrieval-first explainer; Mannaz-in-ring glyph; never invents scores                    |
+| Assistant  | Mimir (`components/MimirAssistant.tsx`, `/api/mimir/chat`)         | Retrieval-first explainer; Mannaz-in-ring glyph; never invents scores                    |
 | Database   | Neon serverless PostgreSQL (EU Frankfurt)                          | EU data residency for Nordic operators                                                   |
 | Analytics  | Vercel Analytics                                                   | Cookieless, GDPR-compliant by default                                                    |
 | Deployment | Vercel                                                             | ~30s deploys from git push                                                               |
@@ -307,8 +307,8 @@ Scores are deterministic (`Model v0.4 · deterministic` on the Signature badge).
 Art. 50 disclosure sits next to **opt-in AI-assisted interpretation** prose and
 **Ask Mimir** (conversation open + footer line), not on the score badge.
 
-Canonical wording: *Scores are computed by a deterministic model. Some
-interpretation text is AI-assisted when enabled, and Mimir is an AI chatbot.*
+Canonical wording: _Scores are computed by a deterministic model. Some
+interpretation text is AI-assisted when enabled, and Mimir is an AI chatbot._
 Must stay aligned with Terms §04 and Privacy §05 — see Legal coupling above.
 
 ### Mimir ops — question log → Research Library backlog
@@ -392,14 +392,14 @@ changes in this product repo.
 
 ## Environment variables
 
-| Key                   | Used in                                                                    | Purpose                                                                                                                                                                                                                      |
-| --------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEON_DATABASE_URL`   | `api/advise/*`, `lib/signatures-db.ts`, `api/notify/verify`, `api/contact` | Neon PostgreSQL connection string                                                                                                                                                                                            |
-| `GROQ_API_KEY`        | `lib/scoring.ts`, `app/api/mimir/chat/route.ts`                             | Optional GroqCloud recommendation prose + Mimir                                                                                                                                                                              |
-| `GROQ_MODEL`          | `lib/llm.ts`                                                               | Optional; default `openai/gpt-oss-20b`                                                                                                                                                                                       |
-| `RESEND_API_KEY`      | `lib/mail.ts`                                                              | Send unlock confirmation emails (magic link)                                                                                                                                                                                 |
+| Key                   | Used in                                                                    | Purpose                                                                                                                                                                                                                |
+| --------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEON_DATABASE_URL`   | `api/advise/*`, `lib/signatures-db.ts`, `api/notify/verify`, `api/contact` | Neon PostgreSQL connection string                                                                                                                                                                                      |
+| `GROQ_API_KEY`        | `lib/scoring.ts`, `app/api/mimir/chat/route.ts`                            | Optional GroqCloud recommendation prose + Mimir                                                                                                                                                                        |
+| `GROQ_MODEL`          | `lib/llm.ts`                                                               | Optional; default `openai/gpt-oss-20b`                                                                                                                                                                                 |
+| `RESEND_API_KEY`      | `lib/mail.ts`                                                              | Send unlock confirmation emails (magic link)                                                                                                                                                                           |
 | `RESEND_FROM`         | `lib/mail.ts`                                                              | From address on a **verified** Resend domain you own (do not publish a brand inbox until DNS + mailbox exist). Until verified, Resend only delivers to the Resend account owner and rejects arbitrary test recipients. |
-| `NEXT_PUBLIC_APP_URL` | `lib/mail.ts`                                                              | Canonical site origin for magic-link URLs (prefer over Vercel preview host)                                                                                                                                                  |
+| `NEXT_PUBLIC_APP_URL` | `lib/mail.ts`                                                              | Canonical site origin for magic-link URLs (prefer over Vercel preview host)                                                                                                                                            |
 
 Set in: Vercel → gryps project → Settings → Environment Variables  
 (or `vercel env add` for each key). Do not commit secrets. Placeholders: `.env.example`.

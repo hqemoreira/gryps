@@ -8,23 +8,23 @@ Status: **ready for review — do not merge until approved**
 
 Installed: **next@16.4.0** (affected).
 
-| Advisory | Severity | Issue | Patched |
-| --- | --- | --- | --- |
-| [GHSA-673q-mjm6-r5xr](https://github.com/advisories/GHSA-673q-mjm6-r5xr) | Critical | Unauthenticated RCE in `use cache` returning typed arrays | ≥16.4.1 |
-| [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw) | Critical | RCE in Image Optimization when SVG used (upstream / sharp path) | ≥16.4.1 (full line fixes through 16.4.5+) |
-| [GHSA-p3m5-59mp-jv5r](https://github.com/advisories/GHSA-p3m5-59mp-jv5r) | High | DoS via Server Actions / App Router | ≥16.4.1 |
-| [GHSA-mfr8-8qww-v76h](https://github.com/advisories/GHSA-mfr8-8qww-v76h) | High | Cross-tenant cache disclosure (`unstable_cache` + `use cache`) | ≥16.4.5 |
-| [GHSA-vc7v-qv4w-wrv8](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8) + related Nov 2026 cache/SVG/cookie issues | Medium | Nested `use cache` / shell poisoning / SVG / Edge cookie | ≥16.4.5 |
+| Advisory                                                                                                            | Severity | Issue                                                           | Patched                                   |
+| ------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------- | ----------------------------------------- |
+| [GHSA-673q-mjm6-r5xr](https://github.com/advisories/GHSA-673q-mjm6-r5xr)                                            | Critical | Unauthenticated RCE in `use cache` returning typed arrays       | ≥16.4.1                                   |
+| [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw)                                            | Critical | RCE in Image Optimization when SVG used (upstream / sharp path) | ≥16.4.1 (full line fixes through 16.4.5+) |
+| [GHSA-p3m5-59mp-jv5r](https://github.com/advisories/GHSA-p3m5-59mp-jv5r)                                            | High     | DoS via Server Actions / App Router                             | ≥16.4.1                                   |
+| [GHSA-mfr8-8qww-v76h](https://github.com/advisories/GHSA-mfr8-8qww-v76h)                                            | High     | Cross-tenant cache disclosure (`unstable_cache` + `use cache`)  | ≥16.4.5                                   |
+| [GHSA-vc7v-qv4w-wrv8](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8) + related Nov 2026 cache/SVG/cookie issues | Medium   | Nested `use cache` / shell poisoning / SVG / Edge cookie        | ≥16.4.5                                   |
 
 References: [Oct 14 2026 security update](https://nextjs.org/blog/nextjs-security-update-october-14-2026), [Nov 2026 security release](https://nextjs.org/blog/november-2026-security-release).
 
 ## Packages upgraded
 
-| Package | From | To |
-| --- | --- | --- |
-| `next` | ^16.4.0 (resolved 16.4.0) | **16.4.6** (exact) |
-| `eslint-config-next` | ^16.4.0 | **16.4.6** (exact) |
-| `zod` (override) | 4.4.3 (transitive via `@mistralai/mistralai`) | **4.6.7** |
+| Package              | From                                          | To                 |
+| -------------------- | --------------------------------------------- | ------------------ |
+| `next`               | ^16.4.0 (resolved 16.4.0)                     | **16.4.6** (exact) |
+| `eslint-config-next` | ^16.4.0                                       | **16.4.6** (exact) |
+| `zod` (override)     | 4.4.3 (transitive via `@mistralai/mistralai`) | **4.6.7**          |
 
 Unchanged: `react` / `react-dom` **19.3.0**, Vercel config (`vercel.json` empty `{}`), App Router usage. No major framework migration.
 
@@ -42,18 +42,18 @@ Unchanged: `react` / `react-dom` **19.3.0**, Vercel config (`vercel.json` empty 
 
 ## Verification results (this worktree)
 
-| Check | Result |
-| --- | --- |
-| `npm run typecheck` | Pass |
-| `npm run lint` | Pass (0 errors; 12 pre-existing warnings) |
-| `npm run test:score` | Pass |
-| `npm run build` (Next 16.4.6) | Pass — 56 routes |
-| `npm audit --omit=dev` | **0** vulnerabilities |
-| Hero engine | Score **83 · B**, first option **OneWeb · 85** |
-| `POST /api/advise` (same inputs) | Score **83 · B**, OneWeb · 85, `modelVersion=gryps-signature-v0.4`, empty top_risks |
-| Homepage (prod `next start :3001`) | Mining reference + model register + Advisor prefills |
-| Mobile nav | Menu expands Explore / Assess / Research links |
-| FI copy in data | Present in `HERO_CLAIMS_REGISTER` / `COPY.fi` (automation lang toggle flaky; strings verified in source) |
+| Check                              | Result                                                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`                | Pass                                                                                                     |
+| `npm run lint`                     | Pass (0 errors; 12 pre-existing warnings)                                                                |
+| `npm run test:score`               | Pass                                                                                                     |
+| `npm run build` (Next 16.4.6)      | Pass — 56 routes                                                                                         |
+| `npm audit --omit=dev`             | **0** vulnerabilities                                                                                    |
+| Hero engine                        | Score **83 · B**, first option **OneWeb · 85**                                                           |
+| `POST /api/advise` (same inputs)   | Score **83 · B**, OneWeb · 85, `modelVersion=gryps-signature-v0.4`, empty top_risks                      |
+| Homepage (prod `next start :3001`) | Mining reference + model register + Advisor prefills                                                     |
+| Mobile nav                         | Menu expands Explore / Assess / Research links                                                           |
+| FI copy in data                    | Present in `HERO_CLAIMS_REGISTER` / `COPY.fi` (automation lang toggle flaky; strings verified in source) |
 
 ## Outstanding risks (accept for merge review)
 

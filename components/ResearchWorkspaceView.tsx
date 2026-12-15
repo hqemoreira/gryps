@@ -366,10 +366,7 @@ export function ResearchWorkspaceView({ initialId }: { initialId?: string | null
         )}
       </main>
 
-      <Footer
-        lang={lang}
-        footerRights={grypsCopyright(lang)}
-      />
+      <Footer lang={lang} footerRights={grypsCopyright(lang)} />
     </div>
   );
 }

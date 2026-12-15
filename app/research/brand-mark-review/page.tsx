@@ -73,10 +73,7 @@ function Swatch({
 
 function ConceptSection({ c }: { c: (typeof CONCEPTS)[number] }) {
   return (
-    <section
-      id={c.id}
-      style={{ borderTop: "1px solid #1E293B", paddingTop: 36, marginTop: 40 }}
-    >
+    <section id={c.id} style={{ borderTop: "1px solid #1E293B", paddingTop: 36, marginTop: 40 }}>
       <header style={{ marginBottom: 20 }}>
         <p style={monoLabel}>
           {c.phase === "1.5" ? "Phase 1.5" : "Phase 1"} · {c.file}
@@ -138,7 +135,16 @@ function ConceptSection({ c }: { c: (typeof CONCEPTS)[number] }) {
         </div>
       </div>
 
-      <dl style={{ margin: "24px 0 0", display: "grid", gap: 12, fontSize: 14, lineHeight: 1.55, color: "#CBD5E1" }}>
+      <dl
+        style={{
+          margin: "24px 0 0",
+          display: "grid",
+          gap: 12,
+          fontSize: 14,
+          lineHeight: 1.55,
+          color: "#CBD5E1",
+        }}
+      >
         <Note title="Narrative" body={c.narrative} />
         <Note title="GRYPS connection" body={c.grypsLink} />
         <Note title="Emotional impression" body={c.emotion} />
@@ -259,12 +265,15 @@ export default function BrandMarkReviewPage() {
           retained for history.
         </p>
         <p style={{ margin: "0 0 28px", color: "#94A3B8", maxWidth: 720, lineHeight: 1.65 }}>
-          GRYPS is not fundamentally about connectivity. It is about understanding connectivity
-          well enough to make better decisions when operations depend on it. Wordmark and palette
+          GRYPS is not fundamentally about connectivity. It is about understanding connectivity well
+          enough to make better decisions when operations depend on it. Wordmark and palette
           unchanged.
         </p>
 
-        <nav aria-label="Sections" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 36 }}>
+        <nav
+          aria-label="Sections"
+          style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 36 }}
+        >
           {[
             ["#interpretation", "Interpretation"],
             ["#critique", "Critique of Phase 1"],
@@ -283,16 +292,16 @@ export default function BrandMarkReviewPage() {
           <h2 style={h2}>1 · Brand interpretation</h2>
           <p style={prose}>
             GRYPS is a non-commercial Nordic–Arctic research prototype that turns a site profile
-            into a deterministic <strong style={{ color: PAPER }}>Resilience Signature</strong> —
-            a scored, graded reading of documented connectivity, with unknowns kept visible. It
-            does not sell airtime, certify coverage, or live-monitor RF. It makes fragmented orbital
+            into a deterministic <strong style={{ color: PAPER }}>Resilience Signature</strong> — a
+            scored, graded reading of documented connectivity, with unknowns kept visible. It does
+            not sell airtime, certify coverage, or live-monitor RF. It makes fragmented orbital
             class, latitude, redundancy and evidence claims readable as one accountable assessment.
           </p>
           <p style={prose}>
             What it makes possible: shared language for a problem that is usually vendor checklists
             and folklore. What it helps people see: place constraints before provider choice;
-            whether named paths are actually different; what is modelled vs measured vs unknown.
-            The philosophy: <em>place first, evidence honest, same inputs same Signature</em>.
+            whether named paths are actually different; what is modelled vs measured vs unknown. The
+            philosophy: <em>place first, evidence honest, same inputs same Signature</em>.
           </p>
           <p style={prose}>
             Emotional target:{" "}
@@ -487,10 +496,8 @@ export default function BrandMarkReviewPage() {
               <p style={monoLabel}>Primary recommendation · 05 Reveal</p>
               <p style={{ margin: "0 0 12px", color: "#CBD5E1", lineHeight: 1.65 }}>
                 Reveal best matches the deeper GRYPS story:{" "}
-                <strong style={{ color: PAPER }}>
-                  seeing what is not immediately visible
-                </strong>
-                . A dense field is cut open; structure appears in the aperture. That is closer to
+                <strong style={{ color: PAPER }}>seeing what is not immediately visible</strong>. A
+                dense field is cut open; structure appears in the aperture. That is closer to
                 assessment intelligence than three lines meeting at a node. It is ownable, quiet,
                 precise, and does not depend on connectivity-diagram grammar. It works as a brand
                 personality — not a product schematic.
@@ -498,8 +505,8 @@ export default function BrandMarkReviewPage() {
               <p style={{ margin: 0, color: "#94A3B8", lineHeight: 1.6, fontSize: 14 }}>
                 If Reveal’s window fails at favicon size in Phase 2 craft, promote{" "}
                 <strong style={{ color: PAPER }}>Reading</strong> (Signature-as-instrument) or{" "}
-                <strong style={{ color: PAPER }}>Breach Path</strong> (continuity after failure)
-                — both carry more GRYPS narrative depth than Convergence.
+                <strong style={{ color: PAPER }}>Breach Path</strong> (continuity after failure) —
+                both carry more GRYPS narrative depth than Convergence.
               </p>
             </div>
           </div>
@@ -540,8 +547,9 @@ export default function BrandMarkReviewPage() {
           </ul>
 
           <p style={{ margin: "32px 0 0", color: "#64748B", fontSize: 13 }}>
-            Phase 1.5 archive. Phase 2 implemented <strong style={{ color: PAPER }}>05 Reveal</strong>{" "}
-            in the local brand system — await explicit approval before production deploy.
+            Phase 1.5 archive. Phase 2 implemented{" "}
+            <strong style={{ color: PAPER }}>05 Reveal</strong> in the local brand system — await
+            explicit approval before production deploy.
           </p>
         </section>
       </div>
@@ -549,15 +557,7 @@ export default function BrandMarkReviewPage() {
   );
 }
 
-function Critique({
-  name,
-  verdict,
-  body,
-}: {
-  name: string;
-  verdict: string;
-  body: string;
-}) {
+function Critique({ name, verdict, body }: { name: string; verdict: string; body: string }) {
   return (
     <div
       style={{

@@ -47,10 +47,7 @@ import {
 import type { DeterministicResult } from "@/lib/deterministic-score";
 import { SCORING_ENGINE, SCORING_MODEL_LABEL } from "@/lib/model-constants";
 import { MimirAssistant } from "@/components/MimirAssistant";
-import {
-  buildMimirSignatureContext,
-  chipsFromResult,
-} from "@/lib/mimir/signature-context";
+import { buildMimirSignatureContext, chipsFromResult } from "@/lib/mimir/signature-context";
 
 function gradeBadgeBg(grade: string): string {
   const c = gradeColor(grade);
@@ -911,21 +908,114 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
 
   return (
     <>
-    <form
-      onSubmit={handleSubmit}
-      className="gryps-console-panel"
-      style={{ display: "flex", flexDirection: "column", gap: 18 }}
-    >
-      <div className="gryps-field-group">
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            flexWrap: "wrap",
-          }}
-        >
+      <form
+        onSubmit={handleSubmit}
+        className="gryps-console-panel"
+        style={{ display: "flex", flexDirection: "column", gap: 18 }}
+      >
+        <div className="gryps-field-group">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              flexWrap: "wrap",
+            }}
+          >
+            <p
+              style={{
+                fontFamily: "var(--font-data)",
+                fontSize: "var(--text-label)",
+                color: "var(--text-dim)",
+                letterSpacing: "0.1em",
+              }}
+            >
+              {lang === "fi" ? "KOHTEEN KOORDINAATIT" : "SITE COORDINATES"}
+            </p>
+            <button
+              type="button"
+              onClick={useMyLocation}
+              disabled={geoBusy}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                fontFamily: "var(--font-ui)",
+                fontSize: 12,
+                fontWeight: 600,
+                color: "var(--accent-cyan)",
+                background: "transparent",
+                border: "1px solid rgba(110,231,249,0.35)",
+                borderRadius: "var(--radius)",
+                padding: "8px 12px",
+                minHeight: 44,
+                cursor: geoBusy ? "wait" : "pointer",
+              }}
+            >
+              <LocateFixed size={14} />
+              {geoBusy
+                ? lang === "fi"
+                  ? "Haetaan…"
+                  : "Locating…"
+                : lang === "fi"
+                  ? "Käytä sijaintiani"
+                  : "Use my location"}
+            </button>
+          </div>
+          <div
+            className="gryps-form-row"
+            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}
+          >
+            <div>
+              <label style={labelStyle}>{t.latLabel}</label>
+              <input
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                autoCapitalize="off"
+                placeholder={DEFAULT_LAT}
+                value={lat}
+                onChange={(e) => setLat(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>{t.lngLabel}</label>
+              <input
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                autoCapitalize="off"
+                placeholder={DEFAULT_LNG}
+                value={lng}
+                onChange={(e) => setLng(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+          </div>
+          <p
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: 11,
+              color: "var(--text-muted)",
+              lineHeight: 1.5,
+            }}
+          >
+            {lang === "fi"
+              ? "Sijaintia käytetään vain tähän resilienssiarvioon — ei seurata."
+              : "Location is used only for this resilience assessment — not tracked."}
+          </p>
+          {geoNote && (
+            <p
+              style={{ fontFamily: "var(--font-data)", fontSize: 10, color: "var(--accent-cyan)" }}
+            >
+              {geoNote}
+            </p>
+          )}
+        </div>
+
+        <div className="gryps-field-group">
           <p
             style={{
               fontFamily: "var(--font-data)",
@@ -934,382 +1024,305 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
               letterSpacing: "0.1em",
             }}
           >
-            {lang === "fi" ? "KOHTEEN KOORDINAATIT" : "SITE COORDINATES"}
+            {lang === "fi" ? "TOIMINTAPROFIILI" : "OPERATIONAL PROFILE"}
           </p>
-          <button
-            type="button"
-            onClick={useMyLocation}
-            disabled={geoBusy}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              fontFamily: "var(--font-ui)",
-              fontSize: 12,
-              fontWeight: 600,
-              color: "var(--accent-cyan)",
-              background: "transparent",
-              border: "1px solid rgba(110,231,249,0.35)",
-              borderRadius: "var(--radius)",
-              padding: "8px 12px",
-              minHeight: 44,
-              cursor: geoBusy ? "wait" : "pointer",
-            }}
+          <div
+            className="gryps-form-row"
+            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}
           >
-            <LocateFixed size={14} />
-            {geoBusy
-              ? lang === "fi"
-                ? "Haetaan…"
-                : "Locating…"
-              : lang === "fi"
-                ? "Käytä sijaintiani"
-                : "Use my location"}
-          </button>
-        </div>
-        <div
-          className="gryps-form-row"
-          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}
-        >
-          <div>
-            <label style={labelStyle}>{t.latLabel}</label>
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              autoCapitalize="off"
-              placeholder={DEFAULT_LAT}
-              value={lat}
-              onChange={(e) => setLat(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-          <div>
-            <label style={labelStyle}>{t.lngLabel}</label>
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              autoCapitalize="off"
-              placeholder={DEFAULT_LNG}
-              value={lng}
-              onChange={(e) => setLng(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-        </div>
-        <p
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: 11,
-            color: "var(--text-muted)",
-            lineHeight: 1.5,
-          }}
-        >
-          {lang === "fi"
-            ? "Sijaintia käytetään vain tähän resilienssiarvioon — ei seurata."
-            : "Location is used only for this resilience assessment — not tracked."}
-        </p>
-        {geoNote && (
-          <p style={{ fontFamily: "var(--font-data)", fontSize: 10, color: "var(--accent-cyan)" }}>
-            {geoNote}
-          </p>
-        )}
-      </div>
-
-      <div className="gryps-field-group">
-        <p
-          style={{
-            fontFamily: "var(--font-data)",
-            fontSize: "var(--text-label)",
-            color: "var(--text-dim)",
-            letterSpacing: "0.1em",
-          }}
-        >
-          {lang === "fi" ? "TOIMINTAPROFIILI" : "OPERATIONAL PROFILE"}
-        </p>
-        <div
-          className="gryps-form-row"
-          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}
-        >
-          <div>
-            <label style={labelStyle}>{t.sectorLabel} *</label>
-            <select
-              value={vertical}
-              onChange={(e) => setVertical(e.target.value)}
-              required
-              style={{ ...selectStyle, color: vertical ? "var(--text)" : "var(--text-muted)" }}
-            >
-              <option value="" disabled>
-                {t.sectorPlaceholder}
-              </option>
-              <option value="forestry">Forestry</option>
-              <option value="mining">Mining</option>
-              <option value="maritime">Maritime</option>
-              <option value="energy">Energy</option>
-              <option value="research">Research</option>
-              <option value="arctic">Arctic / Polar</option>
-              <option value="integrator">Systems Integrator</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label style={labelStyle}>{t.autonomyLabel} *</label>
-            <select
-              value={autonomy}
-              onChange={(e) => setAutonomy(e.target.value)}
-              required
-              style={{ ...selectStyle, color: autonomy ? "var(--text)" : "var(--text-muted)" }}
-            >
-              <option value="" disabled>
-                {t.autonomyPlaceholder}
-              </option>
-              <option value="manual">Manual operations</option>
-              <option value="remote-operated">Remote-operated</option>
-              <option value="autonomous">Autonomous</option>
-              <option value="mixed">Mixed</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label style={labelStyle}>{t.criticalityLabel} *</label>
-          <select
-            value={criticality}
-            onChange={(e) => setCriticality(e.target.value)}
-            required
-            style={{ ...selectStyle, color: criticality ? "var(--text)" : "var(--text-muted)" }}
-          >
-            <option value="" disabled>
-              {t.criticalityPlaceholder}
-            </option>
-            <option value="standard">Standard</option>
-            <option value="high">High criticality</option>
-            <option value="safety-critical">Safety-critical</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="gryps-field-group">
-        <label style={labelStyle}>{t.providersLabel}</label>
-        <p
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: 12,
-            color: "var(--text-muted)",
-            marginBottom: 4,
-            lineHeight: 1.5,
-          }}
-        >
-          {t.providersHint}
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {ADVISOR_PROVIDERS.map((p) => {
-            const selected = providers.includes(p.id);
-            return (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => toggleProvider(p.id)}
-                style={{
-                  ...chipBase,
-                  border: selected ? "1px solid var(--accent-blue)" : "1px solid var(--border2)",
-                  backgroundColor: selected ? "rgba(79,168,255,0.12)" : "var(--surface2)",
-                  color: selected ? "var(--accent-blue)" : "var(--text-muted)",
-                }}
+            <div>
+              <label style={labelStyle}>{t.sectorLabel} *</label>
+              <select
+                value={vertical}
+                onChange={(e) => setVertical(e.target.value)}
+                required
+                style={{ ...selectStyle, color: vertical ? "var(--text)" : "var(--text-muted)" }}
               >
-                {p.name}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            aria-pressed={providers.includes("none")}
-            onClick={() => toggleProvider("none")}
-            style={{
-              ...chipBase,
-              border: providers.includes("none")
-                ? "1px solid var(--accent-amber)"
-                : "1px solid var(--border2)",
-              backgroundColor: providers.includes("none")
-                ? "rgba(217,119,6,0.12)"
-                : "var(--surface2)",
-              color: providers.includes("none") ? "var(--accent-amber)" : "var(--text-muted)",
-            }}
-          >
-            {lang === "fi" ? "Ei yhteyttä" : "None"}
-          </button>
+                <option value="" disabled>
+                  {t.sectorPlaceholder}
+                </option>
+                <option value="forestry">Forestry</option>
+                <option value="mining">Mining</option>
+                <option value="maritime">Maritime</option>
+                <option value="energy">Energy</option>
+                <option value="research">Research</option>
+                <option value="arctic">Arctic / Polar</option>
+                <option value="integrator">Systems Integrator</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>{t.autonomyLabel} *</label>
+              <select
+                value={autonomy}
+                onChange={(e) => setAutonomy(e.target.value)}
+                required
+                style={{ ...selectStyle, color: autonomy ? "var(--text)" : "var(--text-muted)" }}
+              >
+                <option value="" disabled>
+                  {t.autonomyPlaceholder}
+                </option>
+                <option value="manual">Manual operations</option>
+                <option value="remote-operated">Remote-operated</option>
+                <option value="autonomous">Autonomous</option>
+                <option value="mixed">Mixed</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style={labelStyle}>{t.criticalityLabel} *</label>
+            <select
+              value={criticality}
+              onChange={(e) => setCriticality(e.target.value)}
+              required
+              style={{ ...selectStyle, color: criticality ? "var(--text)" : "var(--text-muted)" }}
+            >
+              <option value="" disabled>
+                {t.criticalityPlaceholder}
+              </option>
+              <option value="standard">Standard</option>
+              <option value="high">High criticality</option>
+              <option value="safety-critical">Safety-critical</option>
+            </select>
+          </div>
         </div>
-        {providers.length === 0 && (
+
+        <div className="gryps-field-group">
+          <label style={labelStyle}>{t.providersLabel}</label>
           <p
             style={{
               fontFamily: "var(--font-ui)",
               fontSize: 12,
-              color: "var(--accent-amber)",
-              marginTop: 8,
-              lineHeight: 1.45,
+              color: "var(--text-muted)",
+              marginBottom: 4,
+              lineHeight: 1.5,
             }}
           >
-            {lang === "fi"
-              ? "Ei polkuja valittu — Signature pisteyttää heikon lievennyksen. Valitse toimittajat tai «Ei yhteyttä»."
-              : "No paths selected — Signature will score weak mitigation. Pick providers or «None»."}
+            {t.providersHint}
           </p>
-        )}
-        <a
-          href="/providers"
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {ADVISOR_PROVIDERS.map((p) => {
+              const selected = providers.includes(p.id);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleProvider(p.id)}
+                  style={{
+                    ...chipBase,
+                    border: selected ? "1px solid var(--accent-blue)" : "1px solid var(--border2)",
+                    backgroundColor: selected ? "rgba(79,168,255,0.12)" : "var(--surface2)",
+                    color: selected ? "var(--accent-blue)" : "var(--text-muted)",
+                  }}
+                >
+                  {p.name}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              aria-pressed={providers.includes("none")}
+              onClick={() => toggleProvider("none")}
+              style={{
+                ...chipBase,
+                border: providers.includes("none")
+                  ? "1px solid var(--accent-amber)"
+                  : "1px solid var(--border2)",
+                backgroundColor: providers.includes("none")
+                  ? "rgba(217,119,6,0.12)"
+                  : "var(--surface2)",
+                color: providers.includes("none") ? "var(--accent-amber)" : "var(--text-muted)",
+              }}
+            >
+              {lang === "fi" ? "Ei yhteyttä" : "None"}
+            </button>
+          </div>
+          {providers.length === 0 && (
+            <p
+              style={{
+                fontFamily: "var(--font-ui)",
+                fontSize: 12,
+                color: "var(--accent-amber)",
+                marginTop: 8,
+                lineHeight: 1.45,
+              }}
+            >
+              {lang === "fi"
+                ? "Ei polkuja valittu — Signature pisteyttää heikon lievennyksen. Valitse toimittajat tai «Ei yhteyttä»."
+                : "No paths selected — Signature will score weak mitigation. Pick providers or «None»."}
+            </p>
+          )}
+          <a
+            href="/providers"
+            style={{
+              fontFamily: "var(--font-data)",
+              fontSize: 10,
+              color: "var(--text-dim)",
+              letterSpacing: "0.04em",
+              marginTop: 4,
+            }}
+          >
+            {t.providersCoi}
+          </a>
+        </div>
+
+        <div className="gryps-field-group">
+          <label style={labelStyle}>{t.prioritiesLabel}</label>
+          <p
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: 12,
+              color: "var(--text-muted)",
+              marginBottom: 4,
+              lineHeight: 1.5,
+            }}
+          >
+            {t.prioritiesHint}
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {ADVISOR_PRIORITIES.map((id) => {
+              const selected = priorities.includes(id);
+              const atCap = !selected && priorities.length >= 3;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={atCap}
+                  aria-pressed={selected}
+                  onClick={() => togglePriority(id)}
+                  style={{
+                    ...chipBase,
+                    opacity: atCap ? 0.45 : 1,
+                    cursor: atCap ? "not-allowed" : "pointer",
+                    border: selected ? "1px solid var(--accent-cyan)" : "1px solid var(--border2)",
+                    backgroundColor: selected ? "rgba(34,211,238,0.12)" : "var(--surface2)",
+                    color: selected ? "var(--accent-cyan)" : "var(--text-muted)",
+                  }}
+                >
+                  {PRIORITY_LABELS[id][lang]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <label
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 10,
+            cursor: "pointer",
+            fontFamily: "var(--font-ui)",
+            fontSize: 13,
+            color: "var(--text-muted)",
+            lineHeight: 1.45,
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={aiInterpretation}
+            onChange={(e) => setAiInterpretation(e.target.checked)}
+            style={{ marginTop: 3, flexShrink: 0 }}
+          />
+          <span>
+            {lang === "fi"
+              ? "Tekoälyavusteinen tulkinta (valinnainen) — hioo vain suosituskappaleen; ei muuta pistettä."
+              : "AI-assisted interpretation (optional) — polishes recommendation wording only; never changes the score."}
+          </span>
+        </label>
+
+        <p
           style={{
             fontFamily: "var(--font-data)",
             fontSize: 10,
             color: "var(--text-dim)",
             letterSpacing: "0.04em",
-            marginTop: 4,
           }}
         >
-          {t.providersCoi}
-        </a>
-      </div>
-
-      <div className="gryps-field-group">
-        <label style={labelStyle}>{t.prioritiesLabel}</label>
-        <p
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: 12,
-            color: "var(--text-muted)",
-            marginBottom: 4,
-            lineHeight: 1.5,
-          }}
-        >
-          {t.prioritiesHint}
+          {t.noAccountNote}
         </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {ADVISOR_PRIORITIES.map((id) => {
-            const selected = priorities.includes(id);
-            const atCap = !selected && priorities.length >= 3;
-            return (
-              <button
-                key={id}
-                type="button"
-                disabled={atCap}
-                aria-pressed={selected}
-                onClick={() => togglePriority(id)}
-                style={{
-                  ...chipBase,
-                  opacity: atCap ? 0.45 : 1,
-                  cursor: atCap ? "not-allowed" : "pointer",
-                  border: selected ? "1px solid var(--accent-cyan)" : "1px solid var(--border2)",
-                  backgroundColor: selected ? "rgba(34,211,238,0.12)" : "var(--surface2)",
-                  color: selected ? "var(--accent-cyan)" : "var(--text-muted)",
-                }}
-              >
-                {PRIORITY_LABELS[id][lang]}
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
-      <label
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          gap: 10,
-          cursor: "pointer",
-          fontFamily: "var(--font-ui)",
-          fontSize: 13,
-          color: "var(--text-muted)",
-          lineHeight: 1.45,
-        }}
-      >
-        <input
-          type="checkbox"
-          checked={aiInterpretation}
-          onChange={(e) => setAiInterpretation(e.target.checked)}
-          style={{ marginTop: 3, flexShrink: 0 }}
-        />
-        <span>
-          {lang === "fi"
-            ? "Tekoälyavusteinen tulkinta (valinnainen) — hioo vain suosituskappaleen; ei muuta pistettä."
-            : "AI-assisted interpretation (optional) — polishes recommendation wording only; never changes the score."}
-        </span>
-      </label>
+        {(boundsError || error || unlockBanner) && (
+          <div
+            role="alert"
+            style={{
+              backgroundColor: "rgba(239,68,68,0.08)",
+              border: "1px solid rgba(239,68,68,0.3)",
+              borderRadius: "var(--radius)",
+              padding: "10px 14px",
+            }}
+          >
+            <p
+              style={{
+                fontFamily: "var(--font-ui)",
+                fontSize: 13,
+                color: "var(--accent-red)",
+                marginBottom: 6,
+              }}
+            >
+              {boundsError || error || unlockBanner}
+            </p>
+            <p
+              style={{
+                fontFamily: "var(--font-ui)",
+                fontSize: 12,
+                color: "var(--text-muted)",
+                lineHeight: 1.45,
+              }}
+            >
+              {boundsError
+                ? lang === "fi"
+                  ? "Seuraava: siirrä koordinaatit Nordic/Arctic-alueelle ja yritä uudelleen."
+                  : "Next: move coordinates into the Nordic/Arctic bounds and try again."
+                : error
+                  ? lang === "fi"
+                    ? "Seuraava: tarkista syötteet ja paina Generoi uudelleen. Jos virhe toistuu, odota hetki (rajoitus) tai kokeile ilman tekoälytulkintaa."
+                    : "Next: check inputs and Generate again. If it persists, wait a minute (rate limit) or retry without AI interpretation."
+                  : lang === "fi"
+                    ? "Seuraava: seuraa ohjetta yllä tai generoi Signature uudelleen."
+                    : "Next: follow the note above, or generate the Signature again."}
+            </p>
+          </div>
+        )}
 
-      <p
-        style={{
-          fontFamily: "var(--font-data)",
-          fontSize: 10,
-          color: "var(--text-dim)",
-          letterSpacing: "0.04em",
-        }}
-      >
-        {t.noAccountNote}
-      </p>
-
-      {(boundsError || error || unlockBanner) && (
-        <div
-          role="alert"
+        <button
+          type="submit"
+          className="gryps-cta-btn"
+          disabled={loading || !vertical || !autonomy || !criticality}
+          aria-busy={loading}
           style={{
-            backgroundColor: "rgba(239,68,68,0.08)",
-            border: "1px solid rgba(239,68,68,0.3)",
-            borderRadius: "var(--radius)",
-            padding: "10px 14px",
+            width: "100%",
+            opacity: !vertical || !autonomy || !criticality ? 0.5 : 1,
+            background: loading ? "var(--surface2)" : "var(--cta-gradient)",
+            color: loading ? "var(--text-muted)" : "#070B12",
           }}
         >
-          <p style={{ fontFamily: "var(--font-ui)", fontSize: 13, color: "var(--accent-red)", marginBottom: 6 }}>
-            {boundsError || error || unlockBanner}
-          </p>
-          <p style={{ fontFamily: "var(--font-ui)", fontSize: 12, color: "var(--text-muted)", lineHeight: 1.45 }}>
-            {boundsError
-              ? lang === "fi"
-                ? "Seuraava: siirrä koordinaatit Nordic/Arctic-alueelle ja yritä uudelleen."
-                : "Next: move coordinates into the Nordic/Arctic bounds and try again."
-              : error
-                ? lang === "fi"
-                  ? "Seuraava: tarkista syötteet ja paina Generoi uudelleen. Jos virhe toistuu, odota hetki (rajoitus) tai kokeile ilman tekoälytulkintaa."
-                  : "Next: check inputs and Generate again. If it persists, wait a minute (rate limit) or retry without AI interpretation."
-                : lang === "fi"
-                  ? "Seuraava: seuraa ohjetta yllä tai generoi Signature uudelleen."
-                  : "Next: follow the note above, or generate the Signature again."}
-          </p>
-        </div>
-      )}
+          {loading ? (
+            <>
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 12,
+                  height: 12,
+                  border: "2px solid var(--text-dim)",
+                  borderTopColor: "var(--accent-blue)",
+                  borderRadius: "50%",
+                  animation: "spin 0.7s linear infinite",
+                }}
+              />
+              {t.analysing}
+            </>
+          ) : (
+            <>
+              {t.runAdvisor} <ArrowRight size={14} />
+            </>
+          )}
+        </button>
 
-      <button
-        type="submit"
-        className="gryps-cta-btn"
-        disabled={loading || !vertical || !autonomy || !criticality}
-        aria-busy={loading}
-        style={{
-          width: "100%",
-          opacity: !vertical || !autonomy || !criticality ? 0.5 : 1,
-          background: loading ? "var(--surface2)" : "var(--cta-gradient)",
-          color: loading ? "var(--text-muted)" : "#070B12",
-        }}
-      >
-        {loading ? (
-          <>
-            <span
-              style={{
-                display: "inline-block",
-                width: 12,
-                height: 12,
-                border: "2px solid var(--text-dim)",
-                borderTopColor: "var(--accent-blue)",
-                borderRadius: "50%",
-                animation: "spin 0.7s linear infinite",
-              }}
-            />
-            {t.analysing}
-          </>
-        ) : (
-          <>
-            {t.runAdvisor} <ArrowRight size={14} />
-          </>
-        )}
-      </button>
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </form>
-    <MimirAssistant lang={lang} />
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      </form>
+      <MimirAssistant lang={lang} />
     </>
   );
 }
@@ -1327,13 +1340,7 @@ function heroRiskLabel(label: string, lang: "en" | "fi"): string {
   return fi[label] ?? label;
 }
 
-function HeroCompositionBars({
-  lang,
-  result,
-}: {
-  lang: "en" | "fi";
-  result: DeterministicResult;
-}) {
+function HeroCompositionBars({ lang, result }: { lang: "en" | "fi"; result: DeterministicResult }) {
   const layers = result.score_composition.layers ?? [];
   const range = result.score_composition.confidence_range;
   const layerLabel = (id: string) =>
@@ -1358,7 +1365,8 @@ function HeroCompositionBars({
         {lang === "fi" ? "KAKSI KERROSTA" : "TWO-LAYER SCORE"}
       </p>
       {layers.map((layer) => {
-        const pct = layer.max > 0 ? Math.max(0, Math.min(100, (layer.points / layer.max) * 100)) : 0;
+        const pct =
+          layer.max > 0 ? Math.max(0, Math.min(100, (layer.points / layer.max) * 100)) : 0;
         return (
           <div key={layer.id} className="gryps-comp-row">
             <span
@@ -1699,7 +1707,11 @@ function HeroSignatureCard({
         </div>
       </div>
 
-      <a href={advisorHref} className="gryps-cta-btn" style={{ width: "100%", justifyContent: "center" }}>
+      <a
+        href={advisorHref}
+        className="gryps-cta-btn"
+        style={{ width: "100%", justifyContent: "center" }}
+      >
         {t.runAdvisor} <ArrowRight size={14} />
       </a>
     </div>

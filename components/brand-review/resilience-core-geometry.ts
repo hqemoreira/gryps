@@ -19,11 +19,7 @@ export type ResilienceCoreId =
   | "clarity-cut";
 
 export type ConceptFamily =
-  | "original"
-  | "perception"
-  | "continuity-resilience"
-  | "intelligence"
-  | "possibility";
+  "original" | "perception" | "continuity-resilience" | "intelligence" | "possibility";
 
 export type ResilienceCoreConcept = {
   id: ResilienceCoreId;
@@ -81,8 +77,7 @@ export const DYNAMIC_CORE_PATHS = [
 export const DYNAMIC_NODE = { cx: 112, cy: 24, r: 9 } as const;
 
 /* ─── 05 Reveal ─── */
-export const REVEAL_FIELD =
-  "M16 24 L112 16 L118 104 L22 112 Z M44 40 L86 34 L90 78 L48 84 Z";
+export const REVEAL_FIELD = "M16 24 L112 16 L118 104 L22 112 Z M44 40 L86 34 L90 78 L48 84 Z";
 export const REVEAL_INNER = "M56 48 L72 46 L74 70 L58 72 Z";
 
 /* ─── 06 Sightline ─── */

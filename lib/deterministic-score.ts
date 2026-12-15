@@ -68,14 +68,7 @@ export type ScoreComponent = {
 };
 
 export type ScoreLayerBand =
-  | "mild"
-  | "moderate"
-  | "harsh"
-  | "extreme"
-  | "strong"
-  | "adequate"
-  | "weak"
-  | "critical";
+  "mild" | "moderate" | "harsh" | "extreme" | "strong" | "adequate" | "weak" | "critical";
 
 export type ScoreLayer = {
   id: "conditions" | "mitigation";
@@ -248,7 +241,10 @@ function remapMitigationComponents(redPts: number, confPts: number, opPts: numbe
   );
   const provider_independence = Math.max(
     0,
-    Math.min(PROVIDER_INDEPENDENCE_MAX_V04, Math.round((confPts * PROVIDER_INDEPENDENCE_MAX_V04) / 30))
+    Math.min(
+      PROVIDER_INDEPENDENCE_MAX_V04,
+      Math.round((confPts * PROVIDER_INDEPENDENCE_MAX_V04) / 30)
+    )
   );
   const profile_alignment = Math.max(
     0,
@@ -353,9 +349,7 @@ function buildLevers(opts: {
     const delta = capped.score - baseScore;
     if (delta > 0) {
       const independenceBit =
-        hasOrbitMix(nextProviders) && !hasOrbitMix(providers)
-          ? "independent path"
-          : "backup path";
+        hasOrbitMix(nextProviders) && !hasOrbitMix(providers) ? "independent path" : "backup path";
       levers.push({
         label: `Add ${candidate.name} (${independenceBit})`,
         delta,
@@ -605,7 +599,7 @@ export function scoreDeterministic(raw: ScoreInput): DeterministicResult {
   const onlyGeo = providers.length > 0 && providers.every((p) => p.orbit === "GEO");
 
   const provenance: ConfidenceRange["provenance"] =
-    raw.current_setup && raw.current_setup.trim().length > 0 && !(raw.providers?.length)
+    raw.current_setup && raw.current_setup.trim().length > 0 && !raw.providers?.length
       ? "operator-reported"
       : "catalog";
 

@@ -21,9 +21,7 @@ export async function POST(req: NextRequest) {
       { error: "Too many requests. Try again shortly." },
       {
         status: 429,
-        headers: limit.retryAfterSec
-          ? { "Retry-After": String(limit.retryAfterSec) }
-          : undefined,
+        headers: limit.retryAfterSec ? { "Retry-After": String(limit.retryAfterSec) } : undefined,
       }
     );
   }

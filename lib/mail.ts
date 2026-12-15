@@ -40,7 +40,10 @@ export async function sendUnlockEmail(opts: {
   to: string;
   verifyUrl: string;
   locale?: "en" | "fi";
-}): Promise<{ ok: true; deliveryMode: "test_fallback" | "production" } | { ok: false; error: string; deliveryMode: ReturnType<typeof resendDeliveryMode> }> {
+}): Promise<
+  | { ok: true; deliveryMode: "test_fallback" | "production" }
+  | { ok: false; error: string; deliveryMode: ReturnType<typeof resendDeliveryMode> }
+> {
   const deliveryMode = resendDeliveryMode();
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -92,7 +95,10 @@ export async function sendUnlockEmail(opts: {
         deliveryMode,
       };
     }
-    return { ok: true, deliveryMode: deliveryMode === "production" ? "production" : "test_fallback" };
+    return {
+      ok: true,
+      deliveryMode: deliveryMode === "production" ? "production" : "test_fallback",
+    };
   } catch (err) {
     console.error("Resend send failed:", err);
     return { ok: false, error: "Failed to send verification email.", deliveryMode };

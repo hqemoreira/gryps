@@ -3,8 +3,7 @@
 export const CAP_NOTICES_EN: Record<string, string> = {
   "safety-critical-autonomous-no-redundancy":
     "Grade capped at 50 — safety-critical, autonomous, fewer than 2 providers.",
-  "safety-critical-single-provider":
-    "Grade capped at 60 — safety-critical with a single provider.",
+  "safety-critical-single-provider": "Grade capped at 60 — safety-critical with a single provider.",
   "geo-unusable-above-72n": "Grade capped at 45 — GEO-only above 72°N.",
 };
 

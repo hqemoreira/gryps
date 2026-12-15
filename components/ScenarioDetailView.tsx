@@ -400,10 +400,7 @@ export function ScenarioDetailView({ scenario }: { scenario: MissionScenario }) 
         </div>
       </article>
 
-      <Footer
-        lang={lang}
-        footerRights={grypsCopyright(lang)}
-      />
+      <Footer lang={lang} footerRights={grypsCopyright(lang)} />
     </div>
   );
 }

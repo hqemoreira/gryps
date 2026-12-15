@@ -19,11 +19,11 @@ Open the Advisor, enter a remote site profile, and get a **Resilience Signature*
 
 ## Deterministic vs AI {#authority}
 
-| Concern | Owner | Notes |
-| --- | --- | --- |
-| Score / grade / ranks | Model v0.4 {good:Authoritative} | `lib/deterministic-score.ts` |
-| Recommendation wording | Optional Mistral {caution:Opt-in} | Never overrides numeric fields |
-| Live RF / SLA | Out of scope {caution:Not claimed} | Catalog and Traficom refs are context only |
+| Concern                | Owner                              | Notes                                      |
+| ---------------------- | ---------------------------------- | ------------------------------------------ |
+| Score / grade / ranks  | Model v0.4 {good:Authoritative}    | `lib/deterministic-score.ts`               |
+| Recommendation wording | Optional Mistral {caution:Opt-in}  | Never overrides numeric fields             |
+| Live RF / SLA          | Out of scope {caution:Not claimed} | Catalog and Traficom refs are context only |
 
 ## Stack {#stack}
 

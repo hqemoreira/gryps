@@ -94,8 +94,7 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title:
-    "GRYPS — Connectivity resilience scoring for Nordic, Arctic and Icelandic sites",
+  title: "GRYPS — Connectivity resilience scoring for Nordic, Arctic and Icelandic sites",
   description:
     "Resilience Signatures for Nordic, Arctic & Icelandic operations. Deterministic, documented, free. Supports NIS2/CER readiness documentation. R&D prototype · Model v0.4 · Espoo, Finland.",
   keywords:

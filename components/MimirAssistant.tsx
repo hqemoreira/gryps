@@ -90,10 +90,7 @@ export function MimirAssistant({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Chat failed");
       if (typeof data.sessionId === "string") setSessionId(data.sessionId);
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: String(data.reply ?? "") },
-      ]);
+      setMessages((prev) => [...prev, { role: "assistant", content: String(data.reply ?? "") }]);
     } catch (err) {
       setMessages((prev) => [...prev, { role: "assistant", content: chrome.error }]);
       console.error(err);
@@ -245,8 +242,7 @@ export function MimirAssistant({
                 style={{
                   alignSelf: m.role === "user" ? "flex-end" : "flex-start",
                   maxWidth: "92%",
-                  backgroundColor:
-                    m.role === "user" ? "rgba(34,211,238,0.12)" : "var(--surface2)",
+                  backgroundColor: m.role === "user" ? "rgba(34,211,238,0.12)" : "var(--surface2)",
                   border: `1px solid ${m.role === "user" ? "rgba(34,211,238,0.35)" : "var(--border)"}`,
                   borderRadius: 10,
                   padding: "8px 12px",

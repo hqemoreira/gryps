@@ -62,7 +62,8 @@ const BASE_SOURCES: EvidenceSource[] = [
     attribution: "GRYPS R&D · Model v0.4",
     url: "/methodology",
     freshness: `${MODEL_VERSION} · ${SCORING_ENGINE_DISPLAY}`,
-    notes: "Two-layer Signature (Conditions + Mitigation). Score, grade, risks, and ranks are reproducible for identical inputs.",
+    notes:
+      "Two-layer Signature (Conditions + Mitigation). Score, grade, risks, and ranks are reproducible for identical inputs.",
   },
   {
     id: "provider-catalog",

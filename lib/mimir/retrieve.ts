@@ -4,7 +4,11 @@
  */
 
 import { ADVISOR_PROVIDERS } from "@/lib/deterministic-score";
-import { GRADE_BANDS_SUMMARY, SCORING_ENGINE_DISPLAY, SCORING_MODEL_LABEL } from "@/lib/model-constants";
+import {
+  GRADE_BANDS_SUMMARY,
+  SCORING_ENGINE_DISPLAY,
+  SCORING_MODEL_LABEL,
+} from "@/lib/model-constants";
 import { RESEARCH_LIBRARY } from "@/lib/research-library";
 
 export type RetrievalChunk = {
@@ -135,8 +139,6 @@ export function formatRetrievalContext(
   if (chunks.length === 0 || confidence === "low") {
     return "RETRIEVAL_CONFIDENCE: low\nNo strong matches. Prefer the refusal: That's not in my materials — see the Methodology page or contact the GRYPS team.";
   }
-  const body = chunks
-    .map((c, i) => `[${i + 1}] ${c.title} (${c.source})\n${c.text}`)
-    .join("\n\n");
+  const body = chunks.map((c, i) => `[${i + 1}] ${c.title} (${c.source})\n${c.text}`).join("\n\n");
   return `RETRIEVAL_CONFIDENCE: ${confidence}\n\nRETRIEVED MATERIALS:\n${body}`;
 }

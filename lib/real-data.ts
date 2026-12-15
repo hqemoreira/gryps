@@ -32,7 +32,10 @@ async function getLatestBittimittariCsv(): Promise<{ period: string; rows: Bitti
   const zip = new AdmZip(buf);
   const entry = zip.getEntries()[0];
   // Recent Traficom ZIPs are UTF-8 (BOM). latin1 mangled ä/ö (Kittilä → KittilÃ¤).
-  const csvText = entry.getData().toString("utf8").replace(/^\uFEFF/, "");
+  const csvText = entry
+    .getData()
+    .toString("utf8")
+    .replace(/^\uFEFF/, "");
 
   const lines = csvText.split("\n");
   const header = lines[0].split(";");

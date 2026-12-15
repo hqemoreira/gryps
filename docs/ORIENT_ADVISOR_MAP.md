@@ -10,10 +10,10 @@ Lead: five steps. Deterministic Model **v0.4** owns score/grade/risks/ranks. Opt
 
 ## Deterministic vs AI
 
-| Deterministic | Optional AI |
-|---------------|-------------|
+| Deterministic                                                       | Optional AI                                           |
+| ------------------------------------------------------------------- | ----------------------------------------------------- |
 | Score, grade, layers, caps, risks, ranked options, evidence package | Recommendation paragraph polish (`ai_interpretation`) |
-| Same inputs → same Signature | Never overrides numeric fields |
+| Same inputs → same Signature                                        | Never overrides numeric fields                        |
 
 ## Key files
 

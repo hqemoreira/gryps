@@ -23,8 +23,7 @@ export function Footer({
       ? "Built in Finland for high-latitude resilience."
       : "Rakennettu Suomessa korkeiden leveysasteiden yhteysresilienssiä varten.");
   const showExtra =
-    secondaryLink &&
-    !FOOTER_GROUPS.some((g) => g.items.some((i) => i.href === secondaryLink.href));
+    secondaryLink && !FOOTER_GROUPS.some((g) => g.items.some((i) => i.href === secondaryLink.href));
 
   return (
     <footer id="gryps-footer" className="gryps-footer gryps-no-print">

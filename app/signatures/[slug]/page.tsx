@@ -9,10 +9,7 @@ import { MimirAssistant } from "@/components/MimirAssistant";
 import { gradeColor } from "@/lib/resilience-colors";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import {
-  buildMimirSignatureContext,
-  chipsFromResult,
-} from "@/lib/mimir/signature-context";
+import { buildMimirSignatureContext, chipsFromResult } from "@/lib/mimir/signature-context";
 import { grypsCopyright } from "@/lib/gryps-copyright";
 import {
   getResearchByLegacySignatureSlug,

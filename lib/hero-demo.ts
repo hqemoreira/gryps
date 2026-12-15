@@ -126,7 +126,8 @@ export const HERO_DEMO_SUBTITLE_FI = "Starlink + Iridium Certus · kaksi LEO-pol
 
 export const HERO_DEMO_SCENARIO_EN = "Remote-operated mining site";
 export const HERO_DEMO_SCENARIO_FI = "Etäohjattu kaivoskohde";
-export const HERO_DEMO_PROFILE_EN = "High criticality · Remote-operated · Starlink + Iridium Certus";
+export const HERO_DEMO_PROFILE_EN =
+  "High criticality · Remote-operated · Starlink + Iridium Certus";
 export const HERO_DEMO_PROFILE_FI = "Korkea kriittisyys · Etäohjattu · Starlink + Iridium Certus";
 
 /** Closest Research Library dual-path mining case (below-fold / research — not first-screen CTA). */

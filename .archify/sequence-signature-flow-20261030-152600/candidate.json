@@ -25,18 +25,102 @@
     { "from": 434, "to": 545, "label": "Persist + teaser UI" }
   ],
   "messages": [
-    { "id": "fill", "from": "user", "to": "ui", "y": 160, "label": "lat/lng · sector · providers · autonomy · criticality", "variant": "default" },
-    { "id": "post", "from": "ui", "to": "api", "y": 185, "label": "POST /api/advise", "variant": "emphasis" },
-    { "id": "rl", "from": "api", "to": "neon", "y": 215, "label": "rate-limit count (1h)", "variant": "dashed" },
-    { "id": "rlok", "from": "neon", "to": "api", "y": 243, "label": "ok / 429", "variant": "return" },
-    { "id": "scorecall", "from": "api", "to": "score", "y": 275, "label": "scoreSite(input)", "variant": "emphasis" },
-    { "id": "det", "from": "score", "to": "model", "y": 305, "label": "scoreDeterministic + hard rules", "variant": "default" },
-    { "id": "detout", "from": "model", "to": "score", "y": 333, "label": "score · grade · risks · ranks · layers", "variant": "return" },
-    { "id": "aiopt", "from": "score", "to": "mistral", "y": 365, "label": "enrichRecommendation (opt-in only)", "variant": "dashed" },
-    { "id": "aiout", "from": "mistral", "to": "score", "y": 393, "label": "prose (never changes score)", "variant": "return" },
-    { "id": "persist", "from": "api", "to": "neon", "y": 455, "label": "INSERT advisor_submissions", "variant": "default" },
-    { "id": "abbr", "from": "api", "to": "ui", "y": 490, "label": "abbreviateResult → InitialAssessment", "variant": "return" },
-    { "id": "show", "from": "ui", "to": "user", "y": 525, "label": "score / grade / top option / risks", "variant": "return" }
+    {
+      "id": "fill",
+      "from": "user",
+      "to": "ui",
+      "y": 160,
+      "label": "lat/lng · sector · providers · autonomy · criticality",
+      "variant": "default"
+    },
+    {
+      "id": "post",
+      "from": "ui",
+      "to": "api",
+      "y": 185,
+      "label": "POST /api/advise",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rl",
+      "from": "api",
+      "to": "neon",
+      "y": 215,
+      "label": "rate-limit count (1h)",
+      "variant": "dashed"
+    },
+    {
+      "id": "rlok",
+      "from": "neon",
+      "to": "api",
+      "y": 243,
+      "label": "ok / 429",
+      "variant": "return"
+    },
+    {
+      "id": "scorecall",
+      "from": "api",
+      "to": "score",
+      "y": 275,
+      "label": "scoreSite(input)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "det",
+      "from": "score",
+      "to": "model",
+      "y": 305,
+      "label": "scoreDeterministic + hard rules",
+      "variant": "default"
+    },
+    {
+      "id": "detout",
+      "from": "model",
+      "to": "score",
+      "y": 333,
+      "label": "score · grade · risks · ranks · layers",
+      "variant": "return"
+    },
+    {
+      "id": "aiopt",
+      "from": "score",
+      "to": "mistral",
+      "y": 365,
+      "label": "enrichRecommendation (opt-in only)",
+      "variant": "dashed"
+    },
+    {
+      "id": "aiout",
+      "from": "mistral",
+      "to": "score",
+      "y": 393,
+      "label": "prose (never changes score)",
+      "variant": "return"
+    },
+    {
+      "id": "persist",
+      "from": "api",
+      "to": "neon",
+      "y": 455,
+      "label": "INSERT advisor_submissions",
+      "variant": "default"
+    },
+    {
+      "id": "abbr",
+      "from": "api",
+      "to": "ui",
+      "y": 490,
+      "label": "abbreviateResult → InitialAssessment",
+      "variant": "return"
+    },
+    {
+      "id": "show",
+      "from": "ui",
+      "to": "user",
+      "y": 525,
+      "label": "score / grade / top option / risks",
+      "variant": "return"
+    }
   ],
   "activations": [
     { "participant": "ui", "from": 175, "to": 535, "type": "frontend" },

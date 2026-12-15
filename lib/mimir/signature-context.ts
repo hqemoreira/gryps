@@ -37,10 +37,9 @@ export function buildMimirSignatureContext(
     });
   }
 
-  const caps =
-    result.score_composition?.caps_applied?.length
-      ? result.score_composition.caps_applied
-      : (result.caps_applied ?? []);
+  const caps = result.score_composition?.caps_applied?.length
+    ? result.score_composition.caps_applied
+    : (result.caps_applied ?? []);
 
   return JSON.stringify({
     modelVersion: result.modelVersion ?? MODEL_VERSION,
@@ -118,10 +117,7 @@ export function mimirProactiveChips(opts: {
 }
 
 /** Derive chip opts from a full or abbreviated assessment. */
-export function chipsFromResult(
-  result: CtxSource,
-  latitude?: number
-): MimirChip[] {
+export function chipsFromResult(result: CtxSource, latitude?: number): MimirChip[] {
   if (isAbbreviated(result)) {
     const mit = result.layers?.find((l) => l.id === "mitigation");
     const cond = result.layers?.find((l) => l.id === "conditions");
@@ -137,10 +133,9 @@ export function chipsFromResult(
 
   const mit = result.score_composition?.layers?.find((l) => l.id === "mitigation");
   const cond = result.score_composition?.layers?.find((l) => l.id === "conditions");
-  const caps =
-    result.score_composition?.caps_applied?.length
-      ? result.score_composition.caps_applied
-      : (result.caps_applied ?? []);
+  const caps = result.score_composition?.caps_applied?.length
+    ? result.score_composition.caps_applied
+    : (result.caps_applied ?? []);
 
   return mimirProactiveChips({
     mitigationPoints: mit?.points,

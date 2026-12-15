@@ -1,14 +1,14 @@
-import { NextResponse } from "next/server"
-import { resendDeliveryMode } from "@/lib/mail"
+import { NextResponse } from "next/server";
+import { resendDeliveryMode } from "@/lib/mail";
 
-export const runtime = "nodejs"
+export const runtime = "nodejs";
 
 /**
  * Public readiness probe — no secrets.
  * Use after setting RESEND_FROM on a verified domain.
  */
 export async function GET() {
-  const deliveryMode = resendDeliveryMode()
+  const deliveryMode = resendDeliveryMode();
   return NextResponse.json(
     {
       deliveryMode,
@@ -22,6 +22,6 @@ export async function GET() {
       docs: "https://resend.com/domains",
       ranAt: new Date().toISOString(),
     },
-    { headers: { "Cache-Control": "no-store" } },
-  )
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

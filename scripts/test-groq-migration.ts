@@ -6,8 +6,14 @@
  */
 const BANNED_LEGACY_LLM = {
   key: ["MIS", "TRAL_API_KEY"].join(""),
-  host: ["api.", String.fromCharCode(109,105,115,116,114,97,108), ".ai"].join(""),
-  pkg: ["@", String.fromCharCode(109,105,115,116,114,97,108), "ai/", String.fromCharCode(109,105,115,116,114,97,108), "ai"].join(""),
+  host: ["api.", String.fromCharCode(109, 105, 115, 116, 114, 97, 108), ".ai"].join(""),
+  pkg: [
+    "@",
+    String.fromCharCode(109, 105, 115, 116, 114, 97, 108),
+    "ai/",
+    String.fromCharCode(109, 105, 115, 116, 114, 97, 108),
+    "ai",
+  ].join(""),
 };
 import { chatText, getGroqApiKey, isLlmConfigured, LlmError } from "../lib/llm";
 import { isAcceptableRecommendationProse } from "../lib/recommendation-prose";
@@ -68,39 +74,39 @@ async function main() {
   const syncB = scoreSiteSync(FIXTURE);
   record(
     "scoreSiteSync is deterministic (same fixture)",
-    JSON.stringify(signatureCore(syncA)) === JSON.stringify(signatureCore(syncB)),
+    JSON.stringify(signatureCore(syncA)) === JSON.stringify(signatureCore(syncB))
   );
 
   const asyncNoKey = await scoreSite({ ...FIXTURE, ai_interpretation: true });
   record(
     "numeric signature unchanged when AI opt-in but no GROQ key",
-    JSON.stringify(signatureCore(asyncNoKey)) === JSON.stringify(signatureCore(syncA)),
+    JSON.stringify(signatureCore(asyncNoKey)) === JSON.stringify(signatureCore(syncA))
   );
   record(
     "recommendation falls back to deterministic without key",
-    asyncNoKey.recommendation === syncA.recommendation,
+    asyncNoKey.recommendation === syncA.recommendation
   );
 
   const asyncOff = await scoreSite({ ...FIXTURE, ai_interpretation: false });
   record(
     "ai_interpretation false keeps numeric signature",
-    JSON.stringify(signatureCore(asyncOff)) === JSON.stringify(signatureCore(syncA)),
+    JSON.stringify(signatureCore(asyncOff)) === JSON.stringify(signatureCore(syncA))
   );
 
   // --- Prose guard ---
   record(
     "prose guard accepts plain commentary",
     isAcceptableRecommendationProse(
-      "Prioritise diversity of paths and human-reviewed failover drills for this remote site profile.",
-    ),
+      "Prioritise diversity of paths and human-reviewed failover drills for this remote site profile."
+    )
   );
   record(
     "prose guard rejects invented percentage",
-    !isAcceptableRecommendationProse("Expect 99.9% availability with this setup."),
+    !isAcceptableRecommendationProse("Expect 99.9% availability with this setup.")
   );
   record(
     "prose guard rejects SLA language",
-    !isAcceptableRecommendationProse("This meets a contractual SLA for uptime."),
+    !isAcceptableRecommendationProse("This meets a contractual SLA for uptime.")
   );
 
   // --- LLM helper ---
@@ -113,162 +119,188 @@ async function main() {
   } catch (e) {
     record(
       "missing key throws LlmError missing_key",
-      e instanceof LlmError && e.code === "missing_key",
+      e instanceof LlmError && e.code === "missing_key"
     );
   }
 
   process.env.GROQ_API_KEY = "test-key-not-real";
   let fetchCalls = 0;
 
-  await withMockFetch(async () => {
-    fetchCalls += 1;
-    return new Response("rate", { status: 429 });
-  }, async () => {
-    fetchCalls = 0;
-    let threw: unknown;
-    try {
-      await chatText({ messages: [{ role: "user", content: "x" }], timeoutMs: 5000 });
-    } catch (e) {
-      threw = e;
-    }
-    record(
-      "HTTP 429 retries at most once",
-      threw instanceof LlmError && threw.code === "rate_limit" && fetchCalls === 2,
-      `calls=${fetchCalls}`,
-    );
-  });
-
-  await withMockFetch(async () => {
-    fetchCalls += 1;
-    return new Response("err", { status: 503 });
-  }, async () => {
-    fetchCalls = 0;
-    let threw: unknown;
-    try {
-      await chatText({ messages: [{ role: "user", content: "x" }], timeoutMs: 5000 });
-    } catch (e) {
-      threw = e;
-    }
-    record(
-      "HTTP 5xx retries at most once",
-      threw instanceof LlmError && fetchCalls === 2,
-      `calls=${fetchCalls}`,
-    );
-  });
-
-  await withMockFetch(async () => {
-    fetchCalls += 1;
-    return new Response("bad", { status: 400 });
-  }, async () => {
-    fetchCalls = 0;
-    let threw: unknown;
-    try {
-      await chatText({ messages: [{ role: "user", content: "x" }], timeoutMs: 5000 });
-    } catch (e) {
-      threw = e;
-    }
-    record(
-      "HTTP 4xx not retried",
-      threw instanceof LlmError && threw.code === "client" && fetchCalls === 1,
-      `calls=${fetchCalls}`,
-    );
-  });
-
-  await withMockFetch(async (_url, init) => {
-    return new Promise((_resolve, reject) => {
-      const signal = init?.signal;
-      if (signal) {
-        signal.addEventListener("abort", () => {
-          const err = new Error("aborted");
-          err.name = "AbortError";
-          reject(err);
-        });
+  await withMockFetch(
+    async () => {
+      fetchCalls += 1;
+      return new Response("rate", { status: 429 });
+    },
+    async () => {
+      fetchCalls = 0;
+      let threw: unknown;
+      try {
+        await chatText({ messages: [{ role: "user", content: "x" }], timeoutMs: 5000 });
+      } catch (e) {
+        threw = e;
       }
-    });
-  }, async () => {
-    let threw: unknown;
-    try {
-      await chatText({
-        messages: [{ role: "user", content: "x" }],
-        timeoutMs: 50,
-      });
-    } catch (e) {
-      threw = e;
+      record(
+        "HTTP 429 retries at most once",
+        threw instanceof LlmError && threw.code === "rate_limit" && fetchCalls === 2,
+        `calls=${fetchCalls}`
+      );
     }
-    record(
-      "timeout raises LlmError timeout",
-      threw instanceof LlmError && threw.code === "timeout",
-    );
-  });
+  );
+
+  await withMockFetch(
+    async () => {
+      fetchCalls += 1;
+      return new Response("err", { status: 503 });
+    },
+    async () => {
+      fetchCalls = 0;
+      let threw: unknown;
+      try {
+        await chatText({ messages: [{ role: "user", content: "x" }], timeoutMs: 5000 });
+      } catch (e) {
+        threw = e;
+      }
+      record(
+        "HTTP 5xx retries at most once",
+        threw instanceof LlmError && fetchCalls === 2,
+        `calls=${fetchCalls}`
+      );
+    }
+  );
+
+  await withMockFetch(
+    async () => {
+      fetchCalls += 1;
+      return new Response("bad", { status: 400 });
+    },
+    async () => {
+      fetchCalls = 0;
+      let threw: unknown;
+      try {
+        await chatText({ messages: [{ role: "user", content: "x" }], timeoutMs: 5000 });
+      } catch (e) {
+        threw = e;
+      }
+      record(
+        "HTTP 4xx not retried",
+        threw instanceof LlmError && threw.code === "client" && fetchCalls === 1,
+        `calls=${fetchCalls}`
+      );
+    }
+  );
+
+  await withMockFetch(
+    async (_url, init) => {
+      return new Promise((_resolve, reject) => {
+        const signal = init?.signal;
+        if (signal) {
+          signal.addEventListener("abort", () => {
+            const err = new Error("aborted");
+            err.name = "AbortError";
+            reject(err);
+          });
+        }
+      });
+    },
+    async () => {
+      let threw: unknown;
+      try {
+        await chatText({
+          messages: [{ role: "user", content: "x" }],
+          timeoutMs: 50,
+        });
+      } catch (e) {
+        threw = e;
+      }
+      record(
+        "timeout raises LlmError timeout",
+        threw instanceof LlmError && threw.code === "timeout"
+      );
+    }
+  );
 
   // Soft-fail: provider error must not change numbers
-  await withMockFetch(async () => new Response("nope", { status: 500 }), async () => {
-    const withFail = await scoreSite({ ...FIXTURE, ai_interpretation: true });
-    record(
-      "Advisor Groq failure keeps deterministic numbers",
-      JSON.stringify(signatureCore(withFail)) === JSON.stringify(signatureCore(syncA)),
-    );
-    record(
-      "Advisor Groq failure keeps deterministic recommendation text",
-      withFail.recommendation === syncA.recommendation,
-    );
-  });
+  await withMockFetch(
+    async () => new Response("nope", { status: 500 }),
+    async () => {
+      const withFail = await scoreSite({ ...FIXTURE, ai_interpretation: true });
+      record(
+        "Advisor Groq failure keeps deterministic numbers",
+        JSON.stringify(signatureCore(withFail)) === JSON.stringify(signatureCore(syncA))
+      );
+      record(
+        "Advisor Groq failure keeps deterministic recommendation text",
+        withFail.recommendation === syncA.recommendation
+      );
+    }
+  );
 
   // Acceptable prose changes text only
-  await withMockFetch(async () => {
-    return new Response(
-      JSON.stringify({
-        choices: [
-          {
-            message: {
-              content:
-                "Keep Layer-B mitigations and path diversity in focus for this remote high-criticality profile. Treat commentary as model interpretation of the deterministic Signature, not live network performance.",
+  await withMockFetch(
+    async () => {
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  "Keep Layer-B mitigations and path diversity in focus for this remote high-criticality profile. Treat commentary as model interpretation of the deterministic Signature, not live network performance.",
+              },
             },
-          },
-        ],
-        model: "openai/gpt-oss-20b",
-      }),
-      { status: 200, headers: { "Content-Type": "application/json" } },
-    );
-  }, async () => {
-    const withProse = await scoreSite({ ...FIXTURE, ai_interpretation: true });
-    record(
-      "opt-in prose can change recommendation text only",
-      withProse.recommendation !== syncA.recommendation &&
-        JSON.stringify(signatureCore(withProse)) === JSON.stringify(signatureCore(syncA)),
-    );
-  });
+          ],
+          model: "openai/gpt-oss-20b",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    },
+    async () => {
+      const withProse = await scoreSite({ ...FIXTURE, ai_interpretation: true });
+      record(
+        "opt-in prose can change recommendation text only",
+        withProse.recommendation !== syncA.recommendation &&
+          JSON.stringify(signatureCore(withProse)) === JSON.stringify(signatureCore(syncA))
+      );
+    }
+  );
 
   // Reject SLA-laden prose
-  await withMockFetch(async () => {
-    return new Response(
-      JSON.stringify({
-        choices: [{ message: { content: "This site will achieve 99.95% availability under SLA." } }],
-      }),
-      { status: 200, headers: { "Content-Type": "application/json" } },
-    );
-  }, async () => {
-    const rejected = await scoreSite({ ...FIXTURE, ai_interpretation: true });
-    record(
-      "unsupported SLA/% prose excluded (soft-fail to deterministic)",
-      rejected.recommendation === syncA.recommendation,
-    );
-  });
+  await withMockFetch(
+    async () => {
+      return new Response(
+        JSON.stringify({
+          choices: [
+            { message: { content: "This site will achieve 99.95% availability under SLA." } },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    },
+    async () => {
+      const rejected = await scoreSite({ ...FIXTURE, ai_interpretation: true });
+      record(
+        "unsupported SLA/% prose excluded (soft-fail to deterministic)",
+        rejected.recommendation === syncA.recommendation
+      );
+    }
+  );
 
   let liveVerified = false;
   if (prevKey && prevKey.trim()) {
     process.env.GROQ_API_KEY = prevKey;
     try {
       const live = await scoreSite({ ...FIXTURE, ai_interpretation: true });
-      liveVerified =
-        JSON.stringify(signatureCore(live)) === JSON.stringify(signatureCore(syncA));
+      liveVerified = JSON.stringify(signatureCore(live)) === JSON.stringify(signatureCore(syncA));
       record("LIVE Groq advise prose keeps numeric signature", liveVerified);
     } catch (e) {
-      record("LIVE Groq advise prose keeps numeric signature", false, e instanceof Error ? e.name : "err");
+      record(
+        "LIVE Groq advise prose keeps numeric signature",
+        false,
+        e instanceof Error ? e.name : "err"
+      );
     }
   } else {
     console.log(
-      "SKIP: LIVE Groq — GROQ_API_KEY not set (simulated tests only; not a live verification)",
+      "SKIP: LIVE Groq — GROQ_API_KEY not set (simulated tests only; not a live verification)"
     );
   }
 
