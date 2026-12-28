@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { AnimatedFavicon } from "@/components/AnimatedFavicon";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { HERO_DEMO_OG_TITLE } from "@/lib/hero-demo";
 import "./globals.css";
@@ -117,6 +116,13 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   verification: { google: "vbGW3-1oXwqBQl7NlA461C2enz8BtVkFOPqW0SiJVy0" },
+  icons: {
+    icon: [
+      { url: "/gryps-icon.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -129,7 +135,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <AnimatedFavicon />
         <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
       </body>

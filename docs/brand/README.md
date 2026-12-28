@@ -39,9 +39,9 @@ Fundamental concept unchanged — no added detail, no concept substitution.
 | Asset                          | Path                                       |
 | ------------------------------ | ------------------------------------------ |
 | React mark / print / OG helper | `components/GrypsMark.tsx`                 |
-| Animated favicon               | `components/AnimatedFavicon.tsx`           |
 | Icon generator                 | `scripts/generate-icons.mjs`               |
-| Static favicon                 | `app/icon.png`                             |
+| Static favicon                 | `app/icon.png` (192×192)                   |
+| Search / stable PNG            | `public/gryps-icon.png` (192×192)          |
 | Apple touch                    | `app/apple-icon.png`                       |
 | Vercel avatar                  | `public/gryps-avatar.png`                  |
 | Public SVG tile                | `public/gryps-mark.svg`                    |
@@ -55,7 +55,7 @@ Wordmark, typography (Space Grotesk / JetBrains Mono), electric-blue palette (`#
 - Standalone recognition: cut-window + inner bar reads without the wordmark.
 - Sizes 16 / 24 / 32 / 64: Micro optical path used at ≤24.
 - Monochrome / light / dark: field + inner flat fills via `--mark-*` tokens; print `#0B1220` / `#0B5FBF`.
-- Favicon: subtle inner pulse; `prefers-reduced-motion` freezes opacity.
+- Favicon: static Reveal tile. Search crawlers need a crawlable PNG/ICO URL.
 - Flat vector only — no gradients, glow, or 3D.
 - Trademark clearance: **not performed**.
 

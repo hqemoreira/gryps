@@ -336,9 +336,9 @@ Optional `animate`: subtle ~2.4s **inner opacity pulse**. Honors `prefers-reduce
 
 See `docs/brand/README.md` for rationale, optical notes, and asset map. Exploration concepts 01–12 retained under `docs/brand/`.
 
-## Animated canvas favicon (AnimatedFavicon.tsx)
+## Favicon (Reveal)
 
-Runs a `requestAnimationFrame` loop on an offscreen `<canvas>`. Draws Micro Reveal with a subtle inner pulse (~2.4s). Writes to `link[rel='icon']` via `canvas.toDataURL()`. Static first paint: `app/icon.png` (Reveal PNG). Apple touch: `app/apple-icon.png`.
+Static crawlable Reveal tiles: `public/gryps-icon.png` (192×192, stable URL for Search), `app/icon.png` (192×192), `app/favicon.ico` (16/32/48), `app/apple-icon.png` (180×180). Do not replace `rel=icon` with a canvas data URL — Google Search Console cannot fetch that.
 Upload tile for Vercel dashboard avatar: `public/gryps-avatar.png` (Settings → General → Project Avatar). Regenerated via `node scripts/generate-icons.mjs`.
 
 ---
@@ -348,7 +348,7 @@ Upload tile for Vercel dashboard avatar: `public/gryps-avatar.png` (Settings →
 ```
 gryps/
 ├── app/
-│   ├── layout.tsx              # Root layout — fonts, JSON-LD, AnimatedFavicon
+│   ├── layout.tsx              # Root layout — fonts, JSON-LD, crawlable icons
 │   ├── page.tsx                # Landing — ops-console hero + Signature (Score 83 · B mining)
 │   ├── about/                  # About
 │   ├── methodology/            # Assessment methodology (EN/FI)
@@ -356,7 +356,7 @@ gryps/
 │   ├── signatures/             # Versioned Signature list + [slug] (noindex)
 │   ├── map/                    # Connectivity Intelligence map (MapLibre)
 │   ├── (prototype)/            # /terms · /privacy
-│   ├── icon.png                # Favicon (32×32) — Micro Reveal
+│   ├── icon.png                # Favicon (192×192) — Reveal tile
 │   ├── apple-icon.png          # Apple touch icon (180×180) — Reveal tile
 │   └── api/                    # advise, contact, signatures, submissions, notify
 ├── components/

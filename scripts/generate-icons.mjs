@@ -37,7 +37,8 @@ async function writePng(rel, size) {
   console.log("wrote", rel, buf.length);
 }
 
-await writePng("app/icon.png", 32);
+await writePng("app/icon.png", 192);
+await writePng("public/gryps-icon.png", 192);
 await writePng("app/apple-icon.png", 180);
 await writePng("public/gryps-avatar.png", 512);
 console.log("done");
