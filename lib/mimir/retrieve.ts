@@ -23,19 +23,19 @@ const STATIC_CHUNKS: RetrievalChunk[] = [
     id: "model-layers",
     title: "Two-layer Signature (Model v0.4)",
     source: "/methodology",
-    text: `${SCORING_MODEL_LABEL} (${SCORING_ENGINE_DISPLAY}) scores Site Conditions (0–20, fixed: latitude band + forestry elevation demerit) and Mitigation Quality (0–80: redundancy/independent paths 0–35, provider/path independence 0–25, profile–autonomy alignment 0–20). Composite = Conditions + Mitigation, then hard caps. Points earned, higher = better. Labels translate (e.g. 8/20 Conditions → harsh). Grades: ${GRADE_BANDS_SUMMARY}.`,
+    text: `${SCORING_MODEL_LABEL} (${SCORING_ENGINE_DISPLAY}) scores Site Conditions (0–20, fixed: latitude band + forestry elevation demerit) and Mitigation Quality (0–80: documented catalog paths 0–35, catalog confidence 0–25, profile–autonomy alignment 0–20). Composite = Conditions + Mitigation, then hard caps. Points earned, higher = better. Labels translate (e.g. 8/20 Conditions → harsh). Grades: ${GRADE_BANDS_SUMMARY}.`,
   },
   {
     id: "independent-path",
-    title: "Independent path definition",
+    title: "Catalog path definition",
     source: "/methodology",
-    text: "An independent connectivity path requires at least one of: different orbit class (LEO/MEO/GEO), different ground segment / ground-station network, or different failure mode (e.g. fiber cut vs satellite rain fade). Two terminals on the same constellation count as one path.",
+    text: "In Model v0.4 a path is a distinct catalog id. Duplicate ids collapse to one path. Orbit mix can add redundancy points in one two-provider case. The engine does not score ground segment, failure mode, or terminal count. Ground-segment independence stays unknown unless a later survey records it.",
   },
   {
     id: "hard-caps",
     title: "Hard caps",
     source: "/methodology",
-    text: "Safety-critical + autonomous + fewer than 2 providers → score capped at 50. Safety-critical + exactly 1 provider → capped at 60. Latitude above 72°N with GEO-only providers → capped at 45.",
+    text: "Safety-critical + autonomous + fewer than 2 providers → score capped at 50. Safety-critical + exactly 1 provider → capped at 60. Latitude above 72°N with GEO-only providers → capped at 45. Mixed autonomy does not take the autonomous cap at 50. The Advisor headline, summary, and composition show the same engine integer.",
   },
   {
     id: "evidence-excluded",

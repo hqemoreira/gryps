@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-maplibre-workers.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-maplibre-workers.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -11,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:score": "npx --yes tsx scripts/verify-deterministic.ts",
+    "test:terrain": "npx --yes tsx scripts/verify-terrain.ts",
     "test:llm": "npx --yes tsx scripts/test-groq-migration.ts",
     "seo:gsc": "npx --yes tsx scripts/seo/pull-gsc.ts",
     "seo:planner": "npx --yes tsx scripts/seo/pull-planner.ts",

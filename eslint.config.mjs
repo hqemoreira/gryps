@@ -14,6 +14,11 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored patched third-party CJS (see vendor/braces/README.md).
     "vendor/**",
+    // Frozen hashed engine-review baselines; do not lint or rewrite their copies.
+    "review-package/**",
+    "review-package-02/**",
+    // Copied MapLibre worker bundles served from /public.
+    "public/maplibre/**",
   ]),
   {
     rules: {

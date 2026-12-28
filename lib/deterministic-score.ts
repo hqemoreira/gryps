@@ -349,7 +349,9 @@ function buildLevers(opts: {
     const delta = capped.score - baseScore;
     if (delta > 0) {
       const independenceBit =
-        hasOrbitMix(nextProviders) && !hasOrbitMix(providers) ? "independent path" : "backup path";
+        hasOrbitMix(nextProviders) && !hasOrbitMix(providers)
+          ? "catalog path with orbit or LEO-class mix"
+          : "backup catalog path";
       levers.push({
         label: `Add ${candidate.name} (${independenceBit})`,
         delta,
@@ -607,7 +609,7 @@ export function scoreDeterministic(raw: ScoreInput): DeterministicResult {
     components: [
       {
         id: "redundancy",
-        label: "Redundancy (independent paths)",
+        label: "Redundancy (documented catalog paths)",
         points: mapped.redundancy,
         max: REDUNDANCY_MAX_V04,
       },
@@ -625,7 +627,7 @@ export function scoreDeterministic(raw: ScoreInput): DeterministicResult {
       },
       {
         id: "provider_confidence",
-        label: "Provider / path independence",
+        label: "Provider catalog confidence",
         points: mapped.provider_independence,
         max: PROVIDER_INDEPENDENCE_MAX_V04,
       },

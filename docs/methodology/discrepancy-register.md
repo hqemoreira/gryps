@@ -1,0 +1,237 @@
+# Discrepancy register
+
+Review date: 2026-11-26. Updated 2026-12-28 for owner decisions on D-01 and D-02. Scope: Model v0.4 as implemented, the in-app methodology copy, and `docs/methodology/`. D-03 through D-13 stay open.
+
+Impact tags: score accuracy, reproducibility, evidence quality, user interpretation, documentation only. A row can carry more than one.
+
+Code change: “open” means a later decision may require a code change, a documentation change, or both. Nothing in this file authorises that change.
+
+## D-01 — Independent-path definition
+
+Affected files. `lib/deterministic-score.ts` (`hasOrbitMix`, `redundancyPoints`, component label “Redundancy (independent paths)”). `app/methodology/MethodologyView.tsx` (formula paragraph and the redundancy card). `lib/mimir/retrieve.ts` (static chunk on independent paths). `lib/knowledge-articles.ts` (second modem versus second path). `lib/advisor-intelligence.ts` (`explainComponent` for redundancy).
+
+Implemented behaviour. `hasOrbitMix` is true when the selected catalog rows use at least two orbit names, or when the LEO rows include both `broadband` and `narrowband`. It adds 6 raw redundancy points only when there are exactly two providers. Starlink + OneWeb is two LEO broadband rows: mix is false, raw redundancy is 22. Starlink + Iridium is mix true, raw redundancy is 28. The engine has no field for ground segment, failure mode, modem count, or terminal count.
+
+Documented behaviour. `/methodology` says an independent path requires a different orbit class, ground segment, or failure mode, and that two terminals on the same constellation count as one path. The Mimir retrieval chunk repeats that definition. The knowledge article says a second modem on the same constellation class is not a second path.
+
+Why it matters. A reader can believe the score encodes ground-segment diversity or terminal counts. The score encodes catalog orbit and, for LEO, broadband versus narrowband.
+
+Impact. User interpretation. Documentation. Score accuracy relative to the written definition, not relative to the function.
+
+Owner decision, 2026-12-28. For Model v0.4 a path is a distinct catalog id. Duplicate ids collapse. The engine does not score ground segment, failure mode, or terminal count. Public copy and the redundancy label follow that rule. True path independence stays a later research question. Weights were not changed.
+
+Code change. Closed for v0.4 labels and public copy. Arithmetic unchanged.
+
+## D-02 — Two hard-cap paths, and a split result
+
+Affected files. `applyCaps` in `lib/deterministic-score.ts`. `applyHardRules` and `hardCapApplies` in `lib/signature-meta.ts`. Call sites: `scoreDeterministic` uses only `applyCaps`. `lib/hero-demo.ts` uses `scoreDeterministic`. `scoreSite` and `scoreSiteSync` in `lib/scoring.ts` apply `applyHardRules` after the engine. `app/api/advise/route.ts` uses `scoreSite`. `lib/research-resolve.ts` uses `scoreSiteSync` only on the seed fallback.
+
+Implemented behaviour. `applyCaps`: safety-critical and autonomous and fewer than two providers, cap 50; else safety-critical and exactly one provider, cap 60; and, separately, latitude above 72 with only GEO providers, cap 45. `mixed` does not receive the engine cap at 50. `applyHardRules` caps the headline at 50 when criticality is safety-critical and autonomy is `autonomous` or `mixed` and the setup counts as single. It does not apply the GEO cap. It does not rewrite `score_composition.final_score`, `caps_applied`, or `resilience_signature.summary`.
+
+Checked case, not the homepage sample. Research, Starlink only, 60°N, autonomy `mixed`, criticality `safety-critical`. Engine: headline 60 · C, `final_score` 60, cap `safety-critical-single-provider`, summary “score 60 · C”. `scoreSiteSync`: headline 50 · D, with `final_score`, cap list, and summary still saying 60 · C.
+
+Homepage. `HERO_DEMO_INPUT` is remote-operated and criticality high, so neither cap fires. Both paths return 83 · B.
+
+Documented behaviour. `/methodology` lists the three engine caps and says caps are re-checked so demos cannot bypass homepage claims. It does not say that the re-check uses a different autonomy condition, or that the headline can move without the composition.
+
+Why it matters. The same inputs can show two scores on the Advisor path. The homepage number is stable because its inputs miss the diverging case, not because both functions are the same.
+
+Impact. Score accuracy on the Advisor and seed paths for that case. User interpretation. Reproducibility, if a report quotes the headline and another quotes `final_score`.
+
+Owner decision, 2026-12-28. One published integer. Scoring authority is `scoreDeterministic`. Engine caps stay: safety-critical + autonomous + fewer than two providers → 50; safety-critical + exactly one provider → 60; GEO-only above 72°N → 45. `mixed` does not take the autonomous 50 cap. `scoreSite` and `scoreSiteSync` no longer rewrite the headline. Homepage stays 83 · B.
+
+Code change. Closed. Advisor headline, summary, and composition show the engine integer.
+
+## D-03 — Unreachable GEO confidence branch above 72°N
+
+Affected files. `effectiveConfidence` in `lib/deterministic-score.ts`.
+
+Implemented behaviour. The first branch returns when orbit is GEO and latitude is above 70: `min(catalog, round(catalog × 0.5))`. The next branch, GEO and latitude above 72, returns `min(40, catalog)`. Latitude above 72 already matched the first branch, so the second branch never runs. Inmarsat (catalog 75) is 38 both at 71°N and at 75°N, because `round(37.5)` is 38.
+
+Documented behaviour. `/methodology` says GEO above 70°N uses degraded confidence. It does not mention a further cut at 72. The source comment and the second branch describe a cut that does not execute. The score cap at 45 for GEO-only above 72 is a different function and does run.
+
+Why it matters. A reviewer who reads the second branch will predict confidence 40. The running value is the half-catalog figure.
+
+Impact. Documentation. User interpretation of anyone reading the source. The numeric score follows the first branch only.
+
+Recommended investigation. Decide whether latitude above 72 should use a different confidence than latitude above 70. If yes, the branch order is the defect. If no, the dead branch is misleading source.
+
+Code change. Open.
+
+## D-04 — Unreachable GEO risk line above 72°N
+
+Affected files. `buildRisks` and the following `unshift` in `scoreDeterministic`.
+
+Implemented behaviour. If latitude is above 70 and any provider is GEO, `buildRisks` adds “GEO elevation degradation”. For a GEO-only set above 72 that label is inside the four-item slice. The later insert of “GEO unusable above 72°N” runs only when no label contains the substring “GEO”. That condition is already false. The cap `geo-unusable-above-72n` can still change the score.
+
+Documented behaviour. The risk title in source describes a condition the insert cannot reach. `/methodology` describes the cap, not this dead risk line.
+
+Why it matters. The cap and the risk text look like one rule. Only the cap runs. Operators above 72°N with only GEO see the same risk title as a site at 71°N.
+
+Impact. User interpretation. Documentation. Score accuracy is unchanged, because the cap is separate.
+
+Recommended investigation. Decide whether a distinct risk line above 72°N is required. If it is, the guard that searches for “GEO” prevents it. If it is not, the insert is dead code.
+
+Code change. Open.
+
+## D-05 — Evidence chain cites `model-v03`
+
+Affected files. `buildEvidencePackage` in `lib/evidence-model.ts`, chain steps `scoring` and `recommendation`, `sourceIds: ["model-v03", ...]`. `BASE_SOURCES` id is `model-v04`.
+
+Implemented behaviour. The catalog row for the engine is `model-v04`. The two chain steps point at `model-v03`, which is not in `BASE_SOURCES`. A UI that resolves `sourceIds` against `sources` will not find a model row for those steps. The other chain steps use ids that exist.
+
+Documented behaviour. Freshness strings and `/methodology` name Model v0.4.
+
+Why it matters. The evidence chain is the provenance control for the score. A missing source id breaks that chain even though the arithmetic is v0.4.
+
+Impact. Evidence quality. User interpretation.
+
+Recommended investigation. Confirm how the evidence panel renders an unknown source id, then decide whether the chain should cite `model-v04` or whether a v0.3 row is still required for historical signatures.
+
+Code change. Open. The mismatch is in application code, not in the score formula. This review does not edit it.
+
+## D-06 — Duplicate provider ids
+
+Affected files. `parseProviders` in `lib/deterministic-score.ts`. `providersToSetupString`.
+
+Implemented behaviour. Ids are trimmed and lower-cased. `none` and blanks are dropped. A second row with the same catalog id is skipped. Unknown ids are dropped. Free text adds a provider once even if the alias appears twice. Path count for redundancy, caps, and `hasOrbitMix` is the count of distinct catalog rows, not the count of submitted strings.
+
+Documented behaviour. The methodology page says two terminals on the same constellation count as one path. The code never receives a terminal count. Two submissions of `starlink` become one path because the id is duplicated, not because a terminal model ran. Two different LEO broadband ids (Starlink and OneWeb) stay two paths and do not receive the mix bonus (D-01).
+
+Why it matters. “One path” in the UI is “one catalog id”. A dual-terminal Starlink site and a single-terminal Starlink site score the same if both submit `starlink` once or twice. A site that submits Starlink and OneWeb scores as two paths without the independence bonus.
+
+Impact. User interpretation. Score accuracy relative to a terminal-level reading of “path”. Reproducibility is intact: the same id list always collapses the same way.
+
+Recommended investigation. Decide whether path count should stay “distinct catalog ids” or should represent terminals, ground stations, or constellations. Do not add a weight before that definition exists.
+
+Code change. Open. No change is required to keep the current distinct-id behaviour. A change is required if path count must represent something else.
+
+## D-07 — Ivalo coordinates: label, centroid, query
+
+Affected files. `lib/nordic-reference/scenarios.ts` (`coordinatesLabel` for the grid scenario, `IVALO`). `lib/nordic-reference/elevation-samples.ts` (`IVALO_SITE_QUERY`). `docs/reference-scenarios/data-sources.md`.
+
+Implemented behaviour. Stored centroid 68.6554355°N, 27.5830545°E. `Number#toFixed(6)` of that centroid is 68.655435, 27.583054. The archived OpenTopoData site query is those six-decimal strings. The page label is the separate string 68.655436°N, 27.583055°E. Advisor links use `toFixed(6)` of the stored centroid, so they follow 68.655435, 27.583054, not the page label.
+
+Documented behaviour. The data-sources note states the centroid. The page shows the label. Phase 1 closure now records both. Nothing in the repository says which string a later citation should copy.
+
+Why it matters. Three public numbers differ by one unit in the sixth decimal. That is smaller than the Wikidata-style precision discussion at Kittilä, and it is large enough that a reproduction which types the page label will not match the archived query string.
+
+Impact. Reproducibility. Evidence quality. Not score accuracy: Site Conditions use the stored latitude 68.6554355, which is still in the 12-point band either way.
+
+Recommended investigation. Decide which string is the citation form, and whether the label, the centroid, and the query must be shown together. Do not edit the coordinates in this review.
+
+Code change. Open. A label change would be an application change and needs an explicit decision.
+
+## D-08 — Sanity-case comments versus engine output
+
+Affected files. `assertSanityCases` in `lib/deterministic-score.ts`. `scripts/verify-deterministic.ts`, which calls that function and also prints four scores.
+
+Implemented behaviour. Maritime Inmarsat at 71°N, remote-operated, safety-critical: score 41 · D. The test accepts 28–45. The comment in the throw string says “expected ~35”. The GEO-only cap at 45 does not apply because latitude is not above 72, and the cap at 60 does not apply because 41 is not above 60. Forestry Starlink at 68°N, elevation 200, autonomous, safety-critical: score 46 · D. The test requires score ≤ 50. The comment says “expected capped ≤50”. `caps_applied` does not contain `safety-critical-autonomous-no-redundancy`, because 46 is not above 50. The printed sanity lines are 41 · D, 78 · B, 46 · D, 95 · A.
+
+Documented behaviour. A reader of the comment can think the maritime case is specified as 35 and the forestry case is specified as a fired cap.
+
+Why it matters. The tests lock ranges, not the comments. A future edit could move 41 to 35, or 46 up to 50, and still pass. The homepage lock of 83 is tighter because `verify-terrain.ts` asserts equality.
+
+Impact. Reproducibility of the intended golden values. Documentation. Not current score accuracy: the functions return 41 and 46.
+
+Recommended investigation. Decide whether 41 and 46 are golden values that should be asserted exactly, or whether the ranges are the specification. Do not change the tests in this review.
+
+Code change. Open. Tightening assertions would be a test change, not a formula change, and still needs a decision that the current integers are the contract.
+
+## D-09 — Provenance of `real_data_score`
+
+Affected files. `lib/real-data.ts` (`scoreTerrainPenalty`, `scoreRealWorldGap`, type `RealDataScore`). `lib/signatures-db.ts` (column on `signature_sites`). `app/signatures/[slug]/page.tsx` and `app/map/page.tsx` (read the column). `components/ResilienceOutput.tsx` (`RealDataEvidencePanel`, chip `MEASURED`). `CODEBOOK.md` (side panel is enrichment already on the row).
+
+Implemented behaviour. `scoreTerrainPenalty` maps elevation variance to `round(100 − variance × 2)`, clamped, or null when variance is null. `scoreRealWorldGap` maps Bittimittari median download and latency to `round(0.6 × speed + 0.4 × latency)`, with each term clamped 0–100. No function in the repository constructs a `RealDataScore`, inserts `real_data_score`, or calls these two scorers. The panel renders the column when it is non-null and colours it at 70 and 40. The comment above the panel says the block is measured data and is not blended into the Signature. `scoreDeterministic` does not read it.
+
+Documented behaviour. `/methodology` says terrain penalty and Bittimittari are separate from the Signature. The codebook says the fields are enrichment already on the row, null when unavailable. Neither source states the blend that produced `real_data_score`.
+
+Why it matters. The chip says MEASURED. The column’s writer is absent. A stored integer cannot be recomputed from this tree, and it cannot be checked against the two helper formulas.
+
+Impact. Evidence quality. Reproducibility. User interpretation. Not Signature accuracy, while the column stays out of `scoreDeterministic`.
+
+Recommended investigation. Locate the writer outside this tree (a one-off script, a database update, or a removed function) or record the column as legacy and unpublished. Decide whether the chip may say MEASURED for a heuristic. Do not invent a blend.
+
+Code change. Open. Display and schema changes are application changes. Leaving the column unread by the engine requires no scoring change.
+
+## D-10 — Stored signatures are not recomputed
+
+Affected files. `lib/example-signatures.ts`. `resolveResearchAssessment` in `lib/research-resolve.ts`. `getSiteBySlug` in `lib/signatures-db.ts`.
+
+Implemented behaviour. Example research entries return the authored `result`. Two examples set `modelVersion` to `gryps-signature-v1`. Others omit it. The resolver then reports `result.modelVersion ?? MODEL_VERSION`, and `MODEL_VERSION` is `gryps-signature-v0.4`. A database row returns `row.output` unchanged. `scoreSiteSync` runs only when the database miss falls through to `SEED_SITES`.
+
+Documented behaviour. The methodology page says the score is reproducible for the same inputs. That is true of `scoreDeterministic`. It is not true of a page that displays a stored payload. The first example is a single Inmarsat-like maritime case stored as score 35. The current engine case for catalog id `inmarsat` at 71°N is 41 (D-08). The free-text setup in the example is not the same object as that sanity input, so 35 versus 41 is a warning, not a matched-pair failure, until someone scores that exact setup string.
+
+Why it matters. A Research Library page can show a v0.4 label on a body that was not produced by v0.4.
+
+Impact. Reproducibility. Evidence quality. User interpretation.
+
+Recommended investigation. For each example and each stored row, record the engine that produced `output`, or recompute and archive both. Decide whether a missing `modelVersion` may be displayed as v0.4.
+
+Code change. Open. Relabelling or recomputing stored rows is an application and data change.
+
+## D-11 — Component name mixes catalog confidence with path independence
+
+Affected files. `score_composition` component id `provider_confidence`, label “Provider / path independence”, value from `providerConfidencePoints` remapped by `round(raw × 25 / 30)`. `assessmentConfidence` in `lib/evidence-model.ts`.
+
+Implemented behaviour. The 0–25 component is the mean of `effectiveConfidence`. It does not read `hasOrbitMix`. A single Starlink selection scores raw `round(88 × 0.30)` = 26, remapped to 22 of 25, while redundancy is 9 of 35. Evidence-panel confidence is a third number: it uses raw catalog confidence, not `effectiveConfidence`, then adjusts for path count, orbit mix, and latitude, and clamps to 20–92. It is not added to the Signature. It only sets the ± band.
+
+Documented behaviour. The layer name and the Mimir summary treat this component as path independence. The methodology card says it is remapped catalog confidence and is not an availability percentage. Those two descriptions are both on the public surface.
+
+Why it matters. Environmental latitude, architectural diversity, catalog confidence, and evidence completeness are four different ideas. The Signature adds the first three after renaming the third. The fourth is beside the score and can be read as a second score. Detail is in the scoring note section “What each published term is”. This register does not propose a replacement structure.
+
+Impact. User interpretation. Documentation. The arithmetic is internally consistent with `providerConfidencePoints`.
+
+Recommended investigation. Decide whether the 0–25 term is catalog confidence, path independence, or a mixture that still needs a definition. Keep the evidence-panel number out of that decision until D-02 and D-01 are settled. Do not assign new weights here.
+
+Code change. Open. A label change is an application change. A formula change would be a new model.
+
+## D-12 — Bittimittari source selected by latitude alone
+
+Affected files. `pickSources` in `lib/evidence-model.ts`.
+
+Implemented behaviour. For every sector, if latitude is between 55 and 72 inclusive, the evidence package includes the Bittimittari source. The source note says it applies to seeded Finnish municipality sites, not ad-hoc Nordic coordinates. The comment in code says “may apply for FI seeds”. The condition does not check country or municipality.
+
+Documented behaviour. `/methodology` limits Bittimittari to seeded Finnish municipality sites.
+
+Why it matters. A Norwegian or Swedish latitude in that band receives a Finnish measurement source on the evidence list. That overstates evidence completeness.
+
+Impact. Evidence quality. User interpretation. Not the Signature total.
+
+Recommended investigation. Decide whether the source row should appear only when a Finnish municipality seed was actually joined. Do not infer a municipality from latitude.
+
+Code change. Open.
+
+## D-13 — Sanity range versus homepage equality
+
+Affected files. `scripts/verify-terrain.ts` (homepage score must equal 83, reference conditions 12, 12, and 16). `assertSanityCases` (ranges).
+
+Implemented behaviour. The reference scenarios and the homepage sample are equality-locked. Several other pedagogical scores are range-locked (D-08).
+
+Documented behaviour. `scoring-model-v0.4.md` states the exact current integers and the looser test bounds.
+
+Why it matters. “The tests pass” does not mean every published example is pinned.
+
+Impact. Reproducibility.
+
+Recommended investigation. List which integers are contractual. That list is a decision, not a finding to encode by tightening tests now.
+
+Code change. Open.
+
+## Covered by the scoring note, not separate defects
+
+These match the code and the methodology notes after this review. They are limits of the model, not doc/code mismatches.
+
+- Missing latitude becomes 68.2. Missing elevation becomes the sector default. Forestry’s default 200 triggers the −4 demerit.
+- Longitude is ignored by the score and can still sit inside `inputHash`.
+- Latitude at or below 60, including non-Nordic latitudes, scores 20 conditions points.
+- Criticality `high` does not change points.
+- Three or more providers use raw redundancy 28 with no mix bonus.
+- `issuedAt` is the wall clock. `inputHash` depends on `JSON.stringify` key order.
+- The reference-scenario schema in `reference-scenario-schema.md` is a specification. It is not a type or a table.
+
+## Explicitly not resolved
+
+D-03 through D-13 stay open. Model v0.5 is not started. D-01 and D-02 have owner decisions recorded above.
+
+Last updated: 2026-12-28.

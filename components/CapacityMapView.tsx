@@ -229,18 +229,16 @@ export function CapacityMapView({ sites }: { sites: CapacitySiteView[] }) {
     });
   }, [sites, regionFilter, verticalFilter, priorityFilter, libraryFilter]);
 
+  if (selectedSlug && !filtered.some((s) => s.slug === selectedSlug)) {
+    setSelectedSlug(null);
+  }
+
   const selected = useMemo(
     () => sites.find((s) => s.slug === selectedSlug) ?? null,
     [sites, selectedSlug]
   );
 
   const librarySitesOnMap = useMemo(() => sites.filter((s) => s.inResearchLibrary).length, [sites]);
-
-  useEffect(() => {
-    if (selectedSlug && !filtered.some((s) => s.slug === selectedSlug)) {
-      setSelectedSlug(null);
-    }
-  }, [filtered, selectedSlug]);
 
   useEffect(() => {
     if (!selectedSlug) return;

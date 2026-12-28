@@ -2,7 +2,7 @@ import { normalizePriorities } from "@/lib/advisor-priorities";
 import { scoreDeterministic, type ScoreInput } from "@/lib/deterministic-score";
 import { chatText, getGroqApiKey } from "@/lib/llm";
 import { isAcceptableRecommendationProse } from "@/lib/recommendation-prose";
-import { applyHardRules, versionSignature } from "@/lib/signature-meta";
+import { versionSignature } from "@/lib/signature-meta";
 import type { AdvisoryResult } from "@/lib/resilience-colors";
 
 export type ResilienceOutput = AdvisoryResult;
@@ -104,15 +104,8 @@ export async function scoreSite(body: object): Promise<ResilienceOutput> {
       }
     : structured;
 
-  return versionSignature(
-    applyHardRules(withProse, {
-      autonomy_level: input.autonomy_level,
-      operation_criticality: input.operation_criticality,
-      current_setup: input.current_setup,
-      providers: input.providers,
-    }),
-    body
-  ) as ResilienceOutput;
+  // Model v0.4 authority is scoreDeterministic. Do not rewrite the headline after the engine.
+  return versionSignature(withProse, body) as ResilienceOutput;
 }
 
 /** Sync path for tests / seeding without awaiting prose */
@@ -131,13 +124,5 @@ export function scoreSiteSync(body: object): ResilienceOutput {
     intelligence: det.intelligence,
     evidence: det.evidence,
   };
-  return versionSignature(
-    applyHardRules(structured, {
-      autonomy_level: input.autonomy_level,
-      operation_criticality: input.operation_criticality,
-      current_setup: input.current_setup,
-      providers: input.providers,
-    }),
-    body
-  ) as ResilienceOutput;
+  return versionSignature(structured, body) as ResilienceOutput;
 }

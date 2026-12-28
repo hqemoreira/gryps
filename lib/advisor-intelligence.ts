@@ -220,7 +220,7 @@ function explainComponent(
           : ctx.providerCount === 1
             ? "Single-provider setup limits redundancy; correlated outage risk remains."
             : band === "High"
-              ? "Multiple independent paths strengthen failover posture in the model."
+              ? "Multiple documented catalog paths strengthen failover posture in the model."
               : "Some redundancy is documented, but orbital-class concentration still limits diversity.";
       break;
     case "latitude":

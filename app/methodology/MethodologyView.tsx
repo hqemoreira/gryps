@@ -40,7 +40,7 @@ const COPY = {
       },
       {
         title: "4 · GRYPS scoring factors",
-        body: "Deterministic Model v0.4 scores two layers: Site Conditions (fixed latitude + forestry elevation demerit) and Mitigation Quality (independent-path redundancy, provider/path independence, profile–autonomy alignment), then applies hard caps. Mission priorities may re-rank recommendations; they do not change the Signature score.",
+        body: "Deterministic Model v0.4 scores two layers: Site Conditions (fixed latitude + forestry elevation demerit) and Mitigation Quality (documented catalog-path redundancy, catalog confidence, profile–autonomy alignment), then applies hard caps. A path in this model is a distinct catalog id. The engine does not score ground segment, failure mode, or terminal count. Mission priorities may re-rank recommendations; they do not change the Signature score.",
       },
       {
         title: "5 · Provider recommendation",
@@ -78,19 +78,19 @@ const COPY = {
     formulaH2: `${SCORING_MODEL_LABEL} formula (${SCORING_ENGINE_DISPLAY})`,
     formulaP1: `The Resilience Score is deterministic and reproducible for the same inputs (${SCORING_MODEL_LABEL}). Optional language-model text may polish the recommendation paragraph only — it never changes score, grade, risks, or ranked providers.`,
     formulaP2:
-      "Score = Site Conditions (0–20) + Mitigation Quality (0–80), then hard caps, clamped 0–100. Points earned, higher = better. An independent path requires a different orbit class, ground segment, or failure mode.",
+      "Score = Site Conditions (0–20) + Mitigation Quality (0–80), then hard caps, clamped 0–100. Points earned, higher = better. In Model v0.4 a path is a distinct catalog id. Duplicate ids collapse to one path. The score does not test ground segment, failure mode, or terminal count.",
     components: [
       {
         title: "Layer A — Site Conditions (0–20, fixed)",
         body: "Latitude band (≤60°N → 20; ≤65 → 16; ≤70 → 12; >70 → 8) plus forestry elevation demerit (−4 below 300 m). Operators cannot change these; the label translates points earned (e.g. 8/20 → harsh).",
       },
       {
-        title: "Layer B — Redundancy / independent paths (0–35)",
-        body: "Remapped from the v0.3 redundancy curve (0 / 8 / 22+orbit-mix / 28) onto a 0–35 scale. Same constellation × two terminals still counts as one path.",
+        title: "Layer B — Redundancy / documented catalog paths (0–35)",
+        body: "Remapped from the v0.3 redundancy curve (0 / 8 / 22+orbit-mix / 28) onto a 0–35 scale. Path count is distinct catalog ids. Two submissions of the same id count as one path. Orbit mix is a catalog label, not proof of independent failure.",
       },
       {
-        title: "Layer B — Provider / path independence (0–25)",
-        body: "Remapped from catalog provider confidence (avg × 0.30 on the old 0–30 scale). GEO above 70°N uses degraded confidence. Confidence = assessment/data basis — not availability %.",
+        title: "Layer B — Provider catalog confidence (0–25)",
+        body: "Remapped from catalog provider confidence (avg × 0.30 on the old 0–30 scale). GEO above 70°N uses degraded confidence. This term is catalog confidence, not path independence and not availability %.",
       },
       {
         title: "Layer B — Profile–autonomy alignment (0–20)",
@@ -106,7 +106,7 @@ const COPY = {
       "Latitude >72°N with GEO-only providers → capped at 45.",
     ],
     capsNote:
-      "Caps are enforced in the deterministic engine (and re-checked in code) so edge-case demos cannot bypass homepage claims.",
+      "Caps are enforced in the deterministic engine. The Advisor headline, summary, and composition show that same integer. Mixed autonomy does not take the autonomous cap at 50.",
     risksH2: "Risk factors and ranked providers",
     risksP:
       "Up to four risk factors are derived from redundancy, latitude/GEO, sector, autonomy, and score vs safety threshold. Backup providers not in the current setup are ranked by confidence minus latitude and orbital-overlap penalties, then optional mission-priority bonuses. GRYPS has no commercial relationship with any provider listed.",
@@ -157,7 +157,7 @@ const COPY = {
       },
       {
         title: "4 · GRYPS-pisteytystekijät",
-        body: "Deterministinen malli v0.4 pisteyttää kaksi kerrosta: Paikan olosuhteet (kiinteä leveysaste + metsäkorkeus) ja Lievennyksen laatu (riippumattomat polut, toimittaja-/polkuriippumattomuus, profiili–autonomia), sitten soveltaa kovia kattoja. Tehtävän prioriteetit voivat järjestää suositukset uudelleen; ne eivät muuta Signature-pistettä.",
+        body: "Deterministinen malli v0.4 pisteyttää kaksi kerrosta: Paikan olosuhteet (kiinteä leveysaste + metsäkorkeus) ja Lievennyksen laatu (dokumentoidut hakemistopolut, hakemistoluottamus, profiili–autonomia), sitten soveltaa kovia kattoja. Tässä mallissa polku on erillinen hakemistotunniste. Moottori ei pisteytä maa-asemaa, vikatilaa eikä päätelaitemäärää. Tehtävän prioriteetit voivat järjestää suositukset uudelleen; ne eivät muuta Signature-pistettä.",
       },
       {
         title: "5 · Toimittajasuositus",
@@ -197,19 +197,19 @@ const COPY = {
     formulaP1:
       "Resilience-piste on deterministinen ja toistettavissa samoilla syötteillä (deterministinen malli v0.4). Valinnainen kielimalliteksti voi hioa vain suosituskappaleen — se ei koskaan muuta pistettä, arvosanaa, riskejä tai toimittajasuosituksia.",
     formulaP2:
-      "Piste = Paikan olosuhteet (0–20) + Lievennyksen laatu (0–80), sitten kovat katot, rajattu 0–100. Ansaitut pisteet, korkeampi = parempi. Riippumaton polku vaatii eri rataluokan, maa-asemaverkon tai vikatilan.",
+      "Piste = Paikan olosuhteet (0–20) + Lievennyksen laatu (0–80), sitten kovat katot, rajattu 0–100. Ansaitut pisteet, korkeampi = parempi. Mallissa v0.4 polku on erillinen hakemistotunniste. Sama tunniste kahdesti on yksi polku. Piste ei testaa maa-asemaa, vikatilaa eikä päätelaitemäärää.",
     components: [
       {
         title: "Kerros A — Paikan olosuhteet (0–20, kiinteä)",
         body: "Leveysastekaista (≤60°N → 20; ≤65 → 16; ≤70 → 12; >70 → 8) plus metsäkorkeus (−4 alle 300 m). Operaattori ei voi muuttaa näitä; etiketti kääntää ansaitut pisteet (esim. 8/20 → ankara).",
       },
       {
-        title: "Kerros B — Redundanssi / riippumattomat polut (0–35)",
-        body: "Mapattu v0.3-redundanssikäyrästä (0 / 8 / 22+rata-mix / 28) 0–35-asteikolle. Sama konstellaatio × kaksi päätettä = yksi polku.",
+        title: "Kerros B — Redundanssi / dokumentoidut hakemistopolut (0–35)",
+        body: "Mapattu v0.3-redundanssikäyrästä (0 / 8 / 22+rata-mix / 28) 0–35-asteikolle. Polkumäärä on erillisten hakemistotunnisteiden määrä. Sama tunniste kahdesti on yksi polku. Ratamix on hakemistonimiö, ei todiste riippumattomasta viasta.",
       },
       {
-        title: "Kerros B — Toimittaja- / polkuriippumattomuus (0–25)",
-        body: "Mapattu hakemiston toimittajaluottamuksesta. GEO yli 70°N käyttää heikennettyä luottamusta. Luottamus = arvioinnin/dataperustan varmuus — ei saatavuus-%.",
+        title: "Kerros B — Toimittajan hakemistoluottamus (0–25)",
+        body: "Mapattu hakemiston toimittajaluottamuksesta. GEO yli 70°N käyttää heikennettyä luottamusta. Tämä termi on hakemistoluottamus, ei polkuriippumattomuus eikä saatavuus-%.",
       },
       {
         title: "Kerros B — Profiili–autonomia -linjaus (0–20)",
@@ -225,7 +225,7 @@ const COPY = {
       "Leveysaste yli 72°N ja vain GEO-toimittajat → katkaistaan 45:een.",
     ],
     capsNote:
-      "Katot on pakotettu deterministiseen moottoriin (ja tarkistetaan uudelleen koodissa), jotta reunademot eivät voi kiertää etusivun väitteitä.",
+      "Katot on pakotettu deterministiseen moottoriin. Advisorin otsikko, yhteenveto ja koostumus näyttävät saman kokonaisluvun. Yhdistelmäautonomia ei saa autonomisen katon 50 rajaa.",
     risksH2: "Riskitekijät ja toimittajasuositukset",
     risksP:
       "Enintään neljä riskitekijää johdetaan redundanssista, leveysasteesta ja GEO:sta, toimialasta, autonomiasta sekä pisteestä suhteessa turvallisuuskynnykseen. Nykyiseen kokoonpanoon kuulumattomat varatoimittajat järjestetään luottamuksen mukaan, josta vähennetään leveysaste- ja ratapeittorangaistukset, sekä valinnaiset tehtäväprioriteettibonukset. GRYPS:llä ei ole kaupallista suhdetta listattuihin toimittajiin.",

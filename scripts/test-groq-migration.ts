@@ -15,6 +15,8 @@ const BANNED_LEGACY_LLM = {
     "ai",
   ].join(""),
 };
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { chatText, getGroqApiKey, isLlmConfigured, LlmError } from "../lib/llm";
 import { isAcceptableRecommendationProse } from "../lib/recommendation-prose";
 import { scoreSite, scoreSiteSync } from "../lib/scoring";
@@ -65,9 +67,27 @@ async function withMockFetch(impl: typeof fetch, fn: () => Promise<void>) {
   }
 }
 
+function legacyLlmStillPresent(): string | null {
+  const files = ["package.json", "lib/llm.ts"];
+  for (const file of files) {
+    const text = readFileSync(join(process.cwd(), file), "utf8");
+    if (
+      text.includes(BANNED_LEGACY_LLM.key) ||
+      text.includes(BANNED_LEGACY_LLM.host) ||
+      text.includes(BANNED_LEGACY_LLM.pkg)
+    ) {
+      return file;
+    }
+  }
+  return null;
+}
+
 async function main() {
   const prevKey = process.env.GROQ_API_KEY;
   delete process.env.GROQ_API_KEY;
+
+  const bannedHit = legacyLlmStillPresent();
+  record("legacy LLM provider removed from runtime files", bannedHit == null, bannedHit ?? "");
 
   // --- Deterministic integrity ---
   const syncA = scoreSiteSync(FIXTURE);

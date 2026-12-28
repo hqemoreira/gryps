@@ -252,10 +252,10 @@ const UI = {
     scoreCaps: "Hard caps applied",
     scoreNoCaps: "No hard caps applied",
     methodologyLink: "Full scoring methodology →",
-    componentRedundancy: "Redundancy (independent paths)",
+    componentRedundancy: "Redundancy (documented catalog paths)",
     componentLatitude: "Site conditions",
     componentProfile: "Profile–autonomy alignment",
-    componentConfidence: "Provider / path independence",
+    componentConfidence: "Provider catalog confidence",
     riskFactors: "RISK FACTORS",
     redundancyGaps: "REDUNDANCY GAPS",
     scoreImpact: "↓ SCORE IMPACT",
@@ -431,10 +431,10 @@ const UI = {
     scoreCaps: "Käytetyt kovat katot",
     scoreNoCaps: "Ei kovia kattoja",
     methodologyLink: "Täysi pisteytysmenetelmä →",
-    componentRedundancy: "Redundanssi (riippumattomat polut)",
+    componentRedundancy: "Redundanssi (dokumentoidut hakemistopolut)",
     componentLatitude: "Paikan olosuhteet",
     componentProfile: "Profiili–autonomia -linjaus",
-    componentConfidence: "Toimittaja- / polkuriippumattomuus",
+    componentConfidence: "Toimittajan hakemistoluottamus",
     riskFactors: "RISKITEKIJÄT",
     redundancyGaps: "REDUNDANSSIAUKOT",
     scoreImpact: "↓ VAIKUTUS PISTEISIIN",
@@ -550,6 +550,13 @@ function AssessmentInputsPanel({
       value: input.current_setup?.trim() ? input.current_setup : t.notSpecified,
     },
     ...(priorityLabels ? [{ label: t.prioritiesApplied, value: priorityLabels }] : []),
+    {
+      label: lang === "fi" ? "Tuntematon tällä ajolla" : "Unknown on this run",
+      value:
+        lang === "fi"
+          ? "Maa-asema, sähkö, runkoyhteys ja polkujen riippumattomuus. Katselmus tarvitaan."
+          : "Ground segment, power, backhaul, and whether paths fail independently. A survey would be needed.",
+    },
   ];
 
   return (
@@ -648,7 +655,7 @@ function bandLabel(band: string, t: UiCopy): string {
   return band;
 }
 
-function layerBandLabel(band: string, t: UiCopy): string {
+function layerBandLabel(band: string): string {
   return band;
 }
 
@@ -864,7 +871,7 @@ function ScoreCompositionPanel({
                     >
                       {layer.id === "conditions" ? t.layerConditions : t.layerMitigation}
                       {" · "}
-                      {layerBandLabel(layer.band, t)}
+                      {layerBandLabel(layer.band)}
                     </span>
                     <span
                       style={{
@@ -3652,6 +3659,18 @@ export function ResilienceOutput({
           {t.provenanceDate}: {dateLabel}
           {" · "}
           {caveats.slice(0, 2).join(" · ")}
+        </p>
+        <p
+          style={{
+            fontFamily: "var(--font-ui)",
+            fontSize: 11,
+            color: "var(--text-dim)",
+            lineHeight: 1.6,
+          }}
+        >
+          {lang === "fi"
+            ? "Rajoitteet: ei kohdekatselmus, ei reaaliaikainen RF, ei hankintaneuvonta eikä oikeudellinen tai NIS2/CER-neuvonta. Malli v0.4 laskee erilliset hakemistotunnisteet."
+            : "Limitations: not a site survey, not live RF, not procurement advice, and not legal or NIS2/CER advice. Model v0.4 counts distinct catalog ids."}
         </p>
         <p
           style={{

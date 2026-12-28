@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { Map, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { ensureMapLibreWorker } from "@/lib/maplibre-worker";
 import {
   CAPACITY_STATUS_COLOR,
   capacityStatusLabel,
@@ -67,6 +68,7 @@ export function CapacityMap({
     let cancelled = false;
     let dashTimer: number | undefined;
 
+    ensureMapLibreWorker();
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: darkOpsStyle(),

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, LocateFixed, Download } from "lucide-react";
 import {
   ResilienceOutput,
@@ -45,7 +45,7 @@ import {
   type HeroLatitudeId,
 } from "@/lib/hero-demo";
 import type { DeterministicResult } from "@/lib/deterministic-score";
-import { SCORING_ENGINE, SCORING_MODEL_LABEL } from "@/lib/model-constants";
+import { MODEL_VERSION, SCORING_ENGINE, SCORING_MODEL_LABEL } from "@/lib/model-constants";
 import { MimirAssistant } from "@/components/MimirAssistant";
 import { buildMimirSignatureContext, chipsFromResult } from "@/lib/mimir/signature-context";
 
@@ -449,7 +449,13 @@ function SignatureReveal({
                   : "Initial Signature above — email only if you want the longer report. No account."}
               </p>
             </div>
-            <InitialAssessment result={abbreviated} lang={lang} />
+            <InitialAssessment
+              result={abbreviated}
+              lang={lang}
+              documentedPaths={inferProvidersFromSetup(assessmentInputs.current_setup ?? "").filter(
+                (id) => id && id !== "none"
+              )}
+            />
             <UnlockFullAssessment submissionId={submissionId} lang={lang} />
           </>
         ) : null}
@@ -531,8 +537,16 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
 
   const hasResult = depth === "full" ? !!fullResult : !!abbreviated;
 
-  // Hydrate from URL + restore shared / unlocked assessment once on mount.
-  useEffect(() => {
+  const clientReady = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
+  // Apply share-link params after hydration. SSR must keep the demo defaults.
+  if (clientReady && !urlHydrated) {
+    setUrlHydrated(true);
     const q = getQueryParams();
     const latQ = q.get("lat");
     const lngQ = q.get("lng");
@@ -548,7 +562,6 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
     const setupQ = q.get("setup") ?? "";
     const sid = q.get("sid");
     const unlock = q.get("unlock");
-    const wantFull = q.get("unlocked") === "1";
 
     if (latQ) setLat(latQ);
     if (lngQ) setLng(lngQ);
@@ -569,7 +582,14 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
           : "That confirmation link is invalid or expired. Request a new one from your results."
       );
     }
+  }
 
+  // Restore a shared / unlocked assessment after the URL has been applied.
+  useEffect(() => {
+    if (!urlHydrated) return;
+    const q = getQueryParams();
+    const sid = q.get("sid");
+    const wantFull = q.get("unlocked") === "1";
     if (!sid || restoredSid.current === sid) return;
     restoredSid.current = sid;
 
@@ -642,7 +662,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
         console.error("Failed to restore submission", sid, err);
         restoredSid.current = null;
       });
-  }, [lang]);
+  }, [lang, urlHydrated]);
 
   function toggleProvider(id: string) {
     setProviders((prev) => {
@@ -767,6 +787,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
       if (criticality) shareParams.set("criticality", criticality);
       if (providers.length) shareParams.set("providers", providers.join(","));
       if (priorities.length) shareParams.set("priorities", priorities.join(","));
+      shareParams.set("modelVersion", String(data.result.modelVersion ?? MODEL_VERSION));
       if (data.id) {
         shareParams.set("sid", String(data.id));
         setShareId(String(data.id));
@@ -1812,46 +1833,6 @@ function TrustStrip({ lang }: { lang: "en" | "fi" }) {
       </div>
     </div>
   );
-}
-
-// ── Stat chip ─────────────────────────────────────────────────────────────────
-function Stat({ value, label, href }: { value: string; label: string; href?: string }) {
-  const inner = (
-    <>
-      <span
-        style={{
-          fontFamily: "var(--font-data)",
-          fontSize: 22,
-          fontWeight: 800,
-          color: "var(--text)",
-          letterSpacing: "-0.02em",
-        }}
-      >
-        {value}
-      </span>
-      <span
-        style={{
-          fontFamily: "var(--font-ui)",
-          fontSize: 11,
-          color: "var(--text-muted)",
-          letterSpacing: "0.06em",
-        }}
-      >
-        {label}
-      </span>
-    </>
-  );
-  if (href) {
-    return (
-      <a
-        href={href}
-        style={{ display: "flex", flexDirection: "column", gap: 2, textDecoration: "none" }}
-      >
-        {inner}
-      </a>
-    );
-  }
-  return <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>{inner}</div>;
 }
 
 // ── Copy (EN / FI) ───────────────────────────────────────────────────────────

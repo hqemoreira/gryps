@@ -41,11 +41,6 @@ export function MimirAssistant({
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sessionId, setSessionId] = useState("");
-  const [messages, setMessages] = useState<Msg[]>([]);
-  const listRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-
   const chrome = MIMIR_CHROME[lang];
   const opening =
     variant === "docs"
@@ -56,13 +51,19 @@ export function MimirAssistant({
         ? MIMIR_OPENING_FI
         : MIMIR_OPENING_EN;
   const disclosure = lang === "fi" ? MIMIR_DISCLOSURE_FI : MIMIR_DISCLOSURE_EN;
+  const [sessionId, setSessionId] = useState("");
+  const [messages, setMessages] = useState<Msg[]>(() => [{ role: "assistant", content: opening }]);
+  const [openingKey, setOpeningKey] = useState(opening);
+  const listRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   const showChips = Boolean(signatureContext) && chips.length > 0;
   const onlyOpening = messages.length === 1 && messages[0]?.role === "assistant";
 
-  useEffect(() => {
-    setSessionId(newSessionId());
+  if (opening !== openingKey) {
+    setOpeningKey(opening);
+    setSessionId("");
     setMessages([{ role: "assistant", content: opening }]);
-  }, [opening]);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -76,13 +77,15 @@ export function MimirAssistant({
     const nextHistory = [...messages, { role: "user" as const, content: trimmed }];
     setMessages(nextHistory);
     setBusy(true);
+    const activeSessionId = sessionId || newSessionId();
+    if (!sessionId) setSessionId(activeSessionId);
     try {
       const res = await fetch("/api/mimir/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: trimmed,
-          sessionId,
+          sessionId: activeSessionId,
           history: nextHistory.slice(-8),
           signatureContext,
         }),

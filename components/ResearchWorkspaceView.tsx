@@ -1,12 +1,5 @@
 "use client";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Download, Trash2, GitCompare, FileText } from "lucide-react";
 import { Header } from "@/components/Header";
@@ -22,8 +15,10 @@ import {
   downloadTextFile,
   exportAssessmentMarkdown,
   getSavedAssessment,
+  getSavedAssessmentsServerSnapshot,
+  getSavedAssessmentsSnapshot,
   gradeOf,
-  listSavedAssessments,
+  subscribeSavedAssessments,
   recommendedProvider,
   scoreOf,
   slugifyTitle,
@@ -139,25 +134,29 @@ function fmtDate(iso: string, lang: "en" | "fi") {
 export function ResearchWorkspaceView({ initialId }: { initialId?: string | null }) {
   const [lang, setLang] = useLang();
   const t = COPY[lang];
-  const [items, setItems] = useState<SavedResearchAssessment[]>([]);
+  const items = useSyncExternalStore(
+    subscribeSavedAssessments,
+    getSavedAssessmentsSnapshot,
+    getSavedAssessmentsServerSnapshot
+  );
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const [mode, setMode] = useState<Mode>("list");
   const [activeId, setActiveId] = useState<string | null>(initialId ?? null);
   const [compareA, setCompareA] = useState("");
   const [compareB, setCompareB] = useState("");
-  const [hydrated, setHydrated] = useState(false);
+  const [openedInitial, setOpenedInitial] = useState(false);
 
-  const refresh = useCallback(() => {
-    setItems(listSavedAssessments());
-  }, []);
-
-  useEffect(() => {
-    refresh();
-    setHydrated(true);
-    if (initialId && getSavedAssessment(initialId)) {
+  if (hydrated && !openedInitial) {
+    setOpenedInitial(true);
+    if (initialId && items.some((item) => item.id === initialId)) {
       setActiveId(initialId);
       setMode("detail");
     }
-  }, [initialId, refresh]);
+  }
 
   const active = useMemo(
     () =>
@@ -176,7 +175,6 @@ export function ResearchWorkspaceView({ initialId }: { initialId?: string | null
 
   function handleDelete(id: string) {
     deleteSavedAssessment(id);
-    refresh();
     if (activeId === id) {
       setActiveId(null);
       setMode("list");

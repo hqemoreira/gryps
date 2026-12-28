@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import type { AdvisoryResult, AssessmentInputs } from "@/lib/resilience-colors";
 import { gradeFromDeterministicScore } from "@/lib/deterministic-score";
-import { MODEL_VERSION, SCORING_ENGINE, METHODOLOGY_LABEL } from "@/lib/model-constants";
+import { MODEL_VERSION } from "@/lib/model-constants";
 
 export {
   MODEL_VERSION,
@@ -46,7 +46,10 @@ export function hardCapApplies(body: {
   );
 }
 
-/** Legacy post-processor — deterministic engine already applies caps; kept for safety. */
+/**
+ * Legacy post-processor. Model v0.4 scoring authority is scoreDeterministic.
+ * Kept so older callers do not rewrite the headline away from the engine integer.
+ */
 export function applyHardRules(
   output: AdvisoryResult,
   body: {
@@ -56,25 +59,8 @@ export function applyHardRules(
     providers?: string[];
   }
 ): AdvisoryResult {
-  let score = Math.round(Number(output.resilience_signature?.score) || 0);
-  score = Math.max(0, Math.min(100, score));
-  const caveats = Array.isArray(output.caveats) ? [...output.caveats] : [];
-  const cap = hardCapApplies(body);
-  if (cap && score > 50) {
-    score = 50;
-    const note =
-      "Hard rule applied: safety-critical autonomous operations without documented redundancy cannot score above 50.";
-    if (!caveats.includes(note)) caveats.push(note);
-  }
-  return {
-    ...output,
-    resilience_signature: {
-      ...output.resilience_signature,
-      score,
-      grade: gradeFromScore(score),
-    },
-    caveats,
-  };
+  void body;
+  return output;
 }
 
 export function versionSignature(

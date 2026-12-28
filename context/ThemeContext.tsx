@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 // Accent colors below are the same brand hues in both themes, but the DARK
 // values (tuned for near-black surfaces) fail WCAG AA when reused as text on
@@ -82,30 +82,58 @@ const LIGHT: Record<string, string> = {
 };
 
 const STORAGE_KEY = "gryps-theme";
+const themeListeners = new Set<() => void>();
+
+function emitThemeChange() {
+  themeListeners.forEach((listener) => listener());
+}
+
+function readDarkPreference(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== "light";
+  } catch {
+    return true;
+  }
+}
+
+function subscribeTheme(onStoreChange: () => void) {
+  themeListeners.add(onStoreChange);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) onStoreChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    themeListeners.delete(onStoreChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
 
 type ThemeContextValue = { dark: boolean; toggleDark: () => void };
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [dark, setDark] = useState(true);
-  const [hydrated, setHydrated] = useState(false);
+  const dark = useSyncExternalStore(subscribeTheme, readDarkPreference, () => true);
 
-  // Read persisted preference once on mount
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "light") setDark(false);
-    setHydrated(true);
-  }, []);
-
-  // Apply CSS variables whenever theme changes, and persist once hydrated
+  // Apply CSS variables whenever theme changes
   useEffect(() => {
     const vars = dark ? DARK : LIGHT;
     Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
-    if (hydrated) localStorage.setItem(STORAGE_KEY, dark ? "dark" : "light");
-  }, [dark, hydrated]);
+  }, [dark]);
 
   return (
-    <ThemeContext.Provider value={{ dark, toggleDark: () => setDark((d) => !d) }}>
+    <ThemeContext.Provider
+      value={{
+        dark,
+        toggleDark: () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, dark ? "light" : "dark");
+          } catch {
+            /* ignore */
+          }
+          emitThemeChange();
+        },
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { AbbreviatedAssessment } from "@/lib/abbreviate-result";
 import { gradeColor, gradeTextColor } from "@/lib/resilience-colors";
 import { capNoticesLine } from "@/lib/cap-labels";
@@ -23,6 +24,12 @@ const COPY = {
     confidenceNote:
       "Confidence reflects confidence in the assessment/data basis, not guaranteed service availability.",
     evidence: "Evidence",
+    posture: "Documented paths",
+    postureNone: "No catalog path selected",
+    unknowns:
+      "Unknown on this run: ground segment, power, backhaul, and whether named paths fail independently. A real survey would be needed to close those gaps.",
+    limitations:
+      "Not a site survey, not live RF, not procurement advice, and not legal or NIS2/CER advice. Model v0.4 counts distinct catalog ids.",
   },
   fi: {
     title: "GRYPS Advisor — Alustava arvio",
@@ -40,6 +47,12 @@ const COPY = {
     confidenceNote:
       "Luottamus kuvaa arvioinnin/dataperustan varmuutta, ei palvelun saatavuustakuuta.",
     evidence: "Näyttö",
+    posture: "Dokumentoidut polut",
+    postureNone: "Hakemistopolkua ei valittu",
+    unknowns:
+      "Tällä ajolla tuntematonta: maa-asema, sähkö, runkoyhteys ja se, vikaantuvatko nimetyt polut riippumatta. Näiden sulkeminen vaatisi oikean katselmuksen.",
+    limitations:
+      "Ei kohdekatselmus, ei reaaliaikainen RF, ei hankintaneuvonta eikä oikeudellinen tai NIS2/CER-neuvonta. Malli v0.4 laskee erilliset hakemistotunnisteet.",
   },
 } as const;
 
@@ -52,9 +65,11 @@ const BAND_FI: Record<string, string> = {
 export function InitialAssessment({
   result,
   lang = "en",
+  documentedPaths = [],
 }: {
   result: AbbreviatedAssessment;
   lang?: Lang;
+  documentedPaths?: string[];
 }) {
   const t = COPY[lang];
   const sig = result.resilience_signature;
@@ -473,6 +488,72 @@ export function InitialAssessment({
             )}
           </div>
         )}
+
+        <div
+          style={{
+            marginTop: 12,
+            padding: "10px 12px",
+            backgroundColor: "var(--surface2)",
+            border: "1px solid var(--border)",
+            borderRadius: 8,
+          }}
+        >
+          <p
+            style={{
+              fontFamily: "var(--font-data)",
+              fontSize: 9,
+              color: "var(--text-dim)",
+              letterSpacing: "0.08em",
+              marginBottom: 4,
+            }}
+          >
+            {t.posture}
+          </p>
+          <p
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: 12,
+              color: "var(--text)",
+              lineHeight: 1.55,
+              marginBottom: 6,
+            }}
+          >
+            {documentedPaths.length ? documentedPaths.join(" · ") : t.postureNone}
+          </p>
+          <p
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: 11,
+              color: "var(--text-muted)",
+              lineHeight: 1.55,
+              margin: 0,
+            }}
+          >
+            {t.unknowns}
+          </p>
+        </div>
+
+        <div
+          style={{
+            marginTop: 12,
+            padding: "10px 12px",
+            backgroundColor: "var(--surface2)",
+            border: "1px solid var(--border)",
+            borderRadius: 8,
+          }}
+        >
+          <p
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: 11,
+              color: "var(--text-muted)",
+              lineHeight: 1.55,
+              margin: 0,
+            }}
+          >
+            {t.limitations}
+          </p>
+        </div>
       </div>
 
       <p
@@ -526,6 +607,7 @@ export function UnlockFullAssessment({
   const [emailSent, setEmailSent] = useState(true);
   const [deliveryMode, setDeliveryMode] = useState<string | null>(null);
   const [sendWarning, setSendWarning] = useState<string | null>(null);
+  const router = useRouter();
 
   const t =
     lang === "fi"
@@ -633,7 +715,7 @@ export function UnlockFullAssessment({
       const { trackFunnelEvent } = await import("@/lib/funnel-analytics");
       trackFunnelEvent("unlock_request", { intent, topics: topics.join(",") });
       if (data.alreadyUnlocked) {
-        window.location.href = `/?sid=${submissionId}&unlocked=1#advisor`;
+        router.push(`/?sid=${submissionId}&unlocked=1#advisor`);
         return;
       }
       const link = (data.verifyUrl ?? data.devVerifyUrl) as string | undefined;

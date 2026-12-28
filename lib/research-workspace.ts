@@ -91,6 +91,16 @@ function newId(): string {
   return `ra_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+const EMPTY_ASSESSMENTS: SavedResearchAssessment[] = [];
+const workspaceListeners = new Set<() => void>();
+let workspaceSnapshotRaw: string | null = null;
+let workspaceSnapshot: SavedResearchAssessment[] = EMPTY_ASSESSMENTS;
+
+function emitWorkspaceChange() {
+  workspaceSnapshotRaw = null;
+  workspaceListeners.forEach((listener) => listener());
+}
+
 export function listSavedAssessments(): SavedResearchAssessment[] {
   if (typeof window === "undefined") return [];
   try {
@@ -104,8 +114,41 @@ export function listSavedAssessments(): SavedResearchAssessment[] {
   }
 }
 
+export function subscribeSavedAssessments(onStoreChange: () => void) {
+  workspaceListeners.add(onStoreChange);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === WORKSPACE_STORAGE_KEY || event.key === null) {
+      workspaceSnapshotRaw = null;
+      onStoreChange();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    workspaceListeners.delete(onStoreChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function getSavedAssessmentsSnapshot(): SavedResearchAssessment[] {
+  if (typeof window === "undefined") return EMPTY_ASSESSMENTS;
+  try {
+    const raw = localStorage.getItem(WORKSPACE_STORAGE_KEY) ?? "";
+    if (workspaceSnapshotRaw === raw) return workspaceSnapshot;
+    workspaceSnapshotRaw = raw;
+    workspaceSnapshot = listSavedAssessments();
+    return workspaceSnapshot;
+  } catch {
+    return EMPTY_ASSESSMENTS;
+  }
+}
+
+export function getSavedAssessmentsServerSnapshot(): SavedResearchAssessment[] {
+  return EMPTY_ASSESSMENTS;
+}
+
 function writeAll(items: SavedResearchAssessment[]) {
   localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(items.slice(0, WORKSPACE_MAX)));
+  emitWorkspaceChange();
 }
 
 export function getSavedAssessment(id: string): SavedResearchAssessment | undefined {
