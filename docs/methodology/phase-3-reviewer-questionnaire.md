@@ -6,7 +6,7 @@ Status: blank form. No responses are recorded. Sending this form is distribution
 
 Date: 2026-11-26.
 
-The assessment areas are defined in `phase-3-review-assessment-framework.md`. Answer from the implementation (`lib/deterministic-score.ts` and `scoring-model-v0.4.md`), not from an idealised model. D-01 through D-13 in `discrepancy-register.md` are open. You may reject a row, add a row, or reject the scoring approach entirely.
+The assessment areas are defined in `phase-3-review-assessment-framework.md`. Answer from the implementation you were actually given (`lib/deterministic-score.ts` and `scoring-model-v0.4.md`), not from an idealised model. If the object is REVIEW-02, use that package. If the object is current `main`, use the development checkout and `phase-3-readiness.md`. D-01 through D-13 in `discrepancy-register.md` have not been independently assessed. You may reject a row, add a row, or reject the scoring approach entirely.
 
 GRYPS is a proprietary, non-commercial research prototype. A completed form is criticism. It is not a certification, an endorsement, or a decision to build Model v0.5.
 
@@ -164,7 +164,7 @@ Does a count of distinct catalog ids adequately represent redundancy? Duplicate 
 
 ### C2. Orbit diversity as independence
 
-Is “two orbit names” or “LEO broadband plus LEO narrowband” a valid proxy for path independence? The score uses that test only as a +6 raw redundancy bonus on exactly two ids (D-01). The label “path independence” is attached to a different term (D-11).
+Is “two orbit names” or “LEO broadband plus LEO narrowband” a valid proxy for path independence? The score uses that test only as a +6 raw redundancy bonus on exactly two ids (D-01). On current `main` the 0–25 term is labelled catalog confidence (D-11). REVIEW-02 still attaches “path independence” to that term.
 
 **Reviewer assessment.**
 
@@ -280,7 +280,7 @@ From the engine package, `npm run test:score` prints 41 · D, 78 · B, 46 · D, 
 
 ### E3. Hard-cap paths
 
-Are the two cap paths consistent enough to publish? `applyCaps` does not treat `mixed` like `autonomous`. `applyHardRules` can show headline 50 · D while composition and summary still say 60 · C (D-02). Homepage inputs miss this case and stay 83 · B on both paths.
+Are the cap paths consistent enough to publish? On current `main`, the mixed, safety-critical, single-provider case publishes 60 · C on headline, summary, and composition (D-02 owner decision). REVIEW-02 still contains the older split, where `applyHardRules` could show headline 50 · D. Homepage inputs stay 83 · B. Say which object you reviewed.
 
 **Reviewer assessment.**
 

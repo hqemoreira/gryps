@@ -8,35 +8,37 @@ Code change: “open” means a later decision may require a code change, a docu
 
 ## D-01 — Independent-path definition
 
-Affected files. `lib/deterministic-score.ts` (`hasOrbitMix`, `redundancyPoints`, component label “Redundancy (independent paths)”). `app/methodology/MethodologyView.tsx` (formula paragraph and the redundancy card). `lib/mimir/retrieve.ts` (static chunk on independent paths). `lib/knowledge-articles.ts` (second modem versus second path). `lib/advisor-intelligence.ts` (`explainComponent` for redundancy).
+Affected files. `lib/deterministic-score.ts` (`hasOrbitMix`, `redundancyPoints`, component label “Redundancy (documented catalog paths)”). `app/methodology/MethodologyView.tsx`. `lib/mimir/retrieve.ts`. `lib/knowledge-articles.ts`. `lib/advisor-intelligence.ts`.
 
-Implemented behaviour. `hasOrbitMix` is true when the selected catalog rows use at least two orbit names, or when the LEO rows include both `broadband` and `narrowband`. It adds 6 raw redundancy points only when there are exactly two providers. Starlink + OneWeb is two LEO broadband rows: mix is false, raw redundancy is 22. Starlink + Iridium is mix true, raw redundancy is 28. The engine has no field for ground segment, failure mode, modem count, or terminal count.
+Implemented behaviour. `hasOrbitMix` is true when the selected catalog rows use at least two orbit names, or when the LEO rows include both `broadband` and `narrowband`. It adds 6 raw redundancy points only when there are exactly two providers. Starlink + OneWeb is two LEO broadband rows: mix is false, raw redundancy is 22. Starlink + Iridium is mix true, raw redundancy is 28. The engine has no field for ground segment, failure mode, modem count, or terminal count. The public redundancy label is documented catalog paths.
 
-Documented behaviour. `/methodology` says an independent path requires a different orbit class, ground segment, or failure mode, and that two terminals on the same constellation count as one path. The Mimir retrieval chunk repeats that definition. The knowledge article says a second modem on the same constellation class is not a second path.
+Documented behaviour. `/methodology` and the Mimir retrieval chunk now say a v0.4 path is a distinct catalog id. Duplicate ids collapse. Ground segment, failure mode, and terminal count are not scored. A knowledge article still discusses a second independent path as a literacy question. That sentence is not an engine rule.
 
-Why it matters. A reader can believe the score encodes ground-segment diversity or terminal counts. The score encodes catalog orbit and, for LEO, broadband versus narrowband.
+Why it matters. A reader can still treat orbit mix as independent failure. The score encodes catalog orbit and, for LEO, broadband versus narrowband.
 
-Impact. User interpretation. Documentation. Score accuracy relative to the written definition, not relative to the function.
+Impact. User interpretation. Documentation. True path independence remains unmodelled.
 
 Owner decision, 2026-12-28. For Model v0.4 a path is a distinct catalog id. Duplicate ids collapse. The engine does not score ground segment, failure mode, or terminal count. Public copy and the redundancy label follow that rule. True path independence stays a later research question. Weights were not changed.
 
-Code change. Closed for v0.4 labels and public copy. Arithmetic unchanged.
+Code change. Closed for v0.4 labels and public copy. Arithmetic unchanged. Independent assessment under the Model v0.5 gate has not happened.
 
 ## D-02 — Two hard-cap paths, and a split result
 
-Affected files. `applyCaps` in `lib/deterministic-score.ts`. `applyHardRules` and `hardCapApplies` in `lib/signature-meta.ts`. Call sites: `scoreDeterministic` uses only `applyCaps`. `lib/hero-demo.ts` uses `scoreDeterministic`. `scoreSite` and `scoreSiteSync` in `lib/scoring.ts` apply `applyHardRules` after the engine. `app/api/advise/route.ts` uses `scoreSite`. `lib/research-resolve.ts` uses `scoreSiteSync` only on the seed fallback.
+Affected files. `applyCaps` in `lib/deterministic-score.ts`. `applyHardRules` in `lib/signature-meta.ts` is now a no-op that returns the engine output. `scoreSite` and `scoreSiteSync` in `lib/scoring.ts` publish the `scoreDeterministic` integer. `app/api/advise/route.ts` uses `scoreSite`.
 
-Implemented behaviour. `applyCaps`: safety-critical and autonomous and fewer than two providers, cap 50; else safety-critical and exactly one provider, cap 60; and, separately, latitude above 72 with only GEO providers, cap 45. `mixed` does not receive the engine cap at 50. `applyHardRules` caps the headline at 50 when criticality is safety-critical and autonomy is `autonomous` or `mixed` and the setup counts as single. It does not apply the GEO cap. It does not rewrite `score_composition.final_score`, `caps_applied`, or `resilience_signature.summary`.
+Historical behaviour, before the 2026-12-28 owner decision. `applyHardRules` could cap the Advisor headline at 50 for mixed + safety-critical + a single provider, while composition and summary stayed on the engine 60 · C. REVIEW-01 and REVIEW-02 still contain that split.
 
-Checked case, not the homepage sample. Research, Starlink only, 60°N, autonomy `mixed`, criticality `safety-critical`. Engine: headline 60 · C, `final_score` 60, cap `safety-critical-single-provider`, summary “score 60 · C”. `scoreSiteSync`: headline 50 · D, with `final_score`, cap list, and summary still saying 60 · C.
+Implemented behaviour now. `applyCaps`: safety-critical and autonomous and fewer than two providers, cap 50; else safety-critical and exactly one provider, cap 60; and, separately, latitude above 72 with only GEO providers, cap 45. `mixed` does not receive the engine cap at 50. The Advisor headline, summary, and composition show the same integer.
 
-Homepage. `HERO_DEMO_INPUT` is remote-operated and criticality high, so neither cap fires. Both paths return 83 · B.
+Checked case, not the homepage sample. Research, Starlink only, 60°N, autonomy `mixed`, criticality `safety-critical`. `scoreDeterministic`, `scoreSiteSync`, and `/api/advise` return headline 60 · C, cap `safety-critical-single-provider`, summary “score 60 · C”. Local Advisor run on 2026-12-28 showed 60 · C with that summary.
 
-Documented behaviour. `/methodology` lists the three engine caps and says caps are re-checked so demos cannot bypass homepage claims. It does not say that the re-check uses a different autonomy condition, or that the headline can move without the composition.
+Homepage. `HERO_DEMO_INPUT` is remote-operated and criticality high, so neither cap fires. Result stays 83 · B.
 
-Why it matters. The same inputs can show two scores on the Advisor path. The homepage number is stable because its inputs miss the diverging case, not because both functions are the same.
+Documented behaviour. `/methodology` lists the three engine caps and says the Advisor headline, summary, and composition show that same integer.
 
-Impact. Score accuracy on the Advisor and seed paths for that case. User interpretation. Reproducibility, if a report quotes the headline and another quotes `final_score`.
+Why it matters. One published integer is required for a hiring demo and for a later review of the current checkout. REVIEW-02 is not that checkout.
+
+Impact. Closed on the current Advisor path. Independent assessment under the Model v0.5 gate has not happened.
 
 Owner decision, 2026-12-28. One published integer. Scoring authority is `scoreDeterministic`. Engine caps stay: safety-critical + autonomous + fewer than two providers → 50; safety-critical + exactly one provider → 60; GEO-only above 72°N → 45. `mixed` does not take the autonomous 50 cap. `scoreSite` and `scoreSiteSync` no longer rewrite the headline. Homepage stays 83 · B.
 
@@ -172,19 +174,19 @@ Code change. Open. Relabelling or recomputing stored rows is an application and 
 
 ## D-11 — Component name mixes catalog confidence with path independence
 
-Affected files. `score_composition` component id `provider_confidence`, label “Provider / path independence”, value from `providerConfidencePoints` remapped by `round(raw × 25 / 30)`. `assessmentConfidence` in `lib/evidence-model.ts`.
+Affected files. `score_composition` component id `provider_confidence`, label “Provider catalog confidence”, value from `providerConfidencePoints` remapped by `round(raw × 25 / 30)`. `assessmentConfidence` in `lib/evidence-model.ts`.
 
-Implemented behaviour. The 0–25 component is the mean of `effectiveConfidence`. It does not read `hasOrbitMix`. A single Starlink selection scores raw `round(88 × 0.30)` = 26, remapped to 22 of 25, while redundancy is 9 of 35. Evidence-panel confidence is a third number: it uses raw catalog confidence, not `effectiveConfidence`, then adjusts for path count, orbit mix, and latitude, and clamps to 20–92. It is not added to the Signature. It only sets the ± band.
+Implemented behaviour. The 0–25 component is the mean of `effectiveConfidence`. It does not read `hasOrbitMix`. A single Starlink selection scores raw `round(88 × 0.30)` = 26, remapped to 22 of 25, while redundancy is 9 of 35. Evidence-panel confidence is a third number: it uses raw catalog confidence, not `effectiveConfidence`, then adjusts for path count, orbit mix, and latitude, and clamps to 20–92. It is not added to the Signature. It only sets the ± band. The current label is catalog confidence. The term still sits inside one 0–100 sum.
 
-Documented behaviour. The layer name and the Mimir summary treat this component as path independence. The methodology card says it is remapped catalog confidence and is not an availability percentage. Those two descriptions are both on the public surface.
+Documented behaviour. `/methodology`, Mimir, and the current scoring note name this term catalog confidence. REVIEW-01 and REVIEW-02 still carry the older “Provider / path independence” label. The remaining question is whether catalog confidence belongs in a resilience total, not whether the current label still says independence.
 
 Why it matters. Environmental latitude, architectural diversity, catalog confidence, and evidence completeness are four different ideas. The Signature adds the first three after renaming the third. The fourth is beside the score and can be read as a second score. Detail is in the scoring note section “What each published term is”. This register does not propose a replacement structure.
 
 Impact. User interpretation. Documentation. The arithmetic is internally consistent with `providerConfidencePoints`.
 
-Recommended investigation. Decide whether the 0–25 term is catalog confidence, path independence, or a mixture that still needs a definition. Keep the evidence-panel number out of that decision until D-02 and D-01 are settled. Do not assign new weights here.
+Recommended investigation. The current label already says catalog confidence. Decide whether that term belongs in a resilience total, or whether a later model should report it beside the score. Keep the evidence-panel number out of that decision. Do not assign new weights here.
 
-Code change. Open. A label change is an application change. A formula change would be a new model.
+Code change. Open for independent assessment. The current label is catalog confidence. Arithmetic unchanged. Whether the term belongs in the composite remains a later-model question.
 
 ## D-12 — Bittimittari source selected by latitude alone
 
@@ -232,6 +234,6 @@ These match the code and the methodology notes after this review. They are limit
 
 ## Explicitly not resolved
 
-D-03 through D-13 stay open. Model v0.5 is not started. D-01 and D-02 have owner decisions recorded above.
+D-03 through D-13 stay open for independent assessment. D-11’s public label now says catalog confidence; the 0–25 term is still inside the composite. Model v0.5 is not started. D-01 and D-02 have owner decisions recorded above. Those decisions are not a substitute for gate 3 in `model-v0.5-entry-criteria.md`.
 
 Last updated: 2026-12-28.

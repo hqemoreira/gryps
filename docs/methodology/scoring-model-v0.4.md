@@ -109,7 +109,7 @@ Remap: `round(raw × 35 / 30)`, clamped to 0–35.
 
 The engine does not model terminals, ground stations, or failure modes. Two selections of the same provider id collapse to one path. Owner decision for v0.4: a path is a distinct catalog id. `/methodology` and `lib/mimir/retrieve.ts` now follow that rule. D-01 is recorded in `discrepancy-register.md`.
 
-### Provider / path independence, raw then 0–25
+### Provider catalog confidence, raw then 0–25
 
 Catalog confidence is not availability.
 
@@ -179,7 +179,7 @@ Caps do not change Site Conditions. Levers are counterfactual Mitigation changes
 `DeterministicResult` includes:
 
 - `resilience_signature.score` and `grade`, plus a summary that names the sector, latitude to 0.1°, provider names, and both layer bands.
-- `score_composition.components` in this order: redundancy 0–35, site conditions 0–20, profile–autonomy alignment 0–20, provider/path independence 0–25. The conditions component id is `latitude`.
+- `score_composition.components` in this order: redundancy 0–35, site conditions 0–20, profile–autonomy alignment 0–20, provider catalog confidence 0–25. The conditions component id is `latitude`. Public labels: “Redundancy (documented catalog paths)” and “Provider catalog confidence”.
 - `score_composition.layers`: conditions (fixed) and mitigation (not fixed).
 - `raw_sum` before caps. `final_score` after caps. `caps_applied`.
 - `confidence_range` as defined above.

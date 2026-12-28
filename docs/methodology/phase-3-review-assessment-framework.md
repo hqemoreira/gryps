@@ -10,7 +10,7 @@ GRYPS is a proprietary, non-commercial research prototype. This framework asks r
 
 ## Review object
 
-The numeric authority is `lib/deterministic-score.ts` (`scoreDeterministic`), with constants in `lib/model-constants.ts`. The Advisor can then run `applyHardRules` in `lib/signature-meta.ts` via `lib/scoring.ts`. Written arithmetic is `scoring-model-v0.4.md`. Mismatches are `discrepancy-register.md`. The engine-package reading guide is `review-package-02/REVIEW-GUIDE.md`. Hashes and the recorded test run are `review-package-02/BASELINE.md`. SHA-256 of that baseline file: `01ca1f4cb59ad91c741442a7000ff8ecb4ebc83ba00404bd60a5e311b3c0585a`.
+The numeric authority is `lib/deterministic-score.ts` (`scoreDeterministic`), with constants in `lib/model-constants.ts`. On current `main`, `scoreSite` publishes that integer. REVIEW-02 still contains the older `applyHardRules` rewrite. Written arithmetic is `scoring-model-v0.4.md`. Mismatches are `discrepancy-register.md`. The engine-package reading guide is `review-package-02/REVIEW-GUIDE.md`. Hashes and the recorded test run are `review-package-02/BASELINE.md`. SHA-256 of that baseline file: `01ca1f4cb59ad91c741442a7000ff8ecb4ebc83ba00404bd60a5e311b3c0585a`. Current `main` is `95f4036` and is not that hashed package.
 
 `METHODOLOGY_VERSION` (`v0.6`) is a documentation label. It does not change the arithmetic. `MODEL_VERSION` is `gryps-signature-v0.4`. `SCORING_ENGINE` is `deterministic-v0.4`.
 
@@ -37,11 +37,11 @@ A reviewer may reject the whole scoring approach. That rejection is a valid outc
 
 - Latitude: ≤60 → 20, ≤65 → 16, ≤70 → 12, otherwise 8. Missing or non-numeric latitude becomes 68.2. Longitude is ignored. Forestry and elevation below 300 m subtracts 4. No other sector uses elevation. EU-DEM does not enter the sum.
 - Redundancy counts distinct catalog ids: 0, 8, 22, or 28. Exactly two ids gain +6 raw points when `hasOrbitMix` is true. Mix means two orbit names, or LEO broadband together with LEO narrowband. Starlink + OneWeb does not mix. Starlink + Iridium does. Three or more ids stay at raw 28 with no mix bonus. Remap is `round(raw × 35 / 30)`.
-- The 0–25 term is the mean of fixed catalog confidences (OneWeb 85, Starlink 88, Iridium 90, Inmarsat 75, generic VSAT 65), with GEO above 70°N replaced by `min(catalog, round(catalog × 0.5))`. The GEO branch written for latitude above 72°N does not run. The interface label is “Provider / path independence”. Remap is `round(raw × 25 / 30)`.
+- The 0–25 term is the mean of fixed catalog confidences (OneWeb 85, Starlink 88, Iridium 90, Inmarsat 75, generic VSAT 65), with GEO above 70°N replaced by `min(catalog, round(catalog × 0.5))`. The GEO branch written for latitude above 72°N does not run. On current `main` the interface label is “Provider catalog confidence”. REVIEW-02 still says “Provider / path independence”. Remap is `round(raw × 25 / 30)`.
 - Autonomy raw points: manual 15, remote-operated 11, mixed 8, autonomous 5, any other string 8. Remap is `round(raw × 20 / 15)`.
 - Criticality `high` and `standard` do not change points. `safety-critical` can trigger a cap.
 - `applyCaps`: safety-critical and autonomous and fewer than two providers, cap 50; otherwise safety-critical and exactly one provider, cap 60; and, separately, latitude above 72 with only GEO providers, cap 45.
-- `applyHardRules` can set the Advisor headline to 50 for safety-critical `autonomous` or `mixed` with a single provider. It does not rewrite `final_score`, `caps_applied`, or the summary. Homepage inputs do not hit this split. The checked mixed case is engine 60 · C and Advisor headline 50 · D (D-02).
+- On current `main`, the checked mixed case publishes 60 · C on the Advisor headline, summary, and composition (D-02 owner decision). REVIEW-02 still contains the older split: engine 60 · C and Advisor headline 50 · D.
 - Grades: A ≥85, B 70–84, C 55–69, D 40–54, F <40. There is no grade E.
 - Homepage regression input in `lib/hero-demo.ts`: latitude 67, longitude 26, mining, remote-operated, criticality high, providers `starlink` and `iridium`. Result 12 + 33 + 23 + 15 = 83 · B. The file comment says “dual independent LEO paths”. The object passed to the engine is two catalog ids.
 
@@ -59,12 +59,12 @@ The same inputs produce the same score. That reproducibility is a property of th
 
 ## Discrepancies the review must keep visible
 
-D-01 through D-13 are open. This framework does not close them. Full text: `discrepancy-register.md`. Short form, safe to read without the withheld coordinates: `review-package-02/REVIEW-GUIDE.md`. The register itself is not in the engine package, because D-07 quotes an OpenStreetMap centroid.
+D-01 through D-13 have not been independently assessed. Owner decisions on current `main` closed D-01 labels and the D-02 split. This framework does not treat those decisions as reviewer findings. Full text: `discrepancy-register.md`. Short form, safe to read without the withheld coordinates: `review-package-02/REVIEW-GUIDE.md`. The register itself is not in the engine package, because D-07 quotes an OpenStreetMap centroid.
 
 | Id   | Implemented fact the reviewer should test against the notes                                                                                                                   |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D-01 | Mix bonus is orbit names, or LEO broadband plus narrowband, only at exactly two ids. No ground segment or failure mode                                                        |
-| D-02 | Engine caps and `applyHardRules` can publish two integers for one Advisor input                                                                                               |
+| D-02 | Current `main` publishes one engine integer. REVIEW-02 can still publish two integers for one Advisor input                                                                   |
 | D-03 | GEO confidence above 72°N uses the above-70 half-catalog branch                                                                                                               |
 | D-04 | The extra GEO risk line above 72°N does not run. The cap at 45 does                                                                                                           |
 | D-05 | Evidence-chain steps cite `model-v03`. The catalog id is `model-v04`                                                                                                          |
@@ -73,7 +73,7 @@ D-01 through D-13 are open. This framework does not close them. Full text: `disc
 | D-08 | Sanity tests accept ranges. Printed scores are 41, 78, 46, and 95. Comments that say “~35” and “capped ≤50” are not those results                                             |
 | D-09 | `real_data_score` has no writer in this repository and is not an input to `scoreDeterministic`                                                                                |
 | D-10 | Stored example and database payloads are not recomputed. A missing `modelVersion` is shown as v0.4                                                                            |
-| D-11 | The 0–25 term is catalog confidence under a path-independence label                                                                                                           |
+| D-11 | The 0–25 term is catalog confidence. Current `main` labels it that way. REVIEW-02 still uses a path-independence label                                                        |
 | D-12 | Bittimittari is attached for latitude 55–72 with no country check                                                                                                             |
 | D-13 | Homepage 83 is equality-checked in the development terrain script. Other pedagogical scores are range-locked. The engine package reproduces 83 by importing `HERO_DEMO_SCORE` |
 
@@ -123,7 +123,7 @@ Judge whether the code and the notes describe the same behaviour, whether the de
 
 Engine-package checks that have been run, and that a permitted reviewer can rerun, are `npm ci`, `npm run test:score`, and `npm run typecheck`, plus the import of `HERO_DEMO_SCORE` (83 · B). Node v24.15.0 and npm 11.12.1 were the recorded runtime. `package.json` has no `engines` field. `npm run test:terrain` and `npm run build` are not supported by that package. Reference-scenario reproduction, terrain verification, and a full application review remain methodology work outside the engine baseline. Their absence is not an engine-test failure.
 
-A sound assessment checks each discrepancy against the function, adds any mismatch the register missed, and says if a row is not a mismatch. It treats the sanity ranges (D-08, D-13) as a reproducibility limit: the tests can pass while 41 and 46 move inside the allowed span. It treats D-02 as an implementation fact, not as a resolved policy.
+A sound assessment checks each discrepancy against the function, adds any mismatch the register missed, and says if a row is not a mismatch. It treats the sanity ranges (D-08, D-13) as a reproducibility limit: the tests can pass while 41 and 46 move inside the allowed span. It treats D-02 as an implementation fact of the object under review. On current `main` that fact is one published integer. On REVIEW-02 it is the older split. Neither is a Model v0.5 policy.
 
 ## F. Research direction
 

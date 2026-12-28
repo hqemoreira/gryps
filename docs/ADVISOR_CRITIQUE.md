@@ -22,7 +22,7 @@ Scope: first Advisor job only (`/#advisor`). Not a full-site redesign.
 - Initial Assessment always shows Top risks (empty → “No material risk flags”, matching hero).
 - Provider / priority chips expose `aria-pressed` for the 60s walkthrough.
 
-## Deferred
+## Mobile smoke (2026-12-28)
 
-- Extract shared `CompositionBars` component (hero + teaser still duplicated patterns).
-- Full mobile smoke screenshots per `docs/smoke/`.
+- Shared `CompositionBars` is used by the hero sample and Initial Assessment.
+- Mobile screenshots for the hiring path are in `docs/smoke/` (`04`–`07`).

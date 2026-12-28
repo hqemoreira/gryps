@@ -17,6 +17,7 @@ Use this as the only public proof path. Aligns with `hqemoreira/HIRING_PROOF.md`
 ## Reliability checklist (agents)
 
 - Same inputs → same score/grade (Model v0.4). Orient map: [ORIENT_ADVISOR_MAP.md](./ORIENT_ADVISOR_MAP.md).
+- Worst-case QA fixtures (empty / dense / 55°N / 85°N) are locked by `npm run test:score`. They are not homepage samples.
 - Non-commercial copy on hero/footer; no SaaS/pricing language.
 - Prefer Advisor polish over new pages or new products.
 - Ship-ui critique log: [ADVISOR_CRITIQUE.md](./ADVISOR_CRITIQUE.md).

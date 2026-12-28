@@ -1,6 +1,6 @@
 # Phase 3 release audit
 
-Audit date: 2026-11-26. Current unissued permission target: **GRYPS-MODEL-v0.4-ENGINE-REVIEW-02** in `review-package-02/`. SHA-256 of that baseline file: `01ca1f4cb59ad91c741442a7000ff8ecb4ebc83ba00404bd60a5e311b3c0585a`. REVIEW-01 in `review-package/` is historical and is not the drop. The sections before “Permission document” record that earlier package.
+Audit date: 2026-11-26. Current-checkout note: 2026-12-28. Current unissued permission target named in that audit: **GRYPS-MODEL-v0.4-ENGINE-REVIEW-02** in `review-package-02/`. SHA-256 of that baseline file: `01ca1f4cb59ad91c741442a7000ff8ecb4ebc83ba00404bd60a5e311b3c0585a`. REVIEW-01 in `review-package/` is historical and is not the drop. The sections before “Permission document” record that earlier package. Current `main` is `95f4036` and is not this hashed package. Do not treat this audit as a description of current Advisor caps or labels. See `phase-3-readiness.md`.
 
 Scope: working tree on `main` at `dc73abc5e644bbe117e79b8b57733bf5e9f432b4`, plus uncommitted Phase 1–3 notes, plus `review-package/` and `review-package-02/` (untracked). `LICENSE` was not changed. No permission was granted. Nothing was committed, tagged, pushed, or sent.
 

@@ -305,6 +305,7 @@ export function buildRecommendationPackage(opts: {
   priorities: AdvisorPriorityId[];
   score: number;
   grade: string;
+  providerCount?: number;
 }): RecommendationPackage {
   const top = opts.options[0];
   const provider = top?.provider ?? "—";
@@ -312,10 +313,13 @@ export function buildRecommendationPackage(opts: {
   const confidence = top?.confidence ?? 0;
   const attr = attrFor(provider);
   const sectorLabel = opts.sector.replace(/-/g, " ");
+  const catalogExhausted = !top && (opts.providerCount ?? 0) > 0;
 
   const primary_reason = top
     ? `Best overall fit for ${sectorLabel} at ~${opts.lat.toFixed(1)}°N given ${attr.best_for.toLowerCase()}, modeled coverage (${attr.coverage}), and latency class (${attr.latency}).`
-    : "No ranked provider available for this profile.";
+    : catalogExhausted
+      ? "Every catalog path in this prototype is already selected. Ranked backups list unselected catalog paths only."
+      : "No ranked provider available for this profile.";
 
   const secondary_reasons: string[] = [];
   if (top?.note) secondary_reasons.push(top.note);
@@ -353,7 +357,9 @@ export function buildRecommendationPackage(opts: {
 
   const headline = top
     ? `Recommended: ${provider} — ${attr.best_for.toLowerCase()} for this ${sectorLabel} scenario.`
-    : "No recommendation available.";
+    : catalogExhausted
+      ? "All catalog paths already selected — no additional ranked backup."
+      : "No recommendation available.";
 
   return {
     provider,
@@ -403,6 +409,7 @@ export function buildAdvisorIntelligence(opts: {
       priorities: opts.priorities,
       score: opts.score,
       grade: opts.grade,
+      providerCount: opts.providerCount,
     }),
     score_explanations: buildScoreExplanations(opts.composition, {
       lat: opts.lat,

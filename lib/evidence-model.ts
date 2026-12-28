@@ -194,7 +194,7 @@ function scoringFactorsSummary(opts: {
     ? ` Mission priorities (${opts.priorities.join(", ").replace(/_/g, " ")}) re-rank recommendations only.`
     : "";
   return (
-    `Model v0.4 scores Site Conditions (0–20, fixed) and Mitigation Quality (0–80: redundancy 0–35, provider/path independence 0–25, profile–autonomy alignment 0–20), then applies hard caps.` +
+    `Model v0.4 scores Site Conditions (0–20, fixed) and Mitigation Quality (0–80: documented catalog paths 0–35, provider catalog confidence 0–25, profile–autonomy alignment 0–20), then applies hard caps.` +
     ` This ${opts.sector.replace(/-/g, " ")} profile at ~${opts.lat.toFixed(1)}°N with ${opts.providerCount} documented provider(s) drives the Signature layers.` +
     priorityBit
   );

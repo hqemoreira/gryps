@@ -26,7 +26,7 @@ Scoring sources, the deterministic test, `package-lock.json`, `tsconfig.json`, v
 
 `npm run test:terrain`, reference-scenario reproduction, and `npm run build` are not supported.
 
-HEAD named in the baseline: `dc73abc5e644bbe117e79b8b57733bf5e9f432b4`. No tag and no commit of the package. Uncommitted development changes inside it: EU-DEM catalog wording in `lib/evidence-model.ts` (not sample values), and a `test:terrain` script line whose script file is absent.
+HEAD named in the baseline: `dc73abc5e644bbe117e79b8b57733bf5e9f432b4`. No tag and no commit of the package. Uncommitted development changes inside it: EU-DEM catalog wording in `lib/evidence-model.ts` (not sample values), and a `test:terrain` script line whose script file is absent. Current-checkout note, 2026-12-28: repository HEAD is now `95f4036`. This plan still describes the unissued REVIEW-02 drop, not current `main`.
 
 ## Third-party material
 

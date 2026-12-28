@@ -69,7 +69,7 @@ Composite or indicator. Characteristics describe a path. They are context for ar
 
 What it would measure. How many documented paths exist, and whether their stated regimes or service classes differ. This is a description of the set, not a claim that the paths fail independently.
 
-Why it matters. A single named service and three named services are different architectures. Model v0.4 counts distinct catalog ids and adds a bonus only for exactly two ids when orbits differ or when both LEO broadband and LEO narrowband are present. Three or more ids do not receive that bonus. Two LEO broadband names do not count as a mix. The component is still labelled as independent paths (D-01, D-06, D-11).
+Why it matters. A single named service and three named services are different architectures. Model v0.4 counts distinct catalog ids and adds a bonus only for exactly two ids when orbits differ or when both LEO broadband and LEO narrowband are present. Three or more ids do not receive that bonus. Two LEO broadband names do not count as a mix. The current redundancy label is documented catalog paths. True path independence is still not scored (D-01 labels closed, D-06 and D-11 still open).
 
 Potential sources. A public network description, an operator diagram, or a form field that stores ids. Illustrative paragraphs on the Phase 1 pages are not sources. They are marked not measured and are not passed as providers.
 
@@ -85,7 +85,7 @@ Composite or indicator. Diversity is a factual count plus a classification. A nu
 
 What it would measure. Whether two documented paths can still fail together because they share a provider, a constellation, a ground segment, a backhaul, a power source, a terminal, or an operational duty. Section C is the working account. There is no independence formula in this brief.
 
-Why it matters. The current label “path independence” is attached to mean catalog confidence. That number does not read shared ground stations or shared power. A reader can treat a high 0–25 component as independence. The code does not support that reading.
+Why it matters. The 0–25 term is mean catalog confidence. The current label says so. That number does not read shared ground stations or shared power. A reader can still treat a high catalog-confidence component as independence. The code does not support that reading.
 
 Potential sources. Architecture drawings, site single-line diagrams, power studies, and operator statements, each classed with section E. Public map tags and press releases rarely reach this level. The Ivalo page uses voltage tags and does not document the utility’s telecom paths.
 
@@ -115,7 +115,7 @@ Composite or indicator. Report as dependencies, or as unknowns. A score that ass
 
 ### 6. Operational autonomy
 
-What it would measure. What the operation requires of the link, as documented: who is on site, what continues during an outage, and which duties are safety-critical. The words manual, remote-operated, mixed, and autonomous are user labels in Model v0.4. They are not observations. Points fall from manual (15 raw) to autonomous (5 raw). Criticality `high` does not change points. `safety-critical` can change caps, and two cap functions disagree (D-02).
+What it would measure. What the operation requires of the link, as documented: who is on site, what continues during an outage, and which duties are safety-critical. The words manual, remote-operated, mixed, and autonomous are user labels in Model v0.4. They are not observations. Points fall from manual (15 raw) to autonomous (5 raw). Criticality `high` does not change points. `safety-critical` can change caps. On the current checkout the Advisor publishes the engine cap integer (D-02 closed). REVIEW-02 still has the older split.
 
 Why it matters. The same outage is a different continuity problem for a crewed site and for an uncrewed site. That difference is real only if the duty is documented.
 
@@ -217,7 +217,7 @@ What it is. One 0–100 figure, as Model v0.4 does: conditions plus mitigation, 
 
 Advantages. One integer is easy to compare and to regression-test. The homepage lock at 83 · B is this kind of contract.
 
-Limitations. The integer mixes place, catalog heuristics, user labels, and caps. Caps can disagree with the composition (headline 50 beside `final_score` 60 on the Advisor path). Grade words and risk sentences use operational language for model output.
+Limitations. The integer mixes place, catalog heuristics, user labels, and caps. On current `main` the Advisor publishes one engine integer. REVIEW-02 can still show headline 50 beside `final_score` 60. Grade words and risk sentences use operational language for model output.
 
 Risk of misreading. Readers treat the integer as availability, as a ranking of sites, or as a judgement that a higher score is a safer operation. Reference pages already warn that a conditions band is not a ranking. A single score keeps that pressure.
 
@@ -247,7 +247,7 @@ What it is. A resilience figure, if one is later defined, printed only with an e
 
 Advantages. Keeps a comparable number for cases where inputs are complete, and blocks the reading that sparse evidence raised the number. Matches the proposal in section B.7 without setting a weight.
 
-Limitations. Requires a rule for when the composite is withheld. Phase 1 withholds it for unknown providers. D-02 shows that publishing two integers for one run is already confusing. The indicator must not use the same inputs as the composite or it is not independent.
+Limitations. Requires a rule for when the composite is withheld. Phase 1 withholds it for unknown providers. The older D-02 split showed how two integers for one run confuse a reader. The current checkout publishes one integer. The indicator must not use the same inputs as the composite or it is not independent.
 
 Risk of misreading. The ± band around today’s score looks like this option and is not it. A coloured MEASURED chip on an untraceable column looks like evidence quality and is not it (D-09).
 

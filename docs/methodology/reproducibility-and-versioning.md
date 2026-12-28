@@ -78,7 +78,7 @@ Halves in the score remap use JavaScript `Math.round` (toward +∞ for these non
 
 Name the function and the constant set:
 
-- Score: `scoreDeterministic` in `lib/deterministic-score.ts`, maxima in `lib/model-constants.ts`. Post-processor `applyHardRules` only on `scoreSite` / `scoreSiteSync`.
+- Score: `scoreDeterministic` in `lib/deterministic-score.ts`, maxima in `lib/model-constants.ts`. `scoreSite` / `scoreSiteSync` publish that integer. `applyHardRules` no longer rewrites the headline.
 - Reference conditions: `siteConditionsFor`, which forces empty providers, `manual`, and `standard`.
 - Distance and GEO angle: `haversineM`, `geoElevationDeg`.
 - Mask: `geometricClearanceM` and `buildTerrainProfile`. Positive clearance means the sample is below the ray. `samplesAboveRay` counts negative clearance.

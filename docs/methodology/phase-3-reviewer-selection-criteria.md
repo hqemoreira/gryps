@@ -32,7 +32,7 @@ People who only want to praise the prototype, or who need the result to be a rec
 
 ## Profile A — Satellite communications and architecture
 
-**Scrutinise.** Whether Model v0.4’s provider count and `hasOrbitMix` say anything defensible about satellite connectivity architecture. The catalog is OneWeb, Starlink, Iridium Certus, Inmarsat Global Xpress, and generic VSAT, with fixed confidences 85, 88, 90, 75, and 65. Mix is two orbit names, or LEO broadband plus LEO narrowband, and the bonus applies only at exactly two ids. Starlink + OneWeb does not mix. Starlink + Iridium does. The 0–25 term is catalog confidence under the label “path independence”.
+**Scrutinise.** Whether Model v0.4’s provider count and `hasOrbitMix` say anything defensible about satellite connectivity architecture. The catalog is OneWeb, Starlink, Iridium Certus, Inmarsat Global Xpress, and generic VSAT, with fixed confidences 85, 88, 90, 75, and 65. Mix is two orbit names, or LEO broadband plus LEO narrowband, and the bonus applies only at exactly two ids. Starlink + OneWeb does not mix. Starlink + Iridium does. The 0–25 term is catalog confidence. Current `main` labels it that way. REVIEW-02 still uses “path independence”.
 
 **Framework.** Areas A and C, and the catalog-versus-operations part of D. D-01, D-03, D-04, D-06, and D-11 are the discrepancies to test. Area F only to say what must be defined before any later model. This profile does not design that model.
 
@@ -42,7 +42,7 @@ People who only want to praise the prototype, or who need the result to be a rec
 
 ## Profile B — Network resilience and infrastructure dependencies
 
-**Scrutinise.** Whether redundancy in this model is architectural resilience or a count of catalog ids. Shared failure modes are not inputs. An empty provider list scores as zero documented paths inside the engine. Reference pages in the full application withhold that total. The homepage sample publishes 83 · B because the demo fills two ids. Criticality `high` does not change points. Safety-critical caps differ between `applyCaps` and `applyHardRules` (D-02).
+**Scrutinise.** Whether redundancy in this model is architectural resilience or a count of catalog ids. Shared failure modes are not inputs. An empty provider list scores as zero documented paths inside the engine. Reference pages in the full application withhold that total. The homepage sample publishes 83 · B because the demo fills two ids. Criticality `high` does not change points. On current `main` the Advisor publishes the engine caps (D-02 owner decision). REVIEW-02 still has the older split between `applyCaps` and `applyHardRules`.
 
 **Framework.** Areas A, C, and D, plus D-02 and D-12. The question is what should be shown when power, backhaul, gateway, or terminal sharing is unknown. Area F only as a list of missing inputs.
 

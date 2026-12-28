@@ -99,14 +99,14 @@ Not used by the two test commands:
 - OpenTopoData, if someone fetches again. `lib/real-data.ts` contains a five-point client. The reference pages do not call it.
 - Esri tiles, if the map is opened.
 - Neon, GroqCloud, and Resend, if those environment variables are set and those features are used. Score tests do not need them. `scoreSite` can call GroqCloud only when `ai_interpretation` is true and a key is present. That path can change prose. It is specified not to change the numeric score. This note did not call GroqCloud.
-- `applyHardRules` runs on `scoreSite` / `scoreSiteSync`, not on `scoreDeterministic`. The homepage constant uses `scoreDeterministic` only. An Advisor request can show a different headline from `final_score` for the mixed, safety-critical, single-provider case (D-02). The tests that were run do not go through `scoreSite`.
+- On the current checkout, `scoreSite` / `scoreSiteSync` publish the `scoreDeterministic` integer. The mixed, safety-critical, single-provider case returns 60 · C on the Advisor path (D-02, owner decision 2026-12-28). REVIEW-02 still contains the older split.
 
 ## Expected differences
 
 - Wall-clock fields such as `issuedAt` change every `versionSignature` call. The two test scripts do not print `issuedAt`.
 - `inputHash` depends on `JSON.stringify` key order.
 - Another Node version may differ where the repository has not pinned `engines`. The integers asserted above are what v24.15.0 produced.
-- A machine without the uncommitted Phase 1 files cannot run `test:terrain`. Those files are only in the working tree until a commit exists.
+- Phase 1 files needed for `npm run test:terrain` are on commit `95f4036`. A machine with that revision can run the command. REVIEW-02 still cannot.
 - Opening Research Library examples can show stored scores that are not this engine (D-10). That is not a failure of `test:score`.
 
 ## Limitations to read with the results

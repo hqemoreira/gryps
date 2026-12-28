@@ -260,7 +260,7 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
       sections: [
         {
           h2: "Score components (Model v0.4)",
-          body: `Site Conditions (0–20) + Mitigation Quality (0–80: redundancy 0–35, provider/path independence 0–25, profile–autonomy alignment 0–20), then hard caps, clamped 0–100. Grades: ${GRADE_BANDS_SUMMARY}.`,
+          body: `Site Conditions (0–20) + Mitigation Quality (0–80: documented catalog paths 0–35, provider catalog confidence 0–25, profile–autonomy alignment 0–20), then hard caps, clamped 0–100. Grades: ${GRADE_BANDS_SUMMARY}.`,
         },
         {
           h2: "Two scores, not one blend",
@@ -291,7 +291,7 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
       sections: [
         {
           h2: "Pistekomponentit (malli v0.4)",
-          body: `Paikan olosuhteet (0–20) + Lievennyksen laatu (0–80: redundanssi 0–35, toimittaja-/polkuriippumattomuus 0–25, profiili–autonomia 0–20), sitten kovat katot, rajattu 0–100. Arvosanat: ${GRADE_BANDS_SUMMARY}.`,
+          body: `Paikan olosuhteet (0–20) + Lievennyksen laatu (0–80: dokumentoidut hakemistopolut 0–35, toimittajan hakemistoluottamus 0–25, profiili–autonomia 0–20), sitten kovat katot, rajattu 0–100. Arvosanat: ${GRADE_BANDS_SUMMARY}.`,
         },
         {
           h2: "Kaksi pistettä, ei yhtä sekoitusta",

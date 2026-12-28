@@ -23,7 +23,7 @@ Exact identifier: **GRYPS-MODEL-v0.4-ENGINE-REVIEW-02**.
 
 The package is the folder `review-package-02/` whose file hashes are listed in `review-package-02/BASELINE.md`. SHA-256 of `BASELINE.md` itself: `01ca1f4cb59ad91c741442a7000ff8ecb4ebc83ba00404bd60a5e311b3c0585a`.
 
-Repository HEAD named in that baseline: `dc73abc5e644bbe117e79b8b57733bf5e9f432b4`. The package is not a Git tag and not a commit.
+Repository HEAD named in that baseline: `dc73abc5e644bbe117e79b8b57733bf5e9f432b4`. The package is not a Git tag and not a commit. Current-checkout note, 2026-12-28: repository HEAD is now `95f4036`. This template still grants nothing and still names REVIEW-02, not current `main`.
 
 This permission covers that folder only, plus the annex at the end if the holder leaves each annex line in the signed copy. It does not cover the rest of the GRYPS repository, `review-package/`, the reference-scenario archive, `scripts/verify-terrain.ts`, the Next.js application, secrets, or `docs/methodology/discrepancy-register.md`.
 

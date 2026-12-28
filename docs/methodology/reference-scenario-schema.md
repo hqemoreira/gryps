@@ -14,16 +14,16 @@ No schema version is implemented. The version field below is mandatory in this s
 
 ## Identification and version
 
-| Field                   | Status    | Content                                                                                                                                |
-| ----------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | Mandatory | Stable slug. Phase 1: `lapland-mining`, `north-sea-offshore`, `nordic-grid-substation`                                                 |
-| `title`                 | Mandatory | Short name. Phase 1 is bilingual (en, fi)                                                                                              |
-| `schema_note`           | Mandatory | Human-readable pointer to this document and the date it was applied. Not a semver until a schema version exists                        |
-| `methodology_version`   | Mandatory | The `METHODOLOGY_VERSION` constant the text was checked against. Currently `v0.6`, a documentation label                               |
-| `scoring_model_version` | Mandatory | `gryps-signature-v0.4` when any engine figure is shown. State that the model was not refitted                                          |
-| `application_revision`  | Optional  | Git revision of the code that produced calculated figures. Unresolved for the uncommitted Phase 1 tree: there is no Phase 1 commit yet |
-| `updated`               | Mandatory | Date the scenario record was last edited. Phase 1 uses `2026-11-26`                                                                    |
-| `review_status`         | Mandatory | One of `draft`, `reviewed`, `superseded`. Phase 1 pages are reviewed as reference evidence, not as a standard                          |
+| Field                   | Status    | Content                                                                                                                                                     |
+| ----------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                    | Mandatory | Stable slug. Phase 1: `lapland-mining`, `north-sea-offshore`, `nordic-grid-substation`                                                                      |
+| `title`                 | Mandatory | Short name. Phase 1 is bilingual (en, fi)                                                                                                                   |
+| `schema_note`           | Mandatory | Human-readable pointer to this document and the date it was applied. Not a semver until a schema version exists                                             |
+| `methodology_version`   | Mandatory | The `METHODOLOGY_VERSION` constant the text was checked against. Currently `v0.6`, a documentation label                                                    |
+| `scoring_model_version` | Mandatory | `gryps-signature-v0.4` when any engine figure is shown. State that the model was not refitted                                                               |
+| `application_revision`  | Optional  | Git revision of the code that produced calculated figures. Phase 1 figures now sit on `95f4036`. A later record should name the revision that produced them |
+| `updated`               | Mandatory | Date the scenario record was last edited. Phase 1 uses `2026-11-26`                                                                                         |
+| `review_status`         | Mandatory | One of `draft`, `reviewed`, `superseded`. Phase 1 pages are reviewed as reference evidence, not as a standard                                               |
 
 ## Industry and operational context
 

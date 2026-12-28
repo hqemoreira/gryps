@@ -25,3 +25,4 @@ Lead: five steps. Deterministic Model **v0.4** owns score/grade/risks/ranks. Opt
 - `components/AdvisorFunnel.tsx` — Initial Assessment
 - `components/ResilienceOutput.tsx` — full Signature
 - `scripts/verify-deterministic.ts` — sanity samples
+- `lib/advisor-fixtures.ts` — worst-case QA fixtures (empty / dense / edge lat)

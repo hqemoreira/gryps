@@ -13,6 +13,7 @@ import {
   UnlockFullAssessment,
 } from "@/components/AdvisorFunnel";
 import { SaveToWorkspace } from "@/components/SaveToWorkspace";
+import { CompositionBars } from "@/components/CompositionBars";
 import { isAbbreviatedAssessment, type AbbreviatedAssessment } from "@/lib/abbreviate-result";
 import { GrypsPrintBrand } from "@/components/GrypsMark";
 import { Header } from "@/components/Header";
@@ -553,7 +554,8 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
     const sectorQ = q.get("sector");
     const autonomyQ = q.get("autonomy");
     const criticalityQ = q.get("criticality");
-    const providersQ = parseProvidersParam(q.get("providers"));
+    const providersParam = q.get("providers");
+    const providersQ = parseProvidersParam(providersParam);
     const prioritiesQ = (q.get("priorities") ?? "")
       .split(",")
       .map((s) => s.trim())
@@ -568,8 +570,11 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
     if (sectorQ) setVertical(sectorQ);
     if (autonomyQ) setAutonomy(autonomyQ);
     if (criticalityQ) setCriticality(criticalityQ);
-    if (providersQ.length) setProviders(providersQ);
-    else if (setupQ) setProviders(inferProvidersFromSetup(setupQ));
+    if (providersParam != null) {
+      setProviders(
+        providersQ.length && !providersQ.every((id) => id === "none") ? providersQ : ["none"]
+      );
+    } else if (setupQ) setProviders(inferProvidersFromSetup(setupQ));
     if (prioritiesQ.length) setPriorities(prioritiesQ);
     if (setupQ) setLegacySetup(setupQ);
     if (sid) setShareId(sid);
@@ -785,7 +790,10 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
       if (vertical) shareParams.set("sector", vertical);
       if (autonomy) shareParams.set("autonomy", autonomy);
       if (criticality) shareParams.set("criticality", criticality);
-      if (providers.length) shareParams.set("providers", providers.join(","));
+      shareParams.set(
+        "providers",
+        providers.filter((id) => id && id !== "none").join(",") || "none"
+      );
       if (priorities.length) shareParams.set("priorities", priorities.join(","));
       shareParams.set("modelVersion", String(data.result.modelVersion ?? MODEL_VERSION));
       if (data.id) {
@@ -1364,53 +1372,16 @@ function heroRiskLabel(label: string, lang: "en" | "fi"): string {
 function HeroCompositionBars({ lang, result }: { lang: "en" | "fi"; result: DeterministicResult }) {
   const layers = result.score_composition.layers ?? [];
   const range = result.score_composition.confidence_range;
-  const layerLabel = (id: string) =>
-    id === "conditions"
-      ? lang === "fi"
-        ? "Olosuhteet"
-        : "Conditions"
-      : lang === "fi"
-        ? "Lievennys"
-        : "Mitigation";
   return (
-    <div className="gryps-comp-bars" style={{ marginTop: 4 }}>
-      <p
-        style={{
-          fontFamily: "var(--font-data)",
-          fontSize: "var(--text-label)",
-          color: "var(--text-dim)",
-          letterSpacing: "0.1em",
-          marginBottom: 4,
-        }}
-      >
-        {lang === "fi" ? "KAKSI KERROSTA" : "TWO-LAYER SCORE"}
-      </p>
-      {layers.map((layer) => {
-        const pct =
-          layer.max > 0 ? Math.max(0, Math.min(100, (layer.points / layer.max) * 100)) : 0;
-        return (
-          <div key={layer.id} className="gryps-comp-row">
-            <span
-              style={{ fontFamily: "var(--font-ui)", fontSize: 11, color: "var(--text-muted)" }}
-            >
-              {layerLabel(layer.id)} · {layer.band}
-            </span>
-            <span
-              style={{
-                fontFamily: "var(--font-data)",
-                fontSize: 11,
-                color: "var(--text)",
-                fontWeight: 700,
-              }}
-            >
-              {layer.points}/{layer.max}
-            </span>
-            <div className="gryps-comp-track">
-              <div className="gryps-comp-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        );
-      })}
+    <CompositionBars
+      lang={lang}
+      layers={layers}
+      heading={lang === "fi" ? "KAKSI KERROSTA" : "TWO-LAYER SCORE"}
+      headingSize="var(--text-label)"
+      headingTracking="0.1em"
+      headingMarginBottom={4}
+      marginTop={4}
+    >
       {range && (
         <p className="gryps-range-provenance" style={{ fontSize: 10, marginTop: 6 }}>
           {lang === "fi" ? "Väli" : "Range"}: {range.low}–{range.high}
@@ -1436,7 +1407,7 @@ function HeroCompositionBars({ lang, result }: { lang: "en" | "fi"; result: Dete
       >
         {lang === "fi" ? "Mitä tämä tarkoittaa →" : "What this means →"}
       </a>
-    </div>
+    </CompositionBars>
   );
 }
 

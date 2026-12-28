@@ -6,7 +6,7 @@ Date: 2026-11-26.
 
 Development of a successor to Model v0.4 begins only when every gate below is met and the copyright holder records that fact. Writing this file does not meet any gate. Independent review of baseline **GRYPS-MODEL-v0.4-ENGINE-REVIEW-02** is preparation, not that record. REVIEW-01 is not the review that satisfies these gates.
 
-Model v0.4 stays the implemented engine until a later, separate decision changes it. D-01 through D-13 stay open until they are assessed under gate 3. Assessing them does not mean repairing them inside v0.4.
+Model v0.4 stays the implemented engine until a later, separate decision changes it. D-01 through D-13 stay unassessed by an independent reviewer until gate 3. Owner decisions on current `main` closed D-01 labels and the D-02 split. Those decisions are not gate 3. Assessing the rows does not mean repairing remaining items inside v0.4.
 
 ## Gates
 
@@ -37,7 +37,7 @@ The holder can state, in definitions a reviewer has seen, four separate question
 - Evidence quality: how each statement was obtained, including unknown and assumption.
 - Operational performance: availability, latency, throughput, or failover time, only when a named measurement produced them.
 
-Model v0.4 does not keep these apart. Latitude, catalog-id count, catalog confidence, and an autonomy label share one integer, and the 0–25 term is labelled path independence (D-11). Catalog confidence and the homepage 83 · B figure are not operational performance. The gate is a written distinction the review has been able to criticise. It is not a new composite that mixes the four questions again.
+Model v0.4 does not keep these apart. Latitude, catalog-id count, catalog confidence, and an autonomy label share one integer. Current `main` labels the 0–25 term catalog confidence (D-11). Catalog confidence and the homepage 83 · B figure are not operational performance. The gate is a written distinction the review has been able to criticise. It is not a new composite that mixes the four questions again.
 
 Current state: not met. The distinction is posed in `future-assessment-design-brief.md` and `evidence-classification.md`. It is not an approved definition, and no reviewer has tested it.
 

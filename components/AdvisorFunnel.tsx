@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { AbbreviatedAssessment } from "@/lib/abbreviate-result";
 import { gradeColor, gradeTextColor } from "@/lib/resilience-colors";
 import { capNoticesLine } from "@/lib/cap-labels";
+import { CompositionBars } from "@/components/CompositionBars";
 
 type Lang = "en" | "fi";
 
@@ -18,6 +19,7 @@ const COPY = {
     why: "Model commentary",
     topRisks: "Top risks",
     noMaterialRisks: "No material risk flags",
+    noRankedBackup: "No additional catalog backup",
     teaser:
       "This is an abbreviated preview. Email only if you want the detailed assessment — evidence chain, provider comparison, risk factors, and methodology.",
     model: "Research prototype · Non-commercial · Model-based analysis",
@@ -41,6 +43,7 @@ const COPY = {
     why: "Mallikommentti",
     topRisks: "Keskeiset riskit",
     noMaterialRisks: "Ei merkittäviä riskilippuja",
+    noRankedBackup: "Ei lisäpolkua katalogissa",
     teaser:
       "Tämä on lyhennetty esikatselu. Avaa yksityiskohtainen arvio saadaksesi näyttöketjun, toimittajavertailun, riskitekijät ja menetelmän tämän Signaturen taustalla.",
     model: "Tutkimusprototyyppi · Ei-kaupallinen · Mallipohjainen analyysi",
@@ -78,13 +81,21 @@ export function InitialAssessment({
   const gtc = gradeTextColor(sig.grade);
   const band =
     lang === "fi" ? (BAND_FI[rec.confidenceBand] ?? rec.confidenceBand) : rec.confidenceBand;
+  const noRankedBackup = rec.provider === "—";
 
   const rows: { label: string; value: string; emphasize?: boolean }[] = [
-    { label: t.recommended, value: rec.provider, emphasize: true },
+    {
+      label: t.recommended,
+      value: noRankedBackup ? t.noRankedBackup : rec.provider,
+      emphasize: true,
+    },
     { label: t.resilience, value: `${sig.score}/100 · ${sig.grade}` },
-    { label: t.coverage, value: `${band} (${rec.confidence}%)` },
-    { label: t.orbital, value: rec.orbitalType },
-    { label: t.latency, value: rec.latencyEstimate ?? "—" },
+    {
+      label: t.coverage,
+      value: noRankedBackup ? "—" : `${band} (${rec.confidence}%)`,
+    },
+    { label: t.orbital, value: noRankedBackup ? "—" : rec.orbitalType },
+    { label: t.latency, value: noRankedBackup ? "—" : (rec.latencyEstimate ?? "—") },
   ];
   const topRisks = (result.top_risks ?? []).slice(0, 3);
 
@@ -179,59 +190,17 @@ export function InitialAssessment({
               <p className="gryps-cap-notice">{capNoticesLine(result.caps_applied, lang)}</p>
             )}
             {result.layers && result.layers.length > 0 && (
-              <div className="gryps-comp-bars" style={{ marginTop: 10 }}>
-                <p
-                  style={{
-                    fontFamily: "var(--font-data)",
-                    fontSize: 10,
-                    color: "var(--text-dim)",
-                    letterSpacing: "0.08em",
-                    marginBottom: 6,
-                  }}
-                >
-                  {lang === "fi" ? "KAKSI KERROSTA · MALLI V0.4" : "TWO-LAYER SCORE · MODEL V0.4"}
-                </p>
-                {result.layers.map((layer) => {
-                  const pct =
-                    layer.max > 0
-                      ? Math.max(0, Math.min(100, (layer.points / layer.max) * 100))
-                      : 0;
-                  const label =
-                    layer.id === "conditions"
-                      ? lang === "fi"
-                        ? "Olosuhteet"
-                        : "Conditions"
-                      : lang === "fi"
-                        ? "Lievennys"
-                        : "Mitigation";
-                  return (
-                    <div key={layer.id} className="gryps-comp-row">
-                      <span
-                        style={{
-                          fontFamily: "var(--font-ui)",
-                          fontSize: 11,
-                          color: "var(--text-muted)",
-                        }}
-                      >
-                        {label} · {layer.band}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: "var(--font-data)",
-                          fontSize: 11,
-                          color: "var(--text)",
-                          fontWeight: 700,
-                        }}
-                      >
-                        {layer.points}/{layer.max}
-                      </span>
-                      <div className="gryps-comp-track">
-                        <div className="gryps-comp-fill" style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <CompositionBars
+                lang={lang}
+                layers={result.layers}
+                heading={
+                  lang === "fi" ? "KAKSI KERROSTA · MALLI V0.4" : "TWO-LAYER SCORE · MODEL V0.4"
+                }
+                headingSize={10}
+                headingTracking="0.08em"
+                headingMarginBottom={6}
+                marginTop={10}
+              />
             )}
             <p
               style={{

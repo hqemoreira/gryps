@@ -260,6 +260,8 @@ const UI = {
     redundancyGaps: "REDUNDANCY GAPS",
     scoreImpact: "↓ SCORE IMPACT",
     connectivityOptions: "CONNECTIVITY OPTIONS",
+    noRankedBackup:
+      "All catalog paths already selected — no additional ranked backup in this prototype.",
     confidence: "ASSESSMENT CONFIDENCE",
     confidenceClarify:
       "Confidence reflects confidence in the assessment/data basis, not guaranteed service availability.",
@@ -439,6 +441,8 @@ const UI = {
     redundancyGaps: "REDUNDANSSIAUKOT",
     scoreImpact: "↓ VAIKUTUS PISTEISIIN",
     connectivityOptions: "YHTEYSVAIHTOEHDOT",
+    noRankedBackup:
+      "Kaikki katalogipolut on jo valittu — tässä prototyypissä ei ole muuta varmistuspolkua.",
     confidence: "ARVIOINTILUOTTAMUS",
     confidenceClarify:
       "Luottamus kuvaa arvioinnin/dataperustan varmuutta, ei palvelun saatavuustakuuta.",
@@ -2991,6 +2995,19 @@ export function ResilienceOutput({
               {t.connectivityOptions}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {connectivity_options.length === 0 && (
+                <p
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    fontSize: 13,
+                    color: "var(--text-muted)",
+                    lineHeight: 1.5,
+                    margin: 0,
+                  }}
+                >
+                  {t.noRankedBackup}
+                </p>
+              )}
               {connectivity_options.map((o, i) => {
                 const tech = getOrbitalCharacteristics(o.type, o.provider);
                 return (

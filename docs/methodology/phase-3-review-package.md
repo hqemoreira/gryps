@@ -2,7 +2,7 @@
 
 Status: prepared for scrutiny. External review has not been requested and has not been done.
 
-Date: 2026-11-26.
+Date: 2026-11-26. Current-checkout notes added 2026-12-28.
 
 This note is the entry point for a technical reader. Longer derivations live in the other files in `docs/methodology/`. The scoring code is `lib/deterministic-score.ts`. Nothing in this package asks the reader to accept Model v0.4 as correct.
 
@@ -35,7 +35,7 @@ What is unvalidated:
 The engine adds two layers, then applies hard caps, then clamps the result to 0–100.
 
 - Site Conditions, 0–20. A latitude step: ≤60° → 20, ≤65° → 16, ≤70° → 12, otherwise 8. Forestry below 300 m subtracts 4. No other elevation term. The band names (mild, moderate, harsh, extreme) describe points earned. They are not coverage statements.
-- Mitigation Quality, 0–80. Three remapped terms: how many distinct catalog providers were named (0–35), the mean of fixed catalog confidence numbers (0–25, labelled “path independence” in the interface), and the user’s autonomy label (0–20).
+- Mitigation Quality, 0–80. Three remapped terms: how many distinct catalog providers were named (0–35, labelled documented catalog paths), the mean of fixed catalog confidence numbers (0–25, labelled provider catalog confidence), and the user’s autonomy label (0–20). REVIEW-02 still uses the older independence labels.
 - Hard caps on some safety-critical and high-latitude GEO-only cases. Two functions in the code do not use the same rule. See section C.
 
 Catalog rows are OneWeb, Starlink, Iridium Certus, Inmarsat Global Xpress, and a generic VSAT. Confidence integers are 85, 88, 90, 75, and 65. Their derivation is not archived. There is no MEO row.
@@ -78,9 +78,9 @@ Direct measurements: none in the reference set. Illustrative architectures must 
 
 These are open. This package does not answer them.
 
-Provider diversity versus genuine path independence. The score counts distinct catalog ids and, for exactly two ids, adds a bonus when orbits differ or when both LEO broadband and LEO narrowband are present. The public methodology text also talks about ground segment and failure mode. The engine has no fields for those. Two terminals on one provider cannot be represented except as a duplicate id, which collapses to one row (D-01, D-06).
+Provider diversity versus genuine path independence. The score counts distinct catalog ids and, for exactly two ids, adds a bonus when orbits differ or when both LEO broadband and LEO narrowband are present. For v0.4 the public methodology now says a path is a distinct catalog id. The engine still has no fields for ground segment, failure mode, or terminal count. Two terminals on one provider cannot be represented except as a duplicate id, which collapses to one row (D-01 closed for labels, D-06 still open).
 
-Catalog confidence versus evidence confidence. The 0–25 term is the mean of fixed catalog integers, including a half-catalog cut for GEO above 70°N. The interface calls it path independence. A separate 20–92 figure on the evidence panel uses catalog averages, path count, and latitude, and draws a ±3, ±6, or ±10 band around the Signature. That band is not a calculated uncertainty. Evidence completeness is not the same quantity as catalog confidence (D-11, D-12).
+Catalog confidence versus evidence confidence. The 0–25 term is the mean of fixed catalog integers, including a half-catalog cut for GEO above 70°N. The current interface calls it provider catalog confidence. A separate 20–92 figure on the evidence panel uses catalog averages, path count, and latitude, and draws a ±3, ±6, or ±10 band around the Signature. That band is not a calculated uncertainty. Evidence completeness is not the same quantity as catalog confidence (D-11, D-12). REVIEW-02 still uses the older independence label.
 
 Geographic calculations versus radio performance. Latitude bands, a spherical GEO angle on the site meridian, and a coarse elevation ray are geometry. They are not a link budget, not a surveyed sky mask, and not a validated visibility model. The elevation product cannot see buildings, cranes, pit walls, or trees.
 
@@ -90,7 +90,7 @@ Unknown architecture versus low resilience. An empty provider list still produce
 
 Reproducibility of stored scores. `scoreDeterministic` is repeatable for a given input object. Pages that display a saved payload, and the column `real_data_score`, are not shown to be that computation (D-09, D-10). The homepage 83 is recomputed. The reference conditions 12, 16, and 12 are recomputed. Key order changes the input hash. Timestamps are not reproducible.
 
-Consistency of scoring and hard-cap behaviour. For one non-homepage input (one provider, autonomy “mixed”, safety-critical), the Advisor path can show headline 50 · D while the composition and the summary still say 60 · C (D-02). A GEO confidence branch above 72°N never runs (D-03). A risk sentence for GEO above 72°N never appears, while a score cap at 45 can (D-04). The evidence chain cites a source id `model-v03` that is not in the catalog; the catalog id is `model-v04` (D-05). Sanity tests allow ranges around 41 and 46 where comments suggest tighter stories (D-08).
+Consistency of scoring and hard-cap behaviour. On the current checkout, the mixed, safety-critical, single-provider case publishes 60 · C on headline, summary, and composition (D-02, owner decision). REVIEW-02 still contains the older split, where the Advisor headline could show 50 · D. A GEO confidence branch above 72°N never runs (D-03). A risk sentence for GEO above 72°N never appears, while a score cap at 45 can (D-04). The evidence chain cites a source id `model-v03` that is not in the catalog; the catalog id is `model-v04` (D-05). Sanity tests allow ranges around 41 and 46 where comments suggest tighter stories (D-08).
 
 Detail: `discrepancy-register.md`. Questions for a later model, with no proposed weights: `model-development-decisions.md`. Candidate dimensions, not approved: `future-assessment-design-brief.md`.
 
@@ -244,4 +244,4 @@ Severity guide: critical means a reader will believe a false performance or safe
 | Findings, empty until a review exists                    | `docs/methodology/phase-3-review-findings-register.md`                |
 | Gates before any Model v0.5 work                         | `docs/methodology/model-v0.5-entry-criteria.md`                       |
 
-Last updated: 2026-11-26.
+Last updated: 2026-12-28. Current checkout notes sit beside the 2026-11-26 method description. REVIEW-02 remains a historical engine snapshot.
