@@ -2,7 +2,12 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { DocShell, type DocLang } from "@/components/DocShell";
-import { MimirAssistant } from "@/components/MimirAssistant";
+import dynamic from "next/dynamic";
+
+const MimirAssistant = dynamic(
+  () => import("@/components/MimirAssistant").then((mod) => mod.MimirAssistant),
+  { ssr: false }
+);
 import { PolarAtmosphere } from "@/components/PolarAtmosphere";
 import { PrototypeDisclaimerBanner, ResearchDocsNav } from "@/components/ResearchDocsNav";
 import { EvidenceKindLegend } from "@/components/TypeLabel";

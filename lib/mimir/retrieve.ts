@@ -94,30 +94,103 @@ function getCorpus(): RetrievalChunk[] {
   return corpus;
 }
 
+const FI_QUERY_ALIASES: Record<string, string[]> = {
+  lievennys: ["mitigation"],
+  lievennyksen: ["mitigation"],
+  lievennykseni: ["mitigation"],
+  olosuhteet: ["conditions"],
+  olosuhde: ["conditions"],
+  piste: ["score"],
+  pisteet: ["score"],
+  pistetta: ["score"],
+  arvosana: ["grade"],
+  arvosanani: ["grade"],
+  malli: ["model"],
+  mallin: ["model"],
+  menetelma: ["methodology"],
+  menetelmä: ["methodology"],
+  naytto: ["evidence"],
+  näyttö: ["evidence"],
+  varmuus: ["confidence"],
+  polku: ["path"],
+  polut: ["path"],
+  toimittaja: ["provider"],
+  leveysaste: ["latitude"],
+  rajattiin: ["capped"],
+  katto: ["cap"],
+};
+
+const QUERY_STOPWORDS = new Set([
+  "the",
+  "and",
+  "for",
+  "with",
+  "from",
+  "this",
+  "that",
+  "what",
+  "when",
+  "where",
+  "which",
+  "who",
+  "why",
+  "how",
+  "does",
+  "are",
+  "was",
+  "were",
+  "have",
+  "has",
+  "had",
+  "can",
+  "you",
+  "your",
+  "miksi",
+  "mita",
+  "mitä",
+  "miten",
+  "onko",
+]);
+
 function tokenize(q: string): string[] {
   return q
     .toLowerCase()
     .replace(/[^a-z0-9äöå°/+. -]/gi, " ")
     .split(/\s+/)
-    .filter((t) => t.length > 2);
+    .filter((t) => t.length > 2 && !QUERY_STOPWORDS.has(t));
+}
+
+function expandQueryTokens(tokens: string[]): { tokens: string[]; usedAlias: boolean } {
+  const out = new Set(tokens);
+  let usedAlias = false;
+  for (const token of tokens) {
+    for (const alias of FI_QUERY_ALIASES[token] ?? []) {
+      out.add(alias);
+      usedAlias = true;
+    }
+  }
+  return { tokens: [...out], usedAlias };
 }
 
 /** Rank chunks by keyword overlap. Returns top K and a simple confidence. */
 export function retrieveChunks(
   query: string,
-  k = 4
+  k = 3
 ): { chunks: RetrievalChunk[]; confidence: "high" | "medium" | "low" } {
-  const tokens = tokenize(query);
+  const expanded = expandQueryTokens(tokenize(query));
+  const tokens = expanded.tokens;
   if (tokens.length === 0) {
     return { chunks: STATIC_CHUNKS.slice(0, 2), confidence: "low" };
   }
 
   const scored = getCorpus()
     .map((chunk) => {
+      const title = chunk.title.toLowerCase();
       const hay = `${chunk.title} ${chunk.text}`.toLowerCase();
       let score = 0;
       for (const t of tokens) {
-        if (hay.includes(t)) score += t.length > 5 ? 2 : 1;
+        if (title.includes(t)) score += 3;
+        else if (hay.includes(t)) score += t.length > 5 ? 2 : 1;
       }
       return { chunk, score };
     })
@@ -126,8 +199,8 @@ export function retrieveChunks(
 
   const top = scored.slice(0, k).map((s) => s.chunk);
   const best = scored[0]?.score ?? 0;
-  const confidence: "high" | "medium" | "low" =
-    best >= 6 && top.length >= 2 ? "high" : best >= 3 ? "medium" : "low";
+  let confidence: "high" | "medium" | "low" = best >= 5 ? "high" : best >= 3 ? "medium" : "low";
+  if (expanded.usedAlias && best >= 2 && confidence === "low") confidence = "medium";
 
   return { chunks: top, confidence };
 }
@@ -141,4 +214,14 @@ export function formatRetrievalContext(
   }
   const body = chunks.map((c, i) => `[${i + 1}] ${c.title} (${c.source})\n${c.text}`).join("\n\n");
   return `RETRIEVAL_CONFIDENCE: ${confidence}\n\nRETRIEVED MATERIALS:\n${body}`;
+}
+
+/** Instant grounded reply when retrieval is strong enough to skip a model call. */
+export function retrievalReply(chunks: RetrievalChunk[]): string {
+  const primary = chunks[0];
+  if (!primary) {
+    return "That's not in my materials — see the Methodology page or contact the GRYPS team.";
+  }
+  const extra = chunks[1] ? ` ${chunks[1].text}` : "";
+  return `${primary.text}${extra} Source: ${primary.source}.`;
 }

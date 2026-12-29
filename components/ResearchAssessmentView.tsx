@@ -2,7 +2,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ResilienceOutput } from "@/components/ResilienceOutput";
-import { MimirAssistant } from "@/components/MimirAssistant";
+import dynamic from "next/dynamic";
+
+const MimirAssistant = dynamic(
+  () => import("@/components/MimirAssistant").then((mod) => mod.MimirAssistant),
+  { ssr: false }
+);
 import { buildMimirSignatureContext, chipsFromResult } from "@/lib/mimir/signature-context";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TypeLabel } from "@/components/TypeLabel";

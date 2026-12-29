@@ -75,8 +75,13 @@ import {
 } from "@/lib/hero-demo";
 import type { DeterministicResult } from "@/lib/deterministic-score";
 import { MODEL_VERSION, SCORING_ENGINE, SCORING_MODEL_LABEL } from "@/lib/model-constants";
-import { MimirAssistant } from "@/components/MimirAssistant";
+import dynamic from "next/dynamic";
 import { buildMimirSignatureContext, chipsFromResult } from "@/lib/mimir/signature-context";
+
+const MimirAssistant = dynamic(
+  () => import("@/components/MimirAssistant").then((mod) => mod.MimirAssistant),
+  { ssr: false }
+);
 
 function gradeBadgeBg(grade: string): string {
   const c = gradeColor(grade);
@@ -2302,7 +2307,6 @@ const COPY = {
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function HomePage() {
   const [lang, setLang] = useLang();
-  const [siteCount, setSiteCount] = useState<number | null>(null);
   const [chromeH, setChromeH] = useState(82);
   const [heroLatId, setHeroLatId] = useState<HeroLatitudeId>(HERO_DEFAULT_LATITUDE_ID);
   const chromeRef = useRef<HTMLDivElement>(null);
@@ -2311,13 +2315,6 @@ export default function HomePage() {
   const heroTick = getHeroLatitudeTick(heroLatId);
   const heroResult = getHeroLatitudeResult(heroLatId);
   const heroAdvisorHref = buildHeroAdvisorHref(heroTick.lat);
-
-  useEffect(() => {
-    fetch("/api/signatures")
-      .then((r) => r.json())
-      .then((d) => setSiteCount(Array.isArray(d.sites) ? d.sites.length : null))
-      .catch(() => setSiteCount(null));
-  }, []);
 
   useEffect(() => {
     const el = chromeRef.current;
@@ -2442,7 +2439,7 @@ export default function HomePage() {
       <TrustStrip lang={lang} />
 
       <FadeUp>
-        <HomeOrientation lang={lang} siteCount={siteCount} />
+        <HomeOrientation lang={lang} />
       </FadeUp>
 
       {/* Live Advisor */}

@@ -18,7 +18,12 @@ import {
   type ResearchVertical,
 } from "@/lib/research-library";
 import { TypeLabel } from "@/components/TypeLabel";
-import { MimirAssistant } from "@/components/MimirAssistant";
+import dynamic from "next/dynamic";
+
+const MimirAssistant = dynamic(
+  () => import("@/components/MimirAssistant").then((mod) => mod.MimirAssistant),
+  { ssr: false }
+);
 import { gradeColor, gradeTextColor } from "@/lib/resilience-colors";
 
 type CardMeta = {

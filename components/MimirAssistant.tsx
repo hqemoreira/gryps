@@ -86,7 +86,7 @@ export function MimirAssistant({
         body: JSON.stringify({
           message: trimmed,
           sessionId: activeSessionId,
-          history: nextHistory.slice(-8),
+          history: messages.filter((m) => m.content !== opening).slice(-4),
           signatureContext,
         }),
       });

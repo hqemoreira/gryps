@@ -13,19 +13,29 @@ export type MimirLogEntry = {
   createdAt?: string;
 };
 
+let mimirSchemaReady: Promise<void> | null = null;
+
 export async function ensureMimirLogSchema(): Promise<void> {
   if (!process.env.NEON_DATABASE_URL) return;
-  const sql = getSql();
-  await sql`
-    CREATE TABLE IF NOT EXISTS mimir_chat_logs (
-      id BIGSERIAL PRIMARY KEY,
-      session_id TEXT NOT NULL,
-      role TEXT NOT NULL,
-      content TEXT NOT NULL,
-      retrieval_confidence TEXT,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
+  if (!mimirSchemaReady) {
+    mimirSchemaReady = (async () => {
+      const sql = getSql();
+      await sql`
+        CREATE TABLE IF NOT EXISTS mimir_chat_logs (
+          id BIGSERIAL PRIMARY KEY,
+          session_id TEXT NOT NULL,
+          role TEXT NOT NULL,
+          content TEXT NOT NULL,
+          retrieval_confidence TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+    })().catch((err) => {
+      mimirSchemaReady = null;
+      throw err;
+    });
+  }
+  await mimirSchemaReady;
 }
 
 export async function logMimirMessage(entry: MimirLogEntry): Promise<void> {

@@ -1,16 +1,40 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { chatText, getGroqApiKey } from "@/lib/llm";
 import { MIMIR_SYSTEM_PROMPT } from "@/lib/mimir/prompt";
-import { formatRetrievalContext, retrieveChunks } from "@/lib/mimir/retrieve";
+import { formatRetrievalContext, retrievalReply, retrieveChunks } from "@/lib/mimir/retrieve";
 import { logMimirMessage } from "@/lib/mimir/log";
 import { checkMimirRateLimit } from "@/lib/mimir/rate-limit";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+const REFUSAL = "That's not in my materials — see the Methodology page or contact the GRYPS team.";
+
 function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0].trim();
   return req.headers.get("x-real-ip") ?? "unknown";
+}
+
+function trimHistory(history: ChatMessage[], currentMessage: string): ChatMessage[] {
+  return history
+    .filter(
+      (m): m is ChatMessage =>
+        !!m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.length < 4000
+    )
+    .filter((m, index, list) => {
+      const last = index === list.length - 1;
+      return !(last && m.role === "user" && m.content.trim() === currentMessage);
+    })
+    .slice(-4);
+}
+
+function scheduleLog(entry: Parameters<typeof logMimirMessage>[0]) {
+  after(() => {
+    void logMimirMessage(entry);
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -48,68 +72,53 @@ export async function POST(req: NextRequest) {
       ? body.sessionId.slice(0, 64)
       : `anon-${clientIp}-${Date.now()}`;
 
-  const history = Array.isArray(body.history)
-    ? body.history
-        .filter(
-          (m): m is ChatMessage =>
-            !!m &&
-            (m.role === "user" || m.role === "assistant") &&
-            typeof m.content === "string" &&
-            m.content.length < 4000
-        )
-        .slice(-8)
-    : [];
+  const history = Array.isArray(body.history) ? trimHistory(body.history, message) : [];
 
   const signatureContext =
     typeof body.signatureContext === "string" ? body.signatureContext.slice(0, 4000) : "";
+  const hasSignature = signatureContext.length > 0;
+  const hasFollowUp = history.some((m) => m.role === "user");
 
   const { chunks, confidence } = retrieveChunks(message);
   const retrievalBlock = formatRetrievalContext(chunks, confidence);
 
-  await logMimirMessage({
+  scheduleLog({
     sessionId,
     role: "user",
     content: message,
     retrievalConfidence: confidence,
   });
 
-  const refusal =
-    "That's not in my materials — see the Methodology page or contact the GRYPS team.";
-
   const groqReady = Boolean(getGroqApiKey());
+  const canGround = hasSignature || confidence !== "low";
+  const useFastRetrieval =
+    (confidence === "high" || confidence === "medium") &&
+    !hasSignature &&
+    !hasFollowUp &&
+    chunks.length > 0;
+  const useLlm = groqReady && canGround && !useFastRetrieval;
 
-  // Deterministic refusal path when retrieval is weak and no API key
-  if (confidence === "low" && !groqReady) {
-    await logMimirMessage({
-      sessionId,
-      role: "assistant",
-      content: refusal,
-      retrievalConfidence: confidence,
-    });
-    return NextResponse.json({
-      reply: refusal,
-      sessionId,
-      retrievalConfidence: confidence,
-      sources: chunks.map((c) => ({ title: c.title, source: c.source })),
-    });
-  }
+  let reply = REFUSAL;
 
-  let reply = refusal;
-
-  if (groqReady) {
+  if (!canGround) {
+    reply = REFUSAL;
+  } else if (useFastRetrieval || !useLlm) {
+    reply = retrievalReply(chunks);
+  } else {
     try {
       const userPayload = [
         retrievalBlock,
-        signatureContext ? `\nCURRENT SIGNATURE CONTEXT:\n${signatureContext}` : "",
+        hasSignature ? `\nCURRENT SIGNATURE CONTEXT:\n${signatureContext}` : "",
         `\nUSER QUESTION:\n${message}`,
+        "\nReply in 2–5 sentences. Plain text only.",
       ]
         .filter(Boolean)
         .join("\n");
 
       const { content } = await chatText({
         temperature: 0.2,
-        maxTokens: 600,
-        timeoutMs: 30_000,
+        maxTokens: 280,
+        timeoutMs: 12_000,
         messages: [
           { role: "system", content: MIMIR_SYSTEM_PROMPT },
           ...history.map((m) => ({ role: m.role, content: m.content })),
@@ -118,23 +127,19 @@ export async function POST(req: NextRequest) {
       });
       if (content.trim().length > 0) {
         reply = content.trim();
-      } else if (confidence === "low") {
-        reply = refusal;
+      } else if (chunks[0]) {
+        reply = retrievalReply(chunks);
       }
     } catch (err) {
       const code = err && typeof err === "object" && "code" in err ? String(err.code) : "error";
       console.error("[mimir] chat failed:", code);
-      reply =
-        confidence === "low"
-          ? refusal
-          : "I could not reach the assistant service just now. Try again, or see the Methodology page.";
+      reply = chunks[0]
+        ? retrievalReply(chunks)
+        : "I could not reach the assistant service just now. Try again, or see the Methodology page.";
     }
-  } else if (confidence !== "low" && chunks[0]) {
-    // Offline fallback: return the strongest retrieved chunk paraphrased briefly
-    reply = `${chunks[0].text} (From ${chunks[0].source}.) Ask another question if you need a different topic.`;
   }
 
-  await logMimirMessage({
+  scheduleLog({
     sessionId,
     role: "assistant",
     content: reply,

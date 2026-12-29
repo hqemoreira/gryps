@@ -26,6 +26,7 @@ import { postureFromInputs } from "../lib/attach-derived";
 import { abbreviateResult } from "../lib/abbreviate-result";
 import { localizeBestIfCondition, localizeSignatureSummary } from "../lib/rank-copy";
 import { HOME_EXAMPLE_CARDS } from "../lib/home-example-cards";
+import { retrieveChunks, retrievalReply } from "../lib/mimir/retrieve";
 
 assertSanityCases();
 
@@ -423,6 +424,22 @@ for (const card of HOME_EXAMPLE_CARDS) {
       `Homepage example ${card.href} drifted to ${card.score} · ${card.grade} from ${lock.score} · ${lock.grade}`
     );
   }
+}
+
+const mimirEn = retrieveChunks("What is Model v0.4 two-layer scoring?");
+if (mimirEn.confidence === "low" || mimirEn.chunks.length === 0) {
+  throw new Error("Mimir retrieval must ground Model v0.4 layer questions");
+}
+if (!retrievalReply(mimirEn.chunks).includes("/methodology")) {
+  throw new Error("Mimir retrieval reply must cite a methodology source");
+}
+const mimirFi = retrieveChunks("Miksi lievennykseni on heikko?");
+if (mimirFi.confidence === "low" || !mimirFi.chunks[0]?.text.toLowerCase().includes("mitigation")) {
+  throw new Error("Mimir retrieval must map Finnish mitigation questions onto English materials");
+}
+const mimirOff = retrieveChunks("Who won the 1998 World Cup?");
+if (mimirOff.confidence !== "low") {
+  throw new Error("Mimir retrieval must stay low for off-corpus questions");
 }
 
 console.log("All deterministic sanity cases passed.");

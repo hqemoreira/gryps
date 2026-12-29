@@ -1,4 +1,3 @@
-import { attachAdjacentEnvironment } from "@/lib/adjacent-environment";
 import { normalizePriorities } from "@/lib/advisor-priorities";
 import { scoreDeterministic, type ScoreInput } from "@/lib/deterministic-score";
 import { chatText, getGroqApiKey } from "@/lib/llm";
@@ -119,12 +118,8 @@ export async function scoreSite(body: object): Promise<ResilienceOutput> {
     : structured;
 
   // Model v0.4 authority is scoreDeterministic. Do not rewrite the headline after the engine.
-  const signed = versionSignature(withProse, body) as ResilienceOutput;
-  return attachAdjacentEnvironment(
-    signed,
-    input.site_coordinates?.lat,
-    input.site_coordinates?.lng
-  );
+  // Adjacent weather stays off this path so Generate is not blocked by named series.
+  return versionSignature(withProse, body) as ResilienceOutput;
 }
 
 /** Sync path for tests / seeding without awaiting prose */
