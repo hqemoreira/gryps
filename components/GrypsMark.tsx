@@ -92,18 +92,6 @@ function RevealMark({
         fill={inner}
         className={animate ? "gryps-reveal-inner" : undefined}
       />
-      {animate && (
-        <style>{`
-          @keyframes gryps-reveal-inner {
-            0%, 100% { opacity: 0.82; }
-            50% { opacity: 1; }
-          }
-          .gryps-reveal-inner { animation: gryps-reveal-inner 2.4s ease-in-out infinite; }
-          @media (prefers-reduced-motion: reduce) {
-            .gryps-reveal-inner { animation: none !important; opacity: 1; }
-          }
-        `}</style>
-      )}
     </>
   );
 }
@@ -111,7 +99,7 @@ function RevealMark({
 /** On-screen brand mark (nav / footer / CTA). `size` is the mark height (= width). */
 export function GrypsMark({
   size = 36,
-  animate = false,
+  animate = true,
   variant,
 }: {
   size?: number;

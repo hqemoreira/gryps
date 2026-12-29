@@ -332,13 +332,13 @@ Canonical product mark: dense **field** with a precise **cut/window**; a second 
 
 Variants: Micro (≤24px, enlarged aperture for 16px legibility), Core (default), Display (≥40px). Screen fills use `--mark-g-mid` (field) and `--mark-line-head` (inner). Print: `#0B1220` / `#0B5FBF`.
 
-Optional `animate`: subtle ~2.4s **inner opacity pulse**. Honors `prefers-reduced-motion`. Not trademark-cleared.
+On-screen marks pulse the inner aperture bar (~2.4s). Honors `prefers-reduced-motion`. Print stays static. Not trademark-cleared.
 
 See `docs/brand/README.md` for rationale, optical notes, and asset map. Exploration concepts 01–12 retained under `docs/brand/`.
 
 ## Favicon (Reveal)
 
-Static crawlable Reveal tiles: `public/gryps-icon.png` (192×192, stable URL for Search), `app/icon.png` (192×192), `app/favicon.ico` (16/32/48), `app/apple-icon.png` (180×180). Do not replace `rel=icon` with a canvas data URL — Google Search Console cannot fetch that.
+Static crawlable Reveal tiles: `public/gryps-icon.png` (192×192, stable URL for Search), `app/icon.png` (192×192), `app/favicon.ico` (16/32/48), `app/apple-icon.png` (180×180). Keep those URLs in the document. The browser tab may pulse the inner bar via `AnimatedFavicon`; do not remove the crawlable `rel=icon` links — Google Search Console cannot fetch a canvas data URL. Google Search itself shows a static icon.
 Upload tile for Vercel dashboard avatar: `public/gryps-avatar.png` (Settings → General → Project Avatar). Regenerated via `node scripts/generate-icons.mjs`.
 
 ---

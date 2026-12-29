@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { AnimatedFavicon } from "@/components/AnimatedFavicon";
 import { HERO_DEMO_OG_TITLE } from "@/lib/hero-demo";
 import "./globals.css";
 
@@ -135,7 +136,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <AnimatedFavicon />
+          {children}
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>

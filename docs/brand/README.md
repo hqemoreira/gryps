@@ -55,7 +55,7 @@ Wordmark, typography (Space Grotesk / JetBrains Mono), electric-blue palette (`#
 - Standalone recognition: cut-window + inner bar reads without the wordmark.
 - Sizes 16 / 24 / 32 / 64: Micro optical path used at ≤24.
 - Monochrome / light / dark: field + inner flat fills via `--mark-*` tokens; print `#0B1220` / `#0B5FBF`.
-- Favicon: static Reveal tile. Search crawlers need a crawlable PNG/ICO URL.
+- Favicon: crawlable Reveal PNG/ICO for Search. Browser tab may pulse the inner bar; Google Search shows the static tile.
 - Flat vector only — no gradients, glow, or 3D.
 - Trademark clearance: **not performed**.
 

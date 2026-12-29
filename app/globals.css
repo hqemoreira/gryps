@@ -234,6 +234,24 @@ body {
   color: var(--text);
   flex-shrink: 0;
 }
+@keyframes gryps-reveal-inner {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.gryps-reveal-inner {
+  animation: gryps-reveal-inner 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gryps-reveal-inner {
+    animation: none !important;
+    opacity: 1;
+  }
+}
 .gryps-nav-wordmark {
   font-family: var(--font-ui);
   font-weight: 700;
