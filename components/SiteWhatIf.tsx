@@ -41,13 +41,7 @@ function toggleId(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 }
 
-export function SiteWhatIf({
-  input,
-  lang = "en",
-}: {
-  input: AssessmentInputs;
-  lang?: Lang;
-}) {
+export function SiteWhatIf({ input, lang = "en" }: { input: AssessmentInputs; lang?: Lang }) {
   const t = COPY[lang];
   const initial = useMemo(() => {
     const structured = input.providers?.filter((id) => id && id !== "none") ?? [];
@@ -178,16 +172,8 @@ export function SiteWhatIf({
             label={t.delta}
             value={delta < 0 ? `−${Math.abs(delta)}` : `${delta > 0 ? "+" : ""}${delta}`}
           />
-          <Row
-            label={t.risks}
-            value={
-              next.risk_factors.map((r) => r.label).join("; ") || t.none
-            }
-          />
-          <Row
-            label={t.unknowns}
-            value={String(next.posture?.unknown_count ?? 0)}
-          />
+          <Row label={t.risks} value={next.risk_factors.map((r) => r.label).join("; ") || t.none} />
+          <Row label={t.unknowns} value={String(next.posture?.unknown_count ?? 0)} />
         </div>
       )}
     </div>

@@ -76,7 +76,9 @@ function num(value: unknown): number | undefined {
 }
 
 /** Map a stored Advisor body or AssessmentInputs-like object. */
-export function assessmentInputsFromStored(raw: Record<string, unknown> | AssessmentInputs): AssessmentInputs {
+export function assessmentInputsFromStored(
+  raw: Record<string, unknown> | AssessmentInputs
+): AssessmentInputs {
   const rec = raw as Record<string, unknown>;
   const coords = rec.site_coordinates as { lat?: unknown; lng?: unknown } | undefined;
   const providers = Array.isArray(rec.providers)
@@ -110,14 +112,16 @@ export function advisorRerunHref(input: AssessmentInputs): string {
   if (input.priorities?.length) p.set("priorities", input.priorities.join(","));
   if (input.duty_must_continue) p.set("duty", input.duty_must_continue);
   if (input.degraded_state) p.set("degraded", input.degraded_state);
-  if (input.shared_power && input.shared_power !== "unknown") p.set("shared_power", input.shared_power);
+  if (input.shared_power && input.shared_power !== "unknown")
+    p.set("shared_power", input.shared_power);
   if (input.shared_backhaul && input.shared_backhaul !== "unknown") {
     p.set("shared_backhaul", input.shared_backhaul);
   }
   if (input.shared_terminal && input.shared_terminal !== "unknown") {
     p.set("shared_terminal", input.shared_terminal);
   }
-  if (input.backup_tested && input.backup_tested !== "unknown") p.set("backup_tested", input.backup_tested);
+  if (input.backup_tested && input.backup_tested !== "unknown")
+    p.set("backup_tested", input.backup_tested);
   p.set("rerun", "1");
   return `/?${p.toString()}#advisor`;
 }

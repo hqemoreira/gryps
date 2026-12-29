@@ -59,8 +59,7 @@ const COPY = {
     model: "Malli v0.4",
     sampleNote: `Kuratoitu Research Library — ${RESEARCH_LIBRARY_COUNT} arviota (karttaportfolio sisältää myös siemenkohteita).`,
     ctaHeading: "Luo Resilience Signature",
-    ctaSub:
-      "Ei tiliä tarvita. Sama pisteytysmalli kuin yllä olevissa tutkimusarvioissa.",
+    ctaSub: "Ei tiliä tarvita. Sama pisteytysmalli kuin yllä olevissa tutkimusarvioissa.",
     ctaBtn: "Luo Resilience Signature",
     navCta: "Luo Resilience Signature",
     count: (n: number) => `${n} / ${RESEARCH_LIBRARY_COUNT} tutkimusarviota`,

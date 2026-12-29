@@ -672,11 +672,7 @@ export function scoreDeterministic(raw: ScoreInput): DeterministicResult {
   };
 
   const risk_factors = buildRisks(providers, lat, sector, autonomy, criticality, score);
-  if (
-    lat > 72 &&
-    onlyGeo &&
-    !risk_factors.some((r) => r.label === "GEO unusable above 72°N")
-  ) {
+  if (lat > 72 && onlyGeo && !risk_factors.some((r) => r.label === "GEO unusable above 72°N")) {
     risk_factors.unshift({
       label: "GEO unusable above 72°N",
       severity: "critical",

@@ -253,7 +253,8 @@ export function weatherFactFromSmhi(
   const byKey = (rows: SmhiLatestStation[]) => rows.find((row) => row.key === nearest.station.key);
   const windRow = byKey(wind);
   const precipRow = byKey(precip);
-  const tempRow = temp.find((row) => row.key === nearest.station.key) ?? (temp.length ? null : nearest.station);
+  const tempRow =
+    temp.find((row) => row.key === nearest.station.key) ?? (temp.length ? null : nearest.station);
   const distanceKm = roundKm(nearest.distanceKm);
   return {
     status: "retrieved",
@@ -484,7 +485,9 @@ async function fetchFmiWeather(lat: number, lng: number): Promise<AdjacentWeathe
       if (xml.includes("<ExceptionReport") || xml.includes("Exception exceptionCode")) {
         continue;
       }
-      const fact = withinCap(weatherFactFromObservations(parseFmiSimpleObservations(xml), lat, lng, url));
+      const fact = withinCap(
+        weatherFactFromObservations(parseFmiSimpleObservations(xml), lat, lng, url)
+      );
       if (fact) return fact;
     }
     return null;
@@ -646,7 +649,9 @@ export async function fetchAdjacentEnvironment(
     coordsOk
       ? fetchNamedWeather(lat, lng)
       : Promise.resolve(
-          unavailableWeather("Site coordinates were missing, so named weather series were not requested.")
+          unavailableWeather(
+            "Site coordinates were missing, so named weather series were not requested."
+          )
         ),
     fetchNoaaKp(),
   ]);
@@ -657,8 +662,8 @@ export async function fetchAdjacentEnvironment(
 function environmentComplete(environment: AdjacentEnvironment | undefined): boolean {
   return Boolean(
     environment &&
-      environment.weather.status === "retrieved" &&
-      environment.space_weather.status === "retrieved"
+    environment.weather.status === "retrieved" &&
+    environment.space_weather.status === "retrieved"
   );
 }
 
@@ -676,8 +681,7 @@ export async function attachAdjacentEnvironment(
     const environment = await fetchAdjacentEnvironment(lat, lng);
     const existing = result.posture.environment;
     const merged: AdjacentEnvironment = {
-      weather:
-        existing?.weather.status === "retrieved" ? existing.weather : environment.weather,
+      weather: existing?.weather.status === "retrieved" ? existing.weather : environment.weather,
       space_weather:
         existing?.space_weather.status === "retrieved"
           ? existing.space_weather

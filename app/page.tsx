@@ -1,5 +1,13 @@
 "use client";
-import { Suspense, useState, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
+import {
+  Suspense,
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, LocateFixed, Download } from "lucide-react";
 import {
@@ -17,14 +25,24 @@ import { SaveToWorkspace } from "@/components/SaveToWorkspace";
 import { TeaserContinuity } from "@/components/TeaserContinuity";
 import { CompositionBars } from "@/components/CompositionBars";
 import { isAbbreviatedAssessment, type AbbreviatedAssessment } from "@/lib/abbreviate-result";
-import { advisorRerunHref, assessmentInputsFromStored, attachDerivedAssessment, postureFromInputs } from "@/lib/attach-derived";
+import {
+  advisorRerunHref,
+  assessmentInputsFromStored,
+  attachDerivedAssessment,
+  postureFromInputs,
+} from "@/lib/attach-derived";
 import {
   buildAssessmentTitle,
   downloadTextFile,
   exportAssessmentMarkdown,
   slugifyTitle,
 } from "@/lib/research-workspace";
-import { applyAdjacentEnvironment, normalizeTriState, type AdjacentEnvironment, type SitePosture } from "@/lib/site-posture";
+import {
+  applyAdjacentEnvironment,
+  normalizeTriState,
+  type AdjacentEnvironment,
+  type SitePosture,
+} from "@/lib/site-posture";
 import { GrypsPrintBrand } from "@/components/GrypsMark";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";

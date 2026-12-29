@@ -66,11 +66,7 @@ function signed(n: number, digits: number, unit: string): string {
   return `${sign}${abs}${unit}`;
 }
 
-function weatherValue(
-  posture: SitePosture,
-  t: (typeof COPY)[Lang],
-  lang: Lang
-): string {
+function weatherValue(posture: SitePosture, t: (typeof COPY)[Lang], lang: Lang): string {
   const fact = posture.environment?.weather;
   if (!fact || fact.status !== "retrieved") return t.missing;
   const parts: string[] = [];
@@ -238,13 +234,7 @@ function localizeGap(gap: string, lang: Lang): string {
   return gap;
 }
 
-export function SitePosturePanel({
-  posture,
-  lang = "en",
-}: {
-  posture: SitePosture;
-  lang?: Lang;
-}) {
+export function SitePosturePanel({ posture, lang = "en" }: { posture: SitePosture; lang?: Lang }) {
   const t = COPY[lang];
   return (
     <div

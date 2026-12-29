@@ -46,10 +46,16 @@ const COPY = {
     modelL: "HOW A SIGNATURE IS BUILT",
     modelH: "Assess, score, rank, compare, then document posture. Same loop every time.",
     steps: [
-      { k: "1 · ASSESS", b: "Coordinates and operational profile — where the site is and what it needs." },
+      {
+        k: "1 · ASSESS",
+        b: "Coordinates and operational profile — where the site is and what it needs.",
+      },
       { k: "2 · SCORE", b: "Deterministic Model v0.4. Optional AI never changes the number." },
       { k: "3 · RANK", b: "Catalog connectivity options ordered for this mission." },
-      { k: "4 · COMPARE", b: "What-if architecture for the same site. Score and posture unknowns recompute." },
+      {
+        k: "4 · COMPARE",
+        b: "What-if architecture for the same site. Score and posture unknowns recompute.",
+      },
       {
         k: "5 · DOCUMENT",
         b: "Resilience Signature with ranked backups, path-independence posture, and survey gaps.",
@@ -103,12 +109,22 @@ const COPY = {
       },
     ],
     modelL: "MITEN SIGNATURE RAKENNETAAN",
-    modelH: "Arvioi, pisteytä, järjestä, vertaa ja dokumentoi yhteysasento. Sama silmukka joka kerta.",
+    modelH:
+      "Arvioi, pisteytä, järjestä, vertaa ja dokumentoi yhteysasento. Sama silmukka joka kerta.",
     steps: [
-      { k: "1 · ARVIOI", b: "Koordinaatit ja toimintaprofiili — missä kohde on ja mitä se tarvitsee." },
-      { k: "2 · PISTEYTÄ", b: "Deterministinen malli v0.4. Valinnainen tekoäly ei koskaan muuta lukua." },
+      {
+        k: "1 · ARVIOI",
+        b: "Koordinaatit ja toimintaprofiili — missä kohde on ja mitä se tarvitsee.",
+      },
+      {
+        k: "2 · PISTEYTÄ",
+        b: "Deterministinen malli v0.4. Valinnainen tekoäly ei koskaan muuta lukua.",
+      },
       { k: "3 · JÄRJESTÄ", b: "Hakemiston yhteysvaihtoehdot järjestettynä tälle tehtävälle." },
-      { k: "4 · VERTAA", b: "Entä-jos-arkkitehtuuri samalle kohteelle. Piste ja asennon tuntemattomat lasketaan uudelleen." },
+      {
+        k: "4 · VERTAA",
+        b: "Entä-jos-arkkitehtuuri samalle kohteelle. Piste ja asennon tuntemattomat lasketaan uudelleen.",
+      },
       {
         k: "5 · DOKUMENTOI",
         b: "Resilience Signature, sijoitetut varayhteydet, polkuriippumattomuusasento ja katselmusaukot.",

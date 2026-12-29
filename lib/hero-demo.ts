@@ -110,8 +110,7 @@ export const HERO_DEMO_SCORE = HERO_DEMO.resilience_signature.score;
 export const HERO_DEMO_GRADE = HERO_DEMO.resilience_signature.grade;
 
 /** Engine-backed — empty when Model v0.4 emits no risk_factors for this profile. */
-export const HERO_DEMO_TOP_RISK_EN =
-  HERO_DEMO.risk_factors[0]?.label ?? "No Model v0.4 risk flag";
+export const HERO_DEMO_TOP_RISK_EN = HERO_DEMO.risk_factors[0]?.label ?? "No Model v0.4 risk flag";
 export const HERO_DEMO_TOP_RISK_FI =
   HERO_DEMO.risk_factors[0] != null
     ? HERO_DEMO.risk_factors[0].label

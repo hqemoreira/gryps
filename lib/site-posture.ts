@@ -8,7 +8,8 @@ import type { ProviderMeta } from "@/lib/deterministic-score";
 
 export type OperatorTriState = "yes" | "no" | "unknown";
 
-export type IndependenceStatus = "unknown" | "evidenced-shared" | "evidenced-independent" | "catalog-distinct";
+export type IndependenceStatus =
+  "unknown" | "evidenced-shared" | "evidenced-independent" | "catalog-distinct";
 
 export type IndependenceLevel =
   | "provider"
@@ -141,11 +142,7 @@ function operatorCell(
   };
 }
 
-function pairCells(
-  a: ProviderMeta,
-  b: ProviderMeta,
-  facts: ContinuityFacts
-): IndependenceCell[] {
+function pairCells(a: ProviderMeta, b: ProviderMeta, facts: ContinuityFacts): IndependenceCell[] {
   const power = normalizeTriState(facts.shared_power);
   const backhaul = normalizeTriState(facts.shared_backhaul);
   const terminal = normalizeTriState(facts.shared_terminal);
@@ -303,7 +300,9 @@ export function applyAdjacentEnvironment(
   return { ...posture, environment, survey_gaps };
 }
 
-export function readContinuityFacts(raw: ContinuityFacts | Record<string, unknown>): ContinuityFacts {
+export function readContinuityFacts(
+  raw: ContinuityFacts | Record<string, unknown>
+): ContinuityFacts {
   return {
     duty_must_continue: clipFact(raw.duty_must_continue),
     degraded_state: clipFact(raw.degraded_state),
