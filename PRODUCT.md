@@ -6,7 +6,7 @@ GRYPS
 
 ## One-liner
 
-Non-commercial research prototype: Nordic / Arctic site profile → deterministic **Resilience Signature** (score, grade, risks, ranked connectivity options).
+Non-commercial research prototype: Nordic / Arctic site profile → deterministic **Resilience Signature** plus a **site posture** (paths, independence unknowns, continuity duty, survey gaps).
 
 ## Audience
 
@@ -14,7 +14,7 @@ Hiring evaluators and OT / satellite connectivity literacy learners — not payi
 
 ## Job to be done
 
-On the Advisor (`/#advisor`): enter coordinates + operational profile → generate a Signature in about a minute → read score/grade/top risk/ranked backups.
+On the Advisor (`/#advisor`): enter coordinates + operational profile → generate a Signature in about a minute → read score/grade/top risk/ranked backups. Optional continuity facts do not change the score. The Signature documents path-independence posture, survey gaps, and a what-if architecture compare. Email unlock adds the longer evidence report.
 
 ## Surface types
 
@@ -30,11 +30,11 @@ On the Advisor (`/#advisor`): enter coordinates + operational profile → genera
 
 ## Honesty
 
-Never invent: live RF measurements, SLA %, customer logos, compliance certifications, procurement recommendations. Traficom / catalog refs are context only — not blended into the 0–100 score unless documented.
+Never invent: live RF measurements, SLA %, customer logos, compliance certifications, procurement recommendations. Traficom / catalog refs are context only — not blended into the 0–100 score unless documented. Named FMI, SMHI, and Icelandic Met Office weather observations, MET Norway Locationforecast (labeled as forecast), and NOAA SWPC planetary K-index, when retrieved, are adjacent posture facts — not score inputs. Missing series stay missing.
 
 ## Success look
 
-Advisor first job is obvious; Model v0.4 layers visible on the teaser; same inputs reproduce the same Signature; copy stays research-prototype.
+Advisor first job is obvious; Model v0.4 layers visible on the teaser; same inputs reproduce the same Signature; unknown independence stays unknown; copy stays research-prototype.
 
 ## Focus lock (portfolio-wide)
 

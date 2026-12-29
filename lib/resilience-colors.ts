@@ -54,10 +54,12 @@ export type ScoreComposition = {
 import type { AdvisorIntelligence } from "@/lib/advisor-intelligence";
 import type { AdvisorPriorityId } from "@/lib/advisor-priorities";
 import type { EvidencePackage } from "@/lib/evidence-model";
+import type { OperatorTriState, SitePosture } from "@/lib/site-posture";
 
 export type { AdvisorIntelligence };
 export type { AdvisorPriorityId };
 export type { EvidencePackage };
+export type { SitePosture };
 
 export type AdvisoryResult = {
   resilience_signature: { score: number; grade: string; summary: string };
@@ -77,6 +79,8 @@ export type AdvisoryResult = {
   evidence?: EvidencePackage;
   /** True when recommendation prose was AI-enriched (opt-in). */
   recommendation_ai?: boolean;
+  /** Documented paths, independence cells, continuity duty. Does not change the score. */
+  posture?: SitePosture;
 };
 
 export type AssessmentInputs = {
@@ -87,6 +91,13 @@ export type AssessmentInputs = {
   operation_criticality: string;
   current_setup?: string;
   priorities?: AdvisorPriorityId[];
+  providers?: string[];
+  duty_must_continue?: string;
+  degraded_state?: string;
+  shared_power?: OperatorTriState;
+  shared_backhaul?: OperatorTriState;
+  shared_terminal?: OperatorTriState;
+  backup_tested?: OperatorTriState;
 };
 
 // Vivid, theme-independent — for BACKGROUND fills (buttons, decorative dots) where

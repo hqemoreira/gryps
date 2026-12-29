@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { ResearchAssessmentView } from "@/components/ResearchAssessmentView";
 import { grypsCopyright } from "@/lib/gryps-copyright";
 import { getAllResearchEntries, getResearchEntry } from "@/lib/research-library";
+import { attachAdjacentEnvironment } from "@/lib/adjacent-environment";
 import { resolveResearchAssessment } from "@/lib/research-resolve";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -40,6 +41,7 @@ export default async function ResearchAssessmentPage({ params }: Props) {
   const { slug } = await params;
   const data = await resolveResearchAssessment(slug);
   if (!data) notFound();
+  data.result = await attachAdjacentEnvironment(data.result, data.input.lat, data.input.lng);
 
   const jsonLd = {
     "@context": "https://schema.org",

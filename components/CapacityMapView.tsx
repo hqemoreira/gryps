@@ -10,6 +10,7 @@ import { TypeLabel } from "@/components/TypeLabel";
 import { grypsCopyright } from "@/lib/gryps-copyright";
 import { useTheme } from "@/context/ThemeContext";
 import { useLang } from "@/lib/use-lang";
+import { localizeSignatureSummary } from "@/lib/rank-copy";
 import {
   CAPACITY_STATUS_COLOR,
   capacityStatusLabel,
@@ -37,6 +38,8 @@ export type CapacitySiteView = {
   region: ResearchRegion;
   autonomy_level: string;
   operation_criticality: string;
+  current_setup: string | null;
+  providers: string[];
   status: CapacityStatus;
   score: number | null;
   grade: string | null;
@@ -206,6 +209,10 @@ function advisorHref(site: CapacitySiteView): string {
   if (site.sector) p.set("sector", site.sector);
   if (site.autonomy_level) p.set("autonomy", site.autonomy_level);
   if (site.operation_criticality) p.set("criticality", site.operation_criticality);
+  const ids = (site.providers ?? []).filter((id) => id && id !== "none");
+  if (ids.length) p.set("providers", ids.join(","));
+  else if (site.current_setup) p.set("setup", site.current_setup);
+  else p.set("providers", "none");
   return `/?${p.toString()}#advisor`;
 }
 
@@ -638,7 +645,7 @@ export function CapacityMapView({ sites }: { sites: CapacitySiteView[] }) {
                       margin: 0,
                     }}
                   >
-                    {selected.summary}
+                    {localizeSignatureSummary(selected.summary, lang)}
                   </p>
                 )}
 

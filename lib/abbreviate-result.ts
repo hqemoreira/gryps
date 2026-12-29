@@ -36,11 +36,13 @@ export type AbbreviatedAssessment = {
     best_if?: { provider: string; condition: string }[];
   };
   top_risks: { label: string; severity: string }[];
+  ranked_options?: { provider: string; type: string; confidence: number; note: string }[];
   priorities_applied?: AdvisorPriorityId[];
   overall_score_explanation?: string;
   evidence_theme?: string;
   evidence_confidence?: { band: "High" | "Medium" | "Low"; score: number };
   methodology_blurb?: string;
+  posture_unknowns?: number;
   issuedAt?: string;
   modelVersion?: string;
   inputHash?: string;
@@ -139,6 +141,12 @@ export function abbreviateResult(full: AdvisoryResult): AbbreviatedAssessment {
       label: r.label,
       severity: r.severity,
     })),
+    ranked_options: full.connectivity_options.slice(0, 5).map((o) => ({
+      provider: o.provider,
+      type: o.type,
+      confidence: o.confidence,
+      note: o.note,
+    })),
     priorities_applied: intel?.priorities_applied,
     overall_score_explanation: full.intelligence?.overall_score_explanation,
     evidence_theme: full.evidence?.environment_theme,
@@ -153,6 +161,7 @@ export function abbreviateResult(full: AdvisoryResult): AbbreviatedAssessment {
         ? `${full.evidence.methodology_summary.slice(0, 177)}…`
         : full.evidence.methodology_summary
       : undefined,
+    posture_unknowns: full.posture?.unknown_count,
     issuedAt: full.issuedAt,
     modelVersion: full.modelVersion,
     inputHash: full.inputHash,

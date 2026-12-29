@@ -1,6 +1,6 @@
 # Discrepancy register
 
-Review date: 2026-11-26. Updated 2026-12-28 for owner decisions on D-01 and D-02. Scope: Model v0.4 as implemented, the in-app methodology copy, and `docs/methodology/`. D-03 through D-13 stay open.
+Review date: 2026-11-26. Updated 2026-12-28 for owner decisions on D-01 and D-02. Updated 2026-12-29 for D-10 live recompute. Scope: Model v0.4 as implemented, the in-app methodology copy, and `docs/methodology/`. D-03 through D-09 and D-11 through D-13 stay open.
 
 Impact tags: score accuracy, reproducibility, evidence quality, user interpretation, documentation only. A row can carry more than one.
 
@@ -158,19 +158,19 @@ Code change. Open. Display and schema changes are application changes. Leaving t
 
 ## D-10 — Stored signatures are not recomputed
 
-Affected files. `lib/example-signatures.ts`. `resolveResearchAssessment` in `lib/research-resolve.ts`. `getSiteBySlug` in `lib/signatures-db.ts`.
+Affected files. `lib/example-signatures.ts`. `resolveResearchAssessment` in `lib/research-resolve.ts`. `getAllSites` / `getSiteBySlug` in `lib/signatures-db.ts`. `app/map/page.tsx`. `app/api/signatures/route.ts`. `app/signatures/[slug]/page.tsx`.
 
-Implemented behaviour. Example research entries return the authored `result`. Two examples set `modelVersion` to `gryps-signature-v1`. Others omit it. The resolver then reports `result.modelVersion ?? MODEL_VERSION`, and `MODEL_VERSION` is `gryps-signature-v0.4`. A database row returns `row.output` unchanged. `scoreSiteSync` runs only when the database miss falls through to `SEED_SITES`.
+Historical behaviour, before the 2026-12-29 recompute. Example research entries returned the authored `result`. Two examples set `modelVersion` to `gryps-signature-v1`. A database row returned `row.output` unchanged. Map pins and leftover signature pages could show those stored integers under a v0.4 label. The first example was stored as score 35. The current engine for that maritime setup is 41 · D.
 
-Documented behaviour. The methodology page says the score is reproducible for the same inputs. That is true of `scoreDeterministic`. It is not true of a page that displays a stored payload. The first example is a single Inmarsat-like maritime case stored as score 35. The current engine case for catalog id `inmarsat` at 71°N is 41 (D-08). The free-text setup in the example is not the same object as that sanity input, so 35 versus 41 is a warning, not a matched-pair failure, until someone scores that exact setup string.
+Implemented behaviour now. Research Library pages, the map, `/api/signatures`, leftover `/signatures/[slug]` pages, and the homepage ops-console pins re-score from the stored inputs with `scoreSiteSync` / `scoreDeterministic`. Authored bodies in `example-signatures.ts` stay in the tree as archive fixtures. Live surfaces do not display those stored integers. `npm run test:score` locks the live example integers: maritime 41 · D, mining 75 · B, forestry 46 · D, Iceland 78 · B.
 
-Why it matters. A Research Library page can show a v0.4 label on a body that was not produced by v0.4.
+Documented behaviour. The methodology page says the score is reproducible for the same inputs. Live Research Library, map, and leftover signature pages now follow that rule.
+
+Why it matters. A published integer must match today’s Model v0.4 engine.
 
 Impact. Reproducibility. Evidence quality. User interpretation.
 
-Recommended investigation. For each example and each stored row, record the engine that produced `output`, or recompute and archive both. Decide whether a missing `modelVersion` may be displayed as v0.4.
-
-Code change. Open. Relabelling or recomputing stored rows is an application and data change.
+Code change. Closed for live surfaces. Archive payloads in `example-signatures.ts` were not rewritten.
 
 ## D-11 — Component name mixes catalog confidence with path independence
 
@@ -234,6 +234,6 @@ These match the code and the methodology notes after this review. They are limit
 
 ## Explicitly not resolved
 
-D-03 through D-13 stay open for independent assessment. D-11’s public label now says catalog confidence; the 0–25 term is still inside the composite. Model v0.5 is not started. D-01 and D-02 have owner decisions recorded above. Those decisions are not a substitute for gate 3 in `model-v0.5-entry-criteria.md`.
+D-03 through D-09 and D-11 through D-13 stay open for independent assessment. D-10 is closed for live surfaces: Research Library, map, and leftover signature pages re-score from stored inputs. D-11’s public label now says catalog confidence; the 0–25 term is still inside the composite. Model v0.5 is not started. D-01 and D-02 have owner decisions recorded above. Those decisions are not a substitute for gate 3 in `model-v0.5-entry-criteria.md`.
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-29.

@@ -19,6 +19,8 @@ import type {
 import type { EvidencePackage } from "@/lib/evidence-model";
 import { PRIORITY_LABELS, type AdvisorPriorityId } from "@/lib/advisor-priorities";
 import { computeComplianceFlags } from "@/lib/compliance";
+import { SitePosturePanel } from "@/components/SitePosturePanel";
+import { SiteWhatIf } from "@/components/SiteWhatIf";
 import { redundancyTiers } from "@/lib/redundancy-tiers";
 import { MODEL_VERSION } from "@/lib/signature-meta";
 import {
@@ -31,6 +33,20 @@ import { SaveToWorkspace, workspaceSaveNote } from "@/components/SaveToWorkspace
 import { TypeLabel } from "@/components/TypeLabel";
 import { IntelligenceDrawer } from "@/components/IntelligenceDrawer";
 import { NextStepsLinks } from "@/components/NextStepsLinks";
+import { advisorRerunHref } from "@/lib/attach-derived";
+import {
+  buildAssessmentTitle,
+  downloadTextFile,
+  exportAssessmentMarkdown,
+  slugifyTitle,
+} from "@/lib/research-workspace";
+import { applyAdjacentEnvironment, type AdjacentEnvironment } from "@/lib/site-posture";
+import {
+  localizeBestIfCondition,
+  localizeRankNote,
+  localizeRankType,
+  localizeSignatureSummary,
+} from "@/lib/rank-copy";
 
 // Re-exported as TYPES only (types are erased at compile time, no client-boundary
 // issue). Do NOT re-export gradeColor/gradeTextColor themselves here — a Server
@@ -155,6 +171,8 @@ type UiLang = "en" | "fi";
 const UI = {
   en: {
     downloadPdf: "Download PDF",
+    exportMarkdown: "Export markdown",
+    rerun: "Re-run on Advisor",
     resilienceScore: "RESILIENCE SCORE",
     resilienceSignature: "RESILIENCE SIGNATURE",
     modelGenerated: `${SCORING_MODEL_LABEL} — illustrative research output, not a coverage guarantee`,
@@ -178,13 +196,14 @@ const UI = {
     demNA: "Not available — EU-DEM has a data gap at this location (likely open water).",
     sources:
       "Real-world speed: Bittimittari (Traficom), licensed under CC BY 4.0 · Terrain: Produced using Copernicus data and information funded by the European Union — EU-DEM layers.",
-    complianceLabel: "NIS2/CER COMPLIANCE FLAGS",
-    complianceNis2: "NIS2 Art. 21 — Network and information system security measures",
-    complianceCer: "CER — Critical entity resilience assessment",
-    compliancePass: "ADDRESSED",
-    complianceFail: "AT RISK",
+    complianceLabel: "CONTINUITY QUESTIONS",
+    complianceNis2: "NIS2 / Cybersecurity Act — continuity and backup communications",
+    complianceCer: "CER — critical-entity continuity questions",
+    compliancePass: "PARTIAL",
+    complianceFail: "GAP",
+    complianceUnknown: "UNKNOWN",
     complianceNote:
-      "Compliance flags are indicative, based on the scoring model's assessment of connectivity resilience posture. They do not constitute legal or regulatory advice. A Signature supports readiness documentation — it is not certification.",
+      "These are continuity questions, not a legal or NIS2/CER determination. A Signature is not certification.",
     recommendation: "RECOMMENDATION",
     recommendationNote:
       "AI-assisted interpretation of the deterministic assessment (optional prose polish). Does not change score, grade, risks, or ranked providers. Not live network performance or a provider SLA.",
@@ -296,7 +315,7 @@ const UI = {
     tabOptions: "Options",
     tabEvidence: "Evidence",
     tabMethod: "Method",
-    tabCompliance: "Compliance",
+    tabCompliance: "Continuity",
     whyBtn: "Why?",
     overviewStrongest: "Strongest factor",
     overviewGap: "Primary gap",
@@ -334,6 +353,8 @@ const UI = {
   },
   fi: {
     downloadPdf: "Lataa PDF",
+    exportMarkdown: "Vie markdown",
+    rerun: "Aja uudelleen Advisorissa",
     resilienceScore: "RESILIENSSIPISTEET",
     resilienceSignature: "RESILIENCE SIGNATURE",
     modelGenerated:
@@ -351,20 +372,21 @@ const UI = {
     stricter: "tiukempi kynnys käytössä",
     realData: "VIITEDATA",
     realDataSub:
-      "Lähteisiin perustuvat kolmannen osapuolen aineistot — ei tekoälyn tuottamia, eikä sekoitettu yllä olevaan Resilience-pisteeseen.",
+      "Lähteisiin perustuvat kolmannen osapuolen aineistot — ei tekoälyn tuottamia, eikä sekoitettu yllä olevaan Resilience-pisteeseen. Koosteinen viiteluku on tallennettu heuristiikka. Tässä repossa ei ole sarakkeen kirjoittajaa, joten sitä ei merkitä MEASURED-tunnisteella.",
     realWorldGap: "Todellinen kuilu (55 %)",
     terrainPenalty: "Maastorangaistus (45 %)",
     bittiNA: "Ei saatavilla — Bittimittari (Traficom) kattaa vain Suomen",
     demNA: "Ei saatavilla — EU-DEM:ssä on aukko tällä sijainnilla (todennäköisesti avovettä).",
     sources:
       "Todellinen nopeus: Bittimittari (Traficom), CC BY 4.0 · Maasto: Copernicus-data ja EU:n rahoittama tieto — EU-DEM-kerrokset.",
-    complianceLabel: "NIS2/CER-VALMIUSLIPUT",
-    complianceNis2: "NIS2 Art. 21 — Verkko- ja tietojärjestelmien turvatoimet",
-    complianceCer: "CER — Kriittisten toimijoiden resilienssiarviointi",
-    compliancePass: "KÄSITELTY",
-    complianceFail: "RISKISSÄ",
+    complianceLabel: "JATKUVUUSKYSYMYKSET",
+    complianceNis2: "NIS2 / kyberturvallisuuslaki — jatkuvuus ja varayhteydet",
+    complianceCer: "CER — kriittisen toimijan jatkuvuuskysymykset",
+    compliancePass: "OSITTAIN",
+    complianceFail: "AUKKO",
+    complianceUnknown: "TUNTEMATON",
     complianceNote:
-      "Valmiusliput ovat suuntaa-antavia ja perustuvat pisteytysmallin arvioon yhteyden resilienssiasemasta. Ne eivät ole oikeudellista tai sääntelyneuvontaa. Signature tukee valmiusdokumentaatiota — se ei ole sertifiointi.",
+      "Nämä ovat jatkuvuuskysymyksiä, eivät oikeudellinen tai NIS2/CER-ratkaisu. Signature ei ole sertifiointi.",
     recommendation: "SUOSITUS",
     recommendationNote:
       "Tekoälyavusteinen tulkinta deterministisestä arviosta (valinnainen proosan viimeistely). Ei muuta pistettä, arvosanaa, riskejä eikä sijoituksia. Ei live-verkon mittaus eikä toimittajan SLA.",
@@ -477,7 +499,7 @@ const UI = {
     tabOptions: "Vaihtoehdot",
     tabEvidence: "Näyttö",
     tabMethod: "Menetelmä",
-    tabCompliance: "Valmius",
+    tabCompliance: "Jatkuvuus",
     whyBtn: "Miksi?",
     overviewStrongest: "Vahvin tekijä",
     overviewGap: "Pääaukko",
@@ -1229,7 +1251,15 @@ function ScoreCompositionPanel({
   );
 }
 
-function IntelligencePanel({ intelligence, t }: { intelligence: AdvisorIntelligence; t: UiCopy }) {
+function IntelligencePanel({
+  intelligence,
+  t,
+  lang,
+}: {
+  intelligence: AdvisorIntelligence;
+  t: UiCopy;
+  lang: UiLang;
+}) {
   const rec = intelligence.recommendation;
   const band = bandLabel(rec.confidenceBand, t);
   return (
@@ -1429,7 +1459,7 @@ function IntelligencePanel({ intelligence, t }: { intelligence: AdvisorIntellige
               <span style={{ fontWeight: 700, color: "var(--accent-blue)" }}>
                 {t.considerIf.replace("{provider}", alt.provider)}:
               </span>{" "}
-              {alt.condition}.
+              {localizeBestIfCondition(alt.condition, lang)}.
             </p>
           ))}
         </div>
@@ -2022,7 +2052,7 @@ function RealDataEvidencePanel({
         }}
       >
         <div>
-          <TypeLabel kind="MEASURED" />
+          <TypeLabel kind="DERIVED" />
           <p
             style={{
               fontFamily: "var(--font-data)",
@@ -2060,7 +2090,8 @@ function RealDataEvidencePanel({
           marginBottom: 14,
         }}
       >
-        {t.realDataSub}
+        {t.realDataSub} The composite reference integer is a stored heuristic. This repository has
+        no writer for that column, so it is not labelled MEASURED.
       </p>
       <p
         style={{
@@ -2306,6 +2337,37 @@ export function ResilienceOutput({
     });
   }
 
+  async function handleExportMarkdown() {
+    if (!input) return;
+    let next = result;
+    if (!next.posture?.environment && input.lat != null && input.lng != null) {
+      try {
+        const res = await fetch(
+          `/api/environment?lat=${encodeURIComponent(String(input.lat))}&lng=${encodeURIComponent(String(input.lng))}`
+        );
+        if (res.ok) {
+          const environment = (await res.json()) as AdjacentEnvironment;
+          if (environment?.weather && environment?.space_weather && next.posture) {
+            next = { ...next, posture: applyAdjacentEnvironment(next.posture, environment) };
+          }
+        }
+      } catch {
+        /* keep posture without named series */
+      }
+    }
+    const title = buildAssessmentTitle(input, next.resilience_signature.score, lang);
+    const md = exportAssessmentMarkdown({
+      id: "signature",
+      title,
+      savedAt: next.issuedAt ?? new Date().toISOString(),
+      depth: "full",
+      inputs: input,
+      result: next,
+      environment: next.posture?.environment,
+    });
+    downloadTextFile(`gryps-${slugifyTitle(title)}.md`, md);
+  }
+
   const tabs: { id: SigTab; label: string }[] = [
     { id: "overview", label: t.tabOverview },
     { id: "risks", label: t.tabRisks },
@@ -2329,6 +2391,24 @@ export function ResilienceOutput({
           <button type="button" onClick={handlePrint} className="gryps-result-tool-btn">
             <Download size={13} /> {t.downloadPdf}
           </button>
+          {input && (
+            <button
+              type="button"
+              onClick={() => void handleExportMarkdown()}
+              className="gryps-result-tool-btn"
+            >
+              {t.exportMarkdown}
+            </button>
+          )}
+          {input && (
+            <Link
+              href={advisorRerunHref(input)}
+              className="gryps-result-tool-btn"
+              style={{ textDecoration: "none" }}
+            >
+              {t.rerun}
+            </Link>
+          )}
         </div>
         {input && <p className="gryps-result-tool-note">{workspaceSaveNote(lang, false)}</p>}
       </div>
@@ -2460,7 +2540,7 @@ export function ResilienceOutput({
                 marginBottom: placeLine ? 6 : 14,
               }}
             >
-              {sig.summary}
+              {localizeSignatureSummary(sig.summary, lang)}
             </p>
             {placeLine && (
               <p
@@ -2612,6 +2692,8 @@ export function ResilienceOutput({
 
       <SigTabPanel id="overview" tab={tab} printExpand={printExpand}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {result.posture && <SitePosturePanel posture={result.posture} lang={lang} />}
+          {input && <SiteWhatIf input={input} lang={lang} />}
           {strongest && (
             <div
               style={{
@@ -2706,8 +2788,8 @@ export function ResilienceOutput({
             }}
           >
             {lang === "fi"
-              ? "Avaa Riskit, Vaihtoehdot, Näyttö, Menetelmä tai Valmius syvempään analyysiin."
-              : "Open Risks, Options, Evidence, Method, or Compliance for deeper analysis."}
+              ? "Avaa Riskit, Vaihtoehdot, Näyttö, Menetelmä tai Jatkuvuus syvempään analyysiin."
+              : "Open Risks, Options, Evidence, Method, or Continuity for deeper analysis."}
           </p>
         </div>
       </SigTabPanel>
@@ -2968,7 +3050,7 @@ export function ResilienceOutput({
 
       <SigTabPanel id="options" tab={tab} printExpand={printExpand}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {intelligence && <IntelligencePanel intelligence={intelligence} t={t} />}
+          {intelligence && <IntelligencePanel intelligence={intelligence} t={t} lang={lang} />}
 
           {intelligence && intelligence.comparison.length > 0 && (
             <ComparisonTable rows={intelligence.comparison} t={t} />
@@ -3045,7 +3127,7 @@ export function ResilienceOutput({
                               borderRadius: 3,
                             }}
                           >
-                            {o.type}
+                            {localizeRankType(o.type, lang)}
                           </span>
                         </div>
                         <p
@@ -3055,7 +3137,7 @@ export function ResilienceOutput({
                             color: "var(--text-muted)",
                           }}
                         >
-                          {o.note}
+                          {localizeRankNote(o.note, lang)}
                         </p>
                         {(o.elevation || o.coverage || o.failover_latency) && (
                           <div
@@ -3613,13 +3695,28 @@ export function ResilienceOutput({
                       fontFamily: "var(--font-data)",
                       fontSize: 9,
                       fontWeight: 700,
-                      color: flag.pass ? "var(--accent-green)" : "var(--accent-red)",
-                      border: `1px solid ${flag.pass ? "rgba(46,212,122,0.3)" : "rgba(239,68,68,0.3)"}`,
+                      color:
+                        flag.status === "partial"
+                          ? "var(--accent-amber)"
+                          : flag.status === "unknown"
+                            ? "var(--text-muted)"
+                            : "var(--accent-red)",
+                      border: `1px solid ${
+                        flag.status === "partial"
+                          ? "rgba(245,184,74,0.35)"
+                          : flag.status === "unknown"
+                            ? "var(--border)"
+                            : "rgba(239,68,68,0.3)"
+                      }`,
                       borderRadius: 4,
                       padding: "2px 8px",
                     }}
                   >
-                    {flag.pass ? t.compliancePass : t.complianceFail}
+                    {flag.status === "partial"
+                      ? t.compliancePass
+                      : flag.status === "unknown"
+                        ? t.complianceUnknown
+                        : t.complianceFail}
                   </span>
                 </div>
                 <p

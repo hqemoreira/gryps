@@ -1,3 +1,4 @@
+import { attachAdjacentEnvironment } from "@/lib/adjacent-environment";
 import { normalizePriorities } from "@/lib/advisor-priorities";
 import { scoreDeterministic, type ScoreInput } from "@/lib/deterministic-score";
 import { chatText, getGroqApiKey } from "@/lib/llm";
@@ -20,6 +21,12 @@ type AdviseBody = {
   email?: string;
   /** Opt-in: polish recommendation paragraph with Groq. Default off. */
   ai_interpretation?: boolean;
+  duty_must_continue?: string;
+  degraded_state?: string;
+  shared_power?: string;
+  shared_backhaul?: string;
+  shared_terminal?: string;
+  backup_tested?: string;
 };
 
 function toScoreInput(body: AdviseBody): ScoreInput {
@@ -33,6 +40,12 @@ function toScoreInput(body: AdviseBody): ScoreInput {
     current_setup: body.current_setup,
     elevation_m: body.elevation_m,
     priorities: normalizePriorities(body.priorities),
+    duty_must_continue: body.duty_must_continue,
+    degraded_state: body.degraded_state,
+    shared_power: body.shared_power as ScoreInput["shared_power"],
+    shared_backhaul: body.shared_backhaul as ScoreInput["shared_backhaul"],
+    shared_terminal: body.shared_terminal as ScoreInput["shared_terminal"],
+    backup_tested: body.backup_tested as ScoreInput["backup_tested"],
   };
 }
 
@@ -92,6 +105,7 @@ export async function scoreSite(body: object): Promise<ResilienceOutput> {
     score_composition: det.score_composition,
     intelligence: det.intelligence,
     evidence: det.evidence,
+    posture: det.posture,
     recommendation_ai: false,
   };
 
@@ -105,7 +119,12 @@ export async function scoreSite(body: object): Promise<ResilienceOutput> {
     : structured;
 
   // Model v0.4 authority is scoreDeterministic. Do not rewrite the headline after the engine.
-  return versionSignature(withProse, body) as ResilienceOutput;
+  const signed = versionSignature(withProse, body) as ResilienceOutput;
+  return attachAdjacentEnvironment(
+    signed,
+    input.site_coordinates?.lat,
+    input.site_coordinates?.lng
+  );
 }
 
 /** Sync path for tests / seeding without awaiting prose */
@@ -123,6 +142,7 @@ export function scoreSiteSync(body: object): ResilienceOutput {
     score_composition: det.score_composition,
     intelligence: det.intelligence,
     evidence: det.evidence,
+    posture: det.posture,
   };
   return versionSignature(structured, body) as ResilienceOutput;
 }

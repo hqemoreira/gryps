@@ -135,6 +135,85 @@ export const DATA_PROVENANCE: DataProvenanceRecord[] = [
     license: "CC BY 4.0",
   },
   {
+    id: "fmi-weather",
+    name: "FMI weather observations",
+    nameFi: "FMI-säähavainnot",
+    source: "Finnish Meteorological Institute open data WFS — weather simple observations",
+    sourceFi: "Ilmatieteen laitoksen avoin data WFS — yksinkertaiset säähavainnot",
+    dateAccessed: "2026-12-29 (on-demand per assessment)",
+    dataType: "Nearest Finnish station snapshot (temperature, wind, 1 h precipitation, snow depth)",
+    dataTypeFi: "Lähimmän Suomen aseman tilannekuva (lämpötila, tuuli, 1 h sade, lumensyvyys)",
+    howUsed:
+      "Adjacent site-posture fact when a Finnish station is returned within 80 km. Not a Model v0.4 score input, not live RF, and not a site survey. Missing series stay missing.",
+    howUsedFi:
+      "Viereinen kohdeasennon fakta, kun suomalainen asema palautuu 80 km säteellä. Ei mallin v0.4 syötettä, ei live-RF:ää eikä kohdekatselmusta. Puuttuva sarja jää puuttumaan.",
+    url: "https://en.ilmatieteenlaitos.fi/open-data",
+    license: "CC BY 4.0",
+  },
+  {
+    id: "smhi-weather",
+    name: "SMHI weather observations",
+    nameFi: "SMHI-säähavainnot",
+    source: "Swedish Meteorological and Hydrological Institute open data metobs — latest hour",
+    sourceFi: "Ruotsin ilmatieteen ja hydrologian laitoksen avoin metobs-data — viimeisin tunti",
+    dateAccessed: "2026-12-29 (on-demand per assessment)",
+    dataType: "Nearest Swedish station snapshot (temperature, wind, 1 h precipitation)",
+    dataTypeFi: "Lähimmän Ruotsin aseman tilannekuva (lämpötila, tuuli, 1 h sade)",
+    howUsed:
+      "Adjacent site-posture fact when a Swedish station is returned within 80 km. Not a Model v0.4 score input, not live RF, and not a site survey.",
+    howUsedFi:
+      "Viereinen kohdeasennon fakta, kun ruotsalainen asema palautuu 80 km säteellä. Ei mallin v0.4 syötettä, ei live-RF:ää eikä kohdekatselmusta.",
+    url: "https://opendata-download-metobs.smhi.se/api",
+    license: "CC BY 4.0",
+  },
+  {
+    id: "vedur-weather",
+    name: "Icelandic Met Office weather observations",
+    nameFi: "Islannin ilmatieteen laitoksen säähavainnot",
+    source: "Veðurstofa Íslands weather API — latest hourly AWS observations",
+    sourceFi: "Veðurstofa Íslands -säähavaintorajapinta — viimeisimmät tuntihavainnot",
+    dateAccessed: "2026-12-29 (on-demand per assessment)",
+    dataType: "Nearest Icelandic station snapshot (temperature, wind, precipitation)",
+    dataTypeFi: "Lähimmän islantilaisen aseman tilannekuva (lämpötila, tuuli, sade)",
+    howUsed:
+      "Adjacent site-posture fact for Icelandic pins when a station is returned within 80 km. Not a Model v0.4 score input, not live RF, and not a site survey.",
+    howUsedFi:
+      "Viereinen kohdeasennon fakta Islannin pisteille, kun asema palautuu 80 km säteellä. Ei mallin v0.4 syötettä, ei live-RF:ää eikä kohdekatselmusta.",
+    url: "https://api.vedur.is/weather/",
+    license: "CC BY 4.0",
+  },
+  {
+    id: "met-norway-forecast",
+    name: "MET Norway Locationforecast",
+    nameFi: "MET Norway Locationforecast",
+    source: "MET Norway Locationforecast 2.0 compact — point forecast",
+    sourceFi: "MET Norway Locationforecast 2.0 compact — piste-ennuste",
+    dateAccessed: "2026-12-29 (on-demand per assessment)",
+    dataType: "Point forecast for the pin (temperature, wind, next-hour precipitation)",
+    dataTypeFi: "Piste-ennuste pinille (lämpötila, tuuli, seuraavan tunnin sade)",
+    howUsed:
+      "Used only when no named national observation is retrieved within 80 km. Labeled as forecast, not a station observation. Not a Model v0.4 score input.",
+    howUsedFi:
+      "Käytetään vain, kun nimettyä kansallista havaintoa ei haeta 80 km säteellä. Merkitään ennusteeksi, ei aseman havainnoksi. Ei mallin v0.4 syötettä.",
+    url: "https://api.met.no/weatherapi/locationforecast/2.0/documentation",
+    license: "CC BY 4.0",
+  },
+  {
+    id: "noaa-kp",
+    name: "NOAA SWPC planetary K-index",
+    nameFi: "NOAA SWPC planetaarinen K-indeksi",
+    source: "NOAA Space Weather Prediction Center planetary K-index JSON",
+    sourceFi: "NOAA Space Weather Prediction Centerin planetaarinen K-indeksi JSON",
+    dateAccessed: "2026-12-29 (on-demand per assessment)",
+    dataType: "Global geomagnetic index snapshot",
+    dataTypeFi: "Globaalin geomagneettisen indeksin tilannekuva",
+    howUsed:
+      "Adjacent site-posture fact. Planetary Kp is not a site RF measurement and is not a Model v0.4 score input.",
+    howUsedFi:
+      "Viereinen kohdeasennon fakta. Planetaarinen Kp ei ole kohteen RF-mittaus eikä mallin v0.4 syöte.",
+    url: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+  },
+  {
     id: "orbital-reference",
     name: "Orbital-class latency & geometry",
     nameFi: "Rataluokan latenssi ja geometria",
@@ -224,6 +303,10 @@ export const RESEARCH_LIMITATIONS: AssumptionItem[] = [
   {
     en: "EU-DEM terrain and Bittimittari (Finland) are shown separately and are not blended into the Signature score.",
     fi: "EU-DEM-maasto ja Bittimittari (Suomi) näytetään erikseen eikä sekoiteta Signature-pisteeseen.",
+  },
+  {
+    en: "Named FMI, SMHI, and Icelandic Met Office weather observations, a labeled MET Norway forecast when observations are missing, and NOAA SWPC planetary K-index, when retrieved, are adjacent posture facts and are not blended into the Signature score. Icing is not retrieved.",
+    fi: "Nimetyt FMI-, SMHI- ja Islannin ilmatieteen laitoksen säähavainnot, merkitty MET Norway -ennuste kun havaintoja ei ole, ja NOAA SWPC -planetaarinen K-indeksi näytetään haettuina viereisinä asentofaktoina eikä niitä sekoiteta Signature-pisteeseen. Jäätämistä ei haeta.",
   },
   {
     en: "Local RF interference is not modeled; significant EMI requires an on-site RF survey. Space-weather effects on HF/satcom at high latitude are not scored.",

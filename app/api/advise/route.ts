@@ -38,6 +38,20 @@ export async function POST(req: NextRequest) {
     input.current_setup = undefined;
   }
   input.priorities = normalizePriorities(input.priorities);
+  for (const key of [
+    "duty_must_continue",
+    "degraded_state",
+    "shared_power",
+    "shared_backhaul",
+    "shared_terminal",
+    "backup_tested",
+  ] as const) {
+    if (input[key] != null && typeof input[key] !== "string") {
+      input[key] = undefined;
+    } else if (typeof input[key] === "string") {
+      input[key] = input[key].trim().slice(0, 280);
+    }
+  }
 
   const ip = getClientIp(req);
   const sql = getSql();

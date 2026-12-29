@@ -7,6 +7,12 @@ import {
 } from "@/lib/advisor-intelligence";
 import { buildEvidencePackage, type EvidencePackage } from "@/lib/evidence-model";
 import {
+  buildSitePosture,
+  readContinuityFacts,
+  type ContinuityFacts,
+  type SitePosture,
+} from "@/lib/site-posture";
+import {
   CONDITIONS_MAX,
   CONFIDENCE_RANGE_HALF,
   MITIGATION_MAX,
@@ -43,7 +49,7 @@ export type ScoreInput = {
   elevation_m?: number;
   /** Mission priorities — re-rank recommendations; do not change Signature score */
   priorities?: AdvisorPriorityId[];
-};
+} & ContinuityFacts;
 
 export type RiskFactor = {
   label: string;
@@ -113,6 +119,7 @@ export type DeterministicResult = {
   score_composition: ScoreComposition;
   intelligence?: AdvisorIntelligence;
   evidence?: EvidencePackage;
+  posture?: SitePosture;
 };
 
 export type ProviderMeta = {
@@ -385,8 +392,9 @@ function buildLevers(opts: {
 }
 
 function effectiveConfidence(p: ProviderMeta, lat: number): number {
+  // GEO above 70°N uses half catalog confidence. A later >72 branch never ran
+  // because latitude >72 already matched this test. Arithmetic stays on this rule.
   if (p.orbit === "GEO" && lat > 70) return Math.min(p.confidence, Math.round(p.confidence * 0.5));
-  if (p.orbit === "GEO" && lat > 72) return Math.min(40, p.confidence);
   return p.confidence;
 }
 
@@ -664,7 +672,11 @@ export function scoreDeterministic(raw: ScoreInput): DeterministicResult {
   };
 
   const risk_factors = buildRisks(providers, lat, sector, autonomy, criticality, score);
-  if (lat > 72 && onlyGeo && !risk_factors.some((r) => r.label.includes("GEO"))) {
+  if (
+    lat > 72 &&
+    onlyGeo &&
+    !risk_factors.some((r) => r.label === "GEO unusable above 72°N")
+  ) {
     risk_factors.unshift({
       label: "GEO unusable above 72°N",
       severity: "critical",
@@ -716,6 +728,13 @@ export function scoreDeterministic(raw: ScoreInput): DeterministicResult {
     grade,
   });
 
+  const posture = buildSitePosture({
+    lat,
+    lng: raw.lng,
+    providers,
+    facts: readContinuityFacts(raw),
+  });
+
   score_composition.confidence_range = confidenceRangeFor(
     score,
     evidence.confidence.band,
@@ -757,6 +776,7 @@ export function scoreDeterministic(raw: ScoreInput): DeterministicResult {
     score_composition,
     intelligence,
     evidence,
+    posture,
   };
 }
 

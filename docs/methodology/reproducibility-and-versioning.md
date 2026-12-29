@@ -8,7 +8,7 @@ For Model v0.4, the same `ScoreInput` passed to `scoreDeterministic` yields the 
 
 For a Phase 1 reference page, reproducibility is the stored samples plus the geometry functions, not a live call to OpenTopoData.
 
-Some other surfaces do not call `scoreDeterministic` at render time. `lib/example-signatures.ts` stores authored results. Two of those records set `modelVersion` to `gryps-signature-v1`. Records that omit `modelVersion` are labelled `gryps-signature-v0.4` by `resolveResearchAssessment` through the `?? MODEL_VERSION` fallback. A database hit in that function returns `signature_sites.output` as stored. Only the seed fallback calls `scoreSiteSync`. Those stored results are not a reproduction of today’s engine unless someone recomputes them and compares. See D-10.
+Live Research Library, map, `/api/signatures`, leftover `/signatures/[slug]` pages, and homepage example pins recompute Model v0.4 from the stored inputs. `lib/example-signatures.ts` still stores authored archive bodies. Those archive integers are not the published page scores. See D-10.
 
 ## Original inputs
 

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { abbreviateResult } from "@/lib/abbreviate-result";
+import { attachAdjacentEnvironment } from "@/lib/adjacent-environment";
+import { assessmentInputsFromStored, attachDerivedAssessment } from "@/lib/attach-derived";
 import type { AdvisoryResult } from "@/lib/resilience-colors";
 import { ensureAdvisorSchema, getSql } from "@/lib/db-schema";
 
@@ -27,7 +29,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const input = row.input as Record<string, unknown>;
     if (input && "email" in input) delete input.email;
 
-    const full = row.output as AdvisoryResult;
+    const stored = row.output as AdvisoryResult;
+    const inputs = assessmentInputsFromStored(input);
+    const derived = attachDerivedAssessment(stored, inputs);
+    const full = await attachAdjacentEnvironment(derived, inputs.lat, inputs.lng);
     const unlocked = row.unlocked_at != null;
 
     // Full payload only when the assessment was unlocked via verified email

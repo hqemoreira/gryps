@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getAllSites } from "@/lib/signatures-db";
+import { parseProviders } from "@/lib/deterministic-score";
+import { scoreSiteSync } from "@/lib/scoring";
 import { capacityStatusFromSignature } from "@/lib/capacity-status";
 import { CapacityMapView, type CapacitySiteView } from "@/components/CapacityMapView";
 import {
@@ -50,9 +52,23 @@ export default async function MapPage() {
   try {
     const rows = await getAllSites();
     sites = rows.map((s) => {
-      const score = s.output?.resilience_signature?.score ?? null;
-      const grade = s.output?.resilience_signature?.grade ?? null;
-      const top = s.output?.connectivity_options?.[0];
+      const live = scoreSiteSync({
+        site_coordinates: { lat: s.lat, lng: s.lng },
+        sector: s.sector,
+        autonomy_level: s.autonomy_level,
+        operation_criticality: s.operation_criticality,
+        current_setup: s.current_setup ?? undefined,
+      });
+      const providers = parseProviders({
+        sector: s.sector,
+        autonomy: s.autonomy_level,
+        criticality: s.operation_criticality,
+        current_setup: s.current_setup ?? undefined,
+        lat: s.lat,
+      }).map((p) => p.id);
+      const score = live.resilience_signature.score;
+      const grade = live.resilience_signature.grade;
+      const top = live.connectivity_options[0];
       const research = researchEntryForSignatureSlug(s.slug);
       const region = mapRegionForSite({
         slug: s.slug,
@@ -73,10 +89,12 @@ export default async function MapPage() {
         region,
         autonomy_level: s.autonomy_level,
         operation_criticality: s.operation_criticality,
+        current_setup: s.current_setup,
+        providers,
         status: capacityStatusFromSignature(grade, score),
         score,
         grade,
-        summary: s.output?.resilience_signature?.summary ?? null,
+        summary: live.resilience_signature.summary,
         last_scored_at: s.last_scored_at ?? null,
         country: s.country,
         municipality: s.municipality,
@@ -86,13 +104,13 @@ export default async function MapPage() {
         top_provider: top?.provider ?? null,
         top_confidence: top?.confidence ?? null,
         top_orbit: orbitFromType(top?.type),
-        orbit_architectures: orbitsFromOptions(s.output?.connectivity_options),
+        orbit_architectures: orbitsFromOptions(live.connectivity_options),
         latency_estimate:
           top?.failover_latency ??
           (s.bittimittari_median_latency_ms != null
             ? `~${Math.round(s.bittimittari_median_latency_ms)} ms (terrestrial evidence)`
             : null),
-        recommendation: s.output?.recommendation ?? null,
+        recommendation: live.recommendation ?? null,
         researchSlug: research?.slug ?? null,
         inResearchLibrary: Boolean(research),
         source: "signature_sites" as const,

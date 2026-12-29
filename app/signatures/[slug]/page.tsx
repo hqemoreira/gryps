@@ -3,6 +3,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getSiteBySlug, getAllSites } from "@/lib/signatures-db";
+import { attachAdjacentEnvironment } from "@/lib/adjacent-environment";
+import { advisorRerunHref, attachDerivedAssessment } from "@/lib/attach-derived";
+import { parseProviders } from "@/lib/deterministic-score";
+import { scoreSiteSync } from "@/lib/scoring";
 import { ResilienceOutput } from "@/components/ResilienceOutput";
 import { GrypsPrintBrand } from "@/components/GrypsMark";
 import { MimirAssistant } from "@/components/MimirAssistant";
@@ -35,7 +39,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const site = await getSiteBySlug(slug);
   if (!site) return { title: "Site not found | GRYPS", robots: { index: false, follow: false } };
 
-  const { score, grade, summary } = site.output.resilience_signature;
+  const live = scoreSiteSync({
+    site_coordinates: { lat: site.lat, lng: site.lng },
+    sector: site.sector,
+    autonomy_level: site.autonomy_level,
+    operation_criticality: site.operation_criticality,
+    current_setup: site.current_setup ?? undefined,
+  });
+  const { score, grade, summary } = live.resilience_signature;
   return {
     title: `${site.name} — Resilience Signature ${score}/${grade} | GRYPS`,
     description: summary,
@@ -57,7 +68,35 @@ export default async function SignatureSitePage({ params }: Props) {
   const site = await getSiteBySlug(slug);
   if (!site) notFound();
 
-  const { score, grade } = site.output.resilience_signature;
+  const live = scoreSiteSync({
+    site_coordinates: { lat: site.lat, lng: site.lng },
+    sector: site.sector,
+    autonomy_level: site.autonomy_level,
+    operation_criticality: site.operation_criticality,
+    current_setup: site.current_setup ?? undefined,
+  });
+  const { score, grade } = live.resilience_signature;
+  const providers = parseProviders({
+    sector: site.sector,
+    autonomy: site.autonomy_level,
+    criticality: site.operation_criticality,
+    current_setup: site.current_setup ?? undefined,
+    lat: site.lat,
+  }).map((p) => p.id);
+  const input = {
+    lat: site.lat,
+    lng: site.lng,
+    sector: site.sector,
+    autonomy_level: site.autonomy_level,
+    operation_criticality: site.operation_criticality,
+    current_setup: site.current_setup ?? undefined,
+    providers,
+  };
+  const result = await attachAdjacentEnvironment(
+    attachDerivedAssessment(live, input),
+    site.lat,
+    site.lng
+  );
   const gc = gradeColor(grade);
   const thin = isThinSignatureSlug(slug);
 
@@ -119,15 +158,8 @@ export default async function SignatureSitePage({ params }: Props) {
           </h1>
 
           <ResilienceOutput
-            result={site.output}
-            input={{
-              lat: site.lat,
-              lng: site.lng,
-              sector: site.sector,
-              autonomy_level: site.autonomy_level,
-              operation_criticality: site.operation_criticality,
-              current_setup: site.current_setup ?? undefined,
-            }}
+            result={result}
+            input={input}
             realData={
               site.real_data_score != null
                 ? {
@@ -177,11 +209,11 @@ export default async function SignatureSitePage({ params }: Props) {
               margin: "0 auto 24px",
             }}
           >
-            This site scored {score} ({grade}). Free · No account required.
+            This site scored {score} ({grade}). Same Model v0.4 inputs refill the Advisor.
           </p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <Link
-              href="/#advisor"
+              href={advisorRerunHref(input)}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -226,11 +258,11 @@ export default async function SignatureSitePage({ params }: Props) {
       />
 
       <MimirAssistant
-        signatureContext={buildMimirSignatureContext(site.output, {
+        signatureContext={buildMimirSignatureContext(result, {
           site: site.name,
           latitude: site.lat,
         })}
-        chips={chipsFromResult(site.output, site.lat)}
+        chips={chipsFromResult(result, site.lat)}
       />
     </div>
   );

@@ -6,6 +6,7 @@ import type { Map, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ensureMapLibreWorker } from "@/lib/maplibre-worker";
 import { EXAMPLE_SIGNATURES } from "@/lib/example-signatures";
+import { scoreDeterministic, parseProviders } from "@/lib/deterministic-score";
 import { researchSlugForExampleId } from "@/lib/research-library";
 import {
   addOpsDecorLayers,
@@ -72,10 +73,18 @@ export function OpsConsoleMap({ lang = "en" }: { lang?: "en" | "fi" }) {
         const lat = ex.input.lat;
         const lng = ex.input.lng;
         if (lat == null || lng == null) continue;
-        const grade = ex.result.resilience_signature.grade;
-        const score = ex.result.resilience_signature.score;
+        const live = scoreDeterministic({
+          lat: ex.input.lat,
+          lng: ex.input.lng,
+          sector: ex.input.sector,
+          autonomy: ex.input.autonomy_level,
+          criticality: ex.input.operation_criticality,
+          current_setup: ex.input.current_setup,
+        });
+        const grade = live.resilience_signature.grade;
+        const score = live.resilience_signature.score;
         const color = gradePinColor(grade);
-        const topRisk = ex.result.risk_factors[0]?.label ?? "—";
+        const topRisk = live.risk_factors[0]?.label ?? "—";
         const title = lang === "fi" ? ex.titleFi : ex.title;
 
         const el = document.createElement("button");
@@ -96,7 +105,16 @@ export function OpsConsoleMap({ lang = "en" }: { lang?: "en" | "fi" }) {
         `;
         el.appendChild(core);
 
-        const advisorUrl = `/?lat=${lat}&lng=${lng}&sector=${encodeURIComponent(ex.input.sector)}&autonomy=${encodeURIComponent(ex.input.autonomy_level)}&criticality=${encodeURIComponent(ex.input.operation_criticality)}#advisor`;
+        const providerIds = parseProviders({
+          sector: ex.input.sector,
+          autonomy: ex.input.autonomy_level,
+          criticality: ex.input.operation_criticality,
+          current_setup: ex.input.current_setup,
+          lat,
+        })
+          .map((p) => p.id)
+          .join(",");
+        const advisorUrl = `/?lat=${lat}&lng=${lng}&sector=${encodeURIComponent(ex.input.sector)}&autonomy=${encodeURIComponent(ex.input.autonomy_level)}&criticality=${encodeURIComponent(ex.input.operation_criticality)}&providers=${encodeURIComponent(providerIds)}#advisor`;
         const assessLabel =
           lang === "fi" ? "Luo Resilience Signature →" : "Generate Resilience Signature →";
         const researchSlug = researchSlugForExampleId(ex.id);

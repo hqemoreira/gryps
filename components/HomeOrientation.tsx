@@ -47,7 +47,7 @@ const COPY = {
   en: {
     modelL: "HOW GRYPS WORKS · THE SYSTEM",
     modelH:
-      "Assess → score → rank → document. Same closed loop every time; the stack is secondary.",
+      "Assess → score → rank → compare → document posture. Same closed loop every time; the stack is secondary.",
     loc: "1 · ASSESS",
     locB: "Coordinates + operational profile — where and what the site needs.",
     op: "2 · SCORE",
@@ -55,7 +55,7 @@ const COPY = {
     conn: "3 · RANK",
     connB: "Connectivity options ordered for this mission.",
     sig: "4 · DOCUMENT",
-    sigB: "Resilience Signature — score, grade, risks, ranked backups. No account for the initial result.",
+    sigB: "Resilience Signature — score, grade, risks, ranked backups, path-independence posture, and what-if compare. No account for the initial result.",
     walkL: "HIRING / SKILL-DEMO PATH",
     walkB:
       "Open the Advisor → fill a site profile → Generate Resilience Signature. Email is optional and only unlocks the longer report.",
@@ -76,7 +76,7 @@ const COPY = {
   fi: {
     modelL: "MITEN GRYPS TOIMII · JÄRJESTELMÄ",
     modelH:
-      "Arvioi → pisteytä → järjestä → dokumentoi. Sama suljettu silmukka joka kerta; pinot ovat toissijaisia.",
+      "Arvioi → pisteytä → järjestä → vertaa → dokumentoi asento. Sama suljettu silmukka joka kerta; pinot ovat toissijaisia.",
     loc: "1 · ARVIOI",
     locB: "Koordinaatit + toimintaprofiili — missä kohde on ja mitä se tarvitsee.",
     op: "2 · PISTEYTÄ",
@@ -84,7 +84,7 @@ const COPY = {
     conn: "3 · JÄRJESTÄ",
     connB: "Yhteysvaihtoehdot järjestettynä tälle tehtävälle.",
     sig: "4 · DOKUMENTOI",
-    sigB: "Resilience Signature — pisteet, arvosana, riskit, sijoitetut varayhteydet. Ei tiliä alustavaan tulokseen.",
+    sigB: "Resilience Signature — pisteet, arvosana, riskit, sijoitetut varayhteydet, polkuriippumattomuusasento ja entä-jos-vertailu. Ei tiliä alustavaan tulokseen.",
     walkL: "OSAAMISDEMO / REKRYPOLKU",
     walkB:
       "Avaa Advisor → täytä kohteen tiedot → Luo Resilience Signature. Sähköposti on valinnainen ja avaa vain pidemmän raportin.",

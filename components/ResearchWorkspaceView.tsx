@@ -1,5 +1,13 @@
 "use client";
-import { useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { ArrowRight, Download, Trash2, GitCompare, FileText } from "lucide-react";
 import { Header } from "@/components/Header";
@@ -13,18 +21,27 @@ import {
   buildComparisonRows,
   deleteSavedAssessment,
   downloadTextFile,
+  environmentOf,
   exportAssessmentMarkdown,
   getSavedAssessment,
   getSavedAssessmentsServerSnapshot,
   getSavedAssessmentsSnapshot,
   gradeOf,
+  postureOf,
   subscribeSavedAssessments,
   recommendedProvider,
+  rankedOptionsOf,
   scoreOf,
   slugifyTitle,
+  updateSavedEnvironment,
   type SavedResearchAssessment,
 } from "@/lib/research-workspace";
 import { MODEL_VERSION } from "@/lib/model-constants";
+import { advisorRerunHref, attachDerivedAssessment } from "@/lib/attach-derived";
+import type { AdjacentEnvironment } from "@/lib/site-posture";
+import { SitePosturePanel } from "@/components/SitePosturePanel";
+import { SiteWhatIf } from "@/components/SiteWhatIf";
+import { localizeRankNote, localizeRankType, localizeSignatureSummary } from "@/lib/rank-copy";
 
 const COPY = {
   en: {
@@ -69,8 +86,15 @@ const COPY = {
     researchOnly: "Research prototype · Indicative analysis — not procurement advice.",
     navCta: "Generate Resilience Signature",
     none: "—",
+    noRiskFlag: "No Model v0.4 risk flag. Unknown independence is not a pass.",
+    rankedOptions: "Ranked connectivity options",
     full: "Full",
     abbreviated: "Abbreviated",
+    rerun: "Re-run on Advisor",
+    posture: "Site posture",
+    duty: "Duty that must continue",
+    degraded: "Acceptable degraded state",
+    backup: "Backup path tested",
   },
   fi: {
     eyebrow: "GRYPS · ARVIOT",
@@ -114,8 +138,15 @@ const COPY = {
     researchOnly: "Tutkimusprototyyppi · Suuntaa-antava analyysi — ei hankintaneuvontaa.",
     navCta: "Luo Resilience Signature",
     none: "—",
+    noRiskFlag: "Ei Model v0.4 -riskimerkintää. Tuntematon riippumattomuus ei ole hyväksyntä.",
+    rankedOptions: "Sijoitetut yhteysvaihtoehdot",
     full: "Täysi",
     abbreviated: "Lyhennetty",
+    rerun: "Aja uudelleen Advisorissa",
+    posture: "Kohteen yhteysasento",
+    duty: "Velvoite, jonka on jatkuttava",
+    degraded: "Hyväksyttävä heikennetty tila",
+    backup: "Varapolku testattu",
   },
 } as const;
 
@@ -149,6 +180,7 @@ export function ResearchWorkspaceView({ initialId }: { initialId?: string | null
   const [compareA, setCompareA] = useState("");
   const [compareB, setCompareB] = useState("");
   const [openedInitial, setOpenedInitial] = useState(false);
+  const environmentAttempted = useRef(new Set<string>());
 
   if (hydrated && !openedInitial) {
     setOpenedInitial(true);
@@ -181,10 +213,51 @@ export function ResearchWorkspaceView({ initialId }: { initialId?: string | null
     }
   }
 
-  function handleExportMd(a: SavedResearchAssessment) {
-    const md = exportAssessmentMarkdown(a);
+  async function ensureEnvironment(a: SavedResearchAssessment): Promise<SavedResearchAssessment> {
+    const existing = environmentOf(a);
+    if (
+      existing &&
+      existing.weather.status === "retrieved" &&
+      existing.space_weather.status === "retrieved"
+    ) {
+      return getSavedAssessment(a.id) ?? a;
+    }
+    if (a.inputs.lat == null || a.inputs.lng == null) return a;
+    try {
+      const res = await fetch(
+        `/api/environment?lat=${encodeURIComponent(String(a.inputs.lat))}&lng=${encodeURIComponent(String(a.inputs.lng))}`
+      );
+      if (!res.ok) return a;
+      const environment = (await res.json()) as AdjacentEnvironment;
+      if (!environment?.weather || !environment?.space_weather) return a;
+      updateSavedEnvironment(a.id, environment);
+      return getSavedAssessment(a.id) ?? { ...a, environment };
+    } catch {
+      return a;
+    }
+  }
+
+  async function handleExportMd(a: SavedResearchAssessment) {
+    const ready = await ensureEnvironment(a);
+    const md = exportAssessmentMarkdown(ready);
     downloadTextFile(`gryps-${slugifyTitle(a.title)}.md`, md);
   }
+
+  useEffect(() => {
+    if (!activeId || environmentAttempted.current.has(activeId)) return;
+    environmentAttempted.current.add(activeId);
+    const current = getSavedAssessment(activeId);
+    if (!current) return;
+    const stored = environmentOf(current);
+    if (
+      stored &&
+      stored.weather.status === "retrieved" &&
+      stored.space_weather.status === "retrieved"
+    ) {
+      return;
+    }
+    void ensureEnvironment(current);
+  }, [activeId]);
 
   const btn: CSSProperties = {
     display: "inline-flex",
@@ -554,9 +627,11 @@ function DetailPanel({
   const gtc = gradeTextColor(grade);
   const gc = gradeColor(grade);
   const model = a.result?.modelVersion ?? a.abbreviated?.modelVersion ?? MODEL_VERSION;
-  const evidence = a.result?.evidence;
+  const derived = a.result ? attachDerivedAssessment(a.result, a.inputs) : undefined;
+  const evidence = derived?.evidence;
   const rec = a.result?.intelligence?.recommendation;
   const comparison = a.result?.intelligence?.comparison ?? [];
+  const posture = postureOf(a);
 
   return (
     <div>
@@ -639,6 +714,9 @@ function DetailPanel({
         <button type="button" style={{ ...btn, color: "var(--accent-red)" }} onClick={onDelete}>
           <Trash2 size={12} /> {t.delete}
         </button>
+        <Link href={advisorRerunHref(a.inputs)} style={{ ...btn, textDecoration: "none" }}>
+          {t.rerun}
+        </Link>
       </div>
 
       <MetaGrid t={t} lang={lang} a={a} model={model} />
@@ -652,9 +730,12 @@ function DetailPanel({
             lineHeight: 1.7,
           }}
         >
-          {a.result?.resilience_signature.summary ??
-            a.abbreviated?.resilience_signature.summary ??
-            t.none}
+          {localizeSignatureSummary(
+            a.result?.resilience_signature.summary ??
+              a.abbreviated?.resilience_signature.summary ??
+              t.none,
+            lang
+          )}
         </p>
       </Section>
 
@@ -675,6 +756,9 @@ function DetailPanel({
               "Priorities",
               (a.inputs.priorities ?? []).map((p) => p.replace(/_/g, " ")).join(", ") || t.none,
             ],
+            [t.duty, a.inputs.duty_must_continue?.trim() || t.none],
+            [t.degraded, a.inputs.degraded_state?.trim() || t.none],
+            [t.backup, a.inputs.backup_tested ?? "unknown"],
           ].map(([k, v]) => (
             <div
               key={k as string}
@@ -700,6 +784,13 @@ function DetailPanel({
           ))}
         </dl>
       </Section>
+
+      <div style={{ marginBottom: 24 }}>
+        <SitePosturePanel posture={posture} lang={lang} />
+      </div>
+      <div style={{ marginBottom: 24 }}>
+        <SiteWhatIf input={a.inputs} lang={lang} />
+      </div>
 
       <Section label={t.assumptions}>
         <ul style={{ margin: 0, paddingLeft: 18 }}>
@@ -748,7 +839,7 @@ function DetailPanel({
           <p style={{ fontFamily: "var(--font-ui)", fontSize: 13, color: "var(--text-muted)" }}>
             {(a.abbreviated?.top_risks ?? [])
               .map((r) => `${r.label} (${r.severity})`)
-              .join(" · ") || t.none}
+              .join(" · ") || t.noRiskFlag}
           </p>
         )}
       </Section>
@@ -809,6 +900,40 @@ function DetailPanel({
               </tbody>
             </table>
           </div>
+        ) : rankedOptionsOf(a).length ? (
+          <>
+            <p
+              style={{
+                fontFamily: "var(--font-data)",
+                fontSize: 10,
+                color: "var(--text-dim)",
+                letterSpacing: "0.08em",
+                marginBottom: 10,
+              }}
+            >
+              {t.rankedOptions}
+            </p>
+            <ol style={{ margin: 0, paddingLeft: 18 }}>
+              {rankedOptionsOf(a).map((option, index) => (
+                <li
+                  key={`${option.provider}-${index}`}
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    fontSize: 13,
+                    color: "var(--text)",
+                    lineHeight: 1.55,
+                    marginBottom: 6,
+                  }}
+                >
+                  <strong>{option.provider}</strong>
+                  {` · ${localizeRankType(option.type, lang)} · ${option.confidence}%`}
+                  <span
+                    style={{ color: "var(--text-muted)" }}
+                  >{` — ${localizeRankNote(option.note, lang)}`}</span>
+                </li>
+              ))}
+            </ol>
+          </>
         ) : (
           <p style={{ fontFamily: "var(--font-ui)", fontSize: 13, color: "var(--text-muted)" }}>
             {recommendedProvider(a)}
@@ -1214,9 +1339,11 @@ function ExportReport({
   const score = scoreOf(a);
   const grade = gradeOf(a);
   const model = a.result?.modelVersion ?? a.abbreviated?.modelVersion ?? MODEL_VERSION;
-  const evidence = a.result?.evidence;
+  const derived = a.result ? attachDerivedAssessment(a.result, a.inputs) : undefined;
+  const evidence = derived?.evidence;
   const rec = a.result?.intelligence?.recommendation;
   const comparison = a.result?.intelligence?.comparison ?? [];
+  const posture = postureOf(a);
 
   return (
     <div>
@@ -1289,9 +1416,12 @@ function ExportReport({
         </p>
 
         <ExportSection title={t.executive}>
-          {a.result?.resilience_signature.summary ??
-            a.abbreviated?.resilience_signature.summary ??
-            t.none}
+          {localizeSignatureSummary(
+            a.result?.resilience_signature.summary ??
+              a.abbreviated?.resilience_signature.summary ??
+              t.none,
+            lang
+          )}
         </ExportSection>
 
         <ExportSection title={t.scenario}>
@@ -1311,15 +1441,25 @@ function ExportReport({
             `Autonomy: ${a.inputs.autonomy_level}`,
             `Criticality: ${a.inputs.operation_criticality}`,
             `Setup: ${a.inputs.current_setup?.trim() || "—"}`,
+            `${t.duty}: ${a.inputs.duty_must_continue?.trim() || t.none}`,
+            `${t.degraded}: ${a.inputs.degraded_state?.trim() || t.none}`,
+            `${t.backup}: ${a.inputs.backup_tested ?? "unknown"}`,
           ].join("\n")}
         </ExportSection>
+
+        <div style={{ marginBottom: 24 }}>
+          <SitePosturePanel posture={posture} lang={lang} />
+        </div>
+        <div style={{ marginBottom: 24 }}>
+          <SiteWhatIf input={a.inputs} lang={lang} />
+        </div>
 
         <ExportSection title={t.findings}>
           {(a.result?.risk_factors ?? [])
             .map((r) => `${r.label} (${r.severity}): ${r.detail}`)
             .join("\n") ||
             (a.abbreviated?.top_risks ?? []).map((r) => `${r.label} (${r.severity})`).join("\n") ||
-            t.none}
+            t.noRiskFlag}
         </ExportSection>
 
         <ExportSection title={t.providers}>
@@ -1330,7 +1470,9 @@ function ExportReport({
                     `${c.provider}: coverage ${c.coverage}, latency ${c.latency}, resilience ${c.resilience}, best for ${c.best_for}`
                 )
                 .join("\n")
-            : recommendedProvider(a)}
+            : rankedOptionsOf(a)
+                .map((o) => `${o.provider} (${o.type}) · ${o.confidence}% — ${o.note}`)
+                .join("\n") || recommendedProvider(a)}
         </ExportSection>
 
         <ExportSection title={t.recommendation}>

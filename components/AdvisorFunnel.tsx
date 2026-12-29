@@ -5,6 +5,12 @@ import type { AbbreviatedAssessment } from "@/lib/abbreviate-result";
 import { gradeColor, gradeTextColor } from "@/lib/resilience-colors";
 import { capNoticesLine } from "@/lib/cap-labels";
 import { CompositionBars } from "@/components/CompositionBars";
+import {
+  localizeBestIfCondition,
+  localizeRankNote,
+  localizeRankType,
+  localizeSignatureSummary,
+} from "@/lib/rank-copy";
 
 type Lang = "en" | "fi";
 
@@ -18,8 +24,9 @@ const COPY = {
     latency: "Typical orbital-class latency (reference)",
     why: "Model commentary",
     topRisks: "Top risks",
-    noMaterialRisks: "No material risk flags",
+    noMaterialRisks: "No Model v0.4 risk flag. Unknown independence is not a pass.",
     noRankedBackup: "No additional catalog backup",
+    rankedOptions: "Ranked connectivity options",
     teaser:
       "This is an abbreviated preview. Email only if you want the detailed assessment — evidence chain, provider comparison, risk factors, and methodology.",
     model: "Research prototype · Non-commercial · Model-based analysis",
@@ -29,7 +36,7 @@ const COPY = {
     posture: "Documented paths",
     postureNone: "No catalog path selected",
     unknowns:
-      "Unknown on this run: ground segment, power, backhaul, and whether named paths fail independently. A real survey would be needed to close those gaps.",
+      "Unknown independence stays unknown. A stated power, backhaul, or terminal fact closes only that cell. A site survey would still be needed for the rest.",
     limitations:
       "Not a site survey, not live RF, not procurement advice, and not legal or NIS2/CER advice. Model v0.4 counts distinct catalog ids.",
   },
@@ -42,8 +49,9 @@ const COPY = {
     latency: "Tyypillinen rataluokan latenssi (viite)",
     why: "Mallikommentti",
     topRisks: "Keskeiset riskit",
-    noMaterialRisks: "Ei merkittäviä riskilippuja",
+    noMaterialRisks: "Ei mallin v0.4 riskilippua. Tuntematon riippumattomuus ei ole hyväksyntä.",
     noRankedBackup: "Ei lisäpolkua katalogissa",
+    rankedOptions: "Sijoitetut yhteysvaihtoehdot",
     teaser:
       "Tämä on lyhennetty esikatselu. Avaa yksityiskohtainen arvio saadaksesi näyttöketjun, toimittajavertailun, riskitekijät ja menetelmän tämän Signaturen taustalla.",
     model: "Tutkimusprototyyppi · Ei-kaupallinen · Mallipohjainen analyysi",
@@ -53,7 +61,7 @@ const COPY = {
     posture: "Dokumentoidut polut",
     postureNone: "Hakemistopolkua ei valittu",
     unknowns:
-      "Tällä ajolla tuntematonta: maa-asema, sähkö, runkoyhteys ja se, vikaantuvatko nimetyt polut riippumatta. Näiden sulkeminen vaatisi oikean katselmuksen.",
+      "Tuntematon riippumattomuus pysyy tuntemattomana. Ilmoitettu sähkö-, runko- tai päätelaitetieto sulkee vain sen solun. Loput vaatisivat kohdekatselmuksen.",
     limitations:
       "Ei kohdekatselmus, ei reaaliaikainen RF, ei hankintaneuvonta eikä oikeudellinen tai NIS2/CER-neuvonta. Malli v0.4 laskee erilliset hakemistotunnisteet.",
   },
@@ -211,7 +219,7 @@ export function InitialAssessment({
                 marginTop: 10,
               }}
             >
-              {sig.summary}
+              {localizeSignatureSummary(sig.summary, lang)}
             </p>
             {(result.modelVersion || result.inputHash) && (
               <p
@@ -273,6 +281,47 @@ export function InitialAssessment({
             </div>
           ))}
         </div>
+
+        {(result.ranked_options?.length ?? 0) > 0 && (
+          <div
+            style={{
+              borderTop: "1px solid var(--border)",
+              paddingTop: 16,
+            }}
+          >
+            <p
+              style={{
+                fontFamily: "var(--font-data)",
+                fontSize: 10,
+                color: "var(--text-dim)",
+                letterSpacing: "0.08em",
+                marginBottom: 10,
+              }}
+            >
+              {t.rankedOptions}
+            </p>
+            <ol style={{ margin: 0, paddingLeft: 18 }}>
+              {result.ranked_options!.map((option, index) => (
+                <li
+                  key={`${option.provider}-${index}`}
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    fontSize: 13,
+                    color: "var(--text)",
+                    lineHeight: 1.55,
+                    marginBottom: 6,
+                  }}
+                >
+                  <strong>{option.provider}</strong>
+                  {` · ${localizeRankType(option.type, lang)} · ${option.confidence}%`}
+                  <span
+                    style={{ color: "var(--text-muted)" }}
+                  >{` — ${localizeRankNote(option.note, lang)}`}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
 
         <div
           style={{
@@ -402,7 +451,7 @@ export function InitialAssessment({
                 {rec.best_if[0].provider}
               </span>
               {" — "}
-              {rec.best_if[0].condition}
+              {localizeBestIfCondition(rec.best_if[0].condition, lang)}
             </p>
           </div>
         )}
@@ -453,6 +502,21 @@ export function InitialAssessment({
                 }}
               >
                 {result.methodology_blurb}
+              </p>
+            )}
+            {typeof result.posture_unknowns === "number" && (
+              <p
+                style={{
+                  fontFamily: "var(--font-ui)",
+                  fontSize: 11,
+                  color: "var(--text-muted)",
+                  lineHeight: 1.55,
+                  marginTop: 6,
+                }}
+              >
+                {lang === "fi"
+                  ? `Polkuriippumattomuus: ${result.posture_unknowns} tuntematonta solua. Asentotaulukko alla dokumentoi jokaisen solun.`
+                  : `Path independence: ${result.posture_unknowns} unknown cell(s). The posture table below documents each cell.`}
               </p>
             )}
           </div>

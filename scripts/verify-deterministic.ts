@@ -9,6 +9,22 @@ import {
 } from "../lib/advisor-fixtures";
 import { assertSanityCases, scoreDeterministic } from "../lib/deterministic-score";
 import { scoreSiteSync } from "../lib/scoring";
+import { EXAMPLE_SIGNATURES } from "../lib/example-signatures";
+import {
+  parseFmiSimpleObservations,
+  parseNoaaPlanetaryKp,
+  parseSmhiLatestHour,
+  parseVedurHourObservations,
+  parseVedurStations,
+  weatherFactFromMetForecast,
+  weatherFactFromObservations,
+  weatherFactFromSmhi,
+  weatherFactFromVedur,
+} from "../lib/adjacent-environment";
+import { applyAdjacentEnvironment } from "../lib/site-posture";
+import { postureFromInputs } from "../lib/attach-derived";
+import { abbreviateResult } from "../lib/abbreviate-result";
+import { localizeBestIfCondition, localizeSignatureSummary } from "../lib/rank-copy";
 
 assertSanityCases();
 
@@ -137,6 +153,260 @@ for (const fixture of ADVISOR_QA_FIXTURES) {
     }
   }
   console.log(`QA ${fixture.id}: ${score} · ${grade} — ${advisorFixtureHref(fixture)}`);
+}
+
+const postureCase = scoreDeterministic({
+  lat: 67,
+  lng: 26,
+  sector: "mining",
+  providers: ["starlink", "iridium"],
+  autonomy: "remote-operated",
+  criticality: "high",
+});
+if (
+  postureCase.resilience_signature.score !== 83 ||
+  postureCase.resilience_signature.grade !== "B"
+) {
+  throw new Error("Homepage mining profile drifted from 83 · B");
+}
+if (!postureCase.posture || postureCase.posture.pairs.length !== 1) {
+  throw new Error("Expected one path-independence pair for Starlink + Iridium");
+}
+if (postureCase.posture.unknown_count < 1) {
+  throw new Error("Default posture must keep independence cells unknown");
+}
+const abbreviatedPosture = postureFromInputs({
+  lat: 67,
+  lng: 26,
+  sector: "mining",
+  providers: ["starlink", "iridium"],
+  autonomy_level: "remote-operated",
+  operation_criticality: "high",
+});
+if (abbreviatedPosture.pairs.length !== 1 || abbreviatedPosture.unknown_count < 1) {
+  throw new Error("Abbreviated saves must still rebuild path-independence posture from inputs");
+}
+const abbreviatedRanked = abbreviateResult(postureCase);
+if (!abbreviatedRanked.ranked_options?.length) {
+  throw new Error("Abbreviated Signature must include ranked connectivity options");
+}
+if (abbreviatedRanked.resilience_signature.score !== 83) {
+  throw new Error("Abbreviated ranking payload must keep the Model v0.4 score");
+}
+if ((abbreviatedRanked.ranked_options?.length ?? 0) < 2) {
+  throw new Error("Homepage mining profile must expose more than the Ranked #1 option");
+}
+if (postureCase.evidence?.chain.some((step) => step.sourceIds.includes("model-v03"))) {
+  throw new Error("Evidence chain still cites model-v03");
+}
+if (postureCase.evidence?.sources.some((s) => s.id === "bittimittari")) {
+  throw new Error("Ad-hoc Advisor evidence must not attach Bittimittari from latitude alone");
+}
+if (!postureCase.posture.survey_gaps.some((gap) => gap.includes("were not retrieved"))) {
+  throw new Error("Sync posture must keep weather series unretrieved until a named fetch runs");
+}
+
+const fmiFixture = `
+<BsWfs:BsWfsElement>
+  <gml:pos>67.36663 26.62901 </gml:pos>
+  <BsWfs:Time>2026-12-29T10:00:00Z</BsWfs:Time>
+  <BsWfs:ParameterName>t2m</BsWfs:ParameterName>
+  <BsWfs:ParameterValue>-2.5</BsWfs:ParameterValue>
+</BsWfs:BsWfsElement>
+<BsWfs:BsWfsElement>
+  <gml:pos>67.36663 26.62901 </gml:pos>
+  <BsWfs:Time>2026-12-29T10:00:00Z</BsWfs:Time>
+  <BsWfs:ParameterName>ws_10min</BsWfs:ParameterName>
+  <BsWfs:ParameterValue>4.2</BsWfs:ParameterValue>
+</BsWfs:BsWfsElement>
+<BsWfs:BsWfsElement>
+  <gml:pos>67.13910 26.89692 </gml:pos>
+  <BsWfs:Time>2026-12-29T10:00:00Z</BsWfs:Time>
+  <BsWfs:ParameterName>t2m</BsWfs:ParameterName>
+  <BsWfs:ParameterValue>-1.0</BsWfs:ParameterValue>
+</BsWfs:BsWfsElement>
+`;
+const parsedFmi = parseFmiSimpleObservations(fmiFixture);
+const weatherFact = weatherFactFromObservations(
+  parsedFmi,
+  67.0,
+  26.0,
+  "https://opendata.fmi.fi/wfs"
+);
+if (!weatherFact || weatherFact.station_lat !== 67.1391 || weatherFact.temperature_c !== -1) {
+  throw new Error("FMI fixture parse must pick the nearest station snapshot");
+}
+const kpFact = parseNoaaPlanetaryKp([
+  { time_tag: "2026-12-29T03:00:00", Kp: 3.67 },
+  { time_tag: "2026-12-29T06:00:00", Kp: 4.0 },
+]);
+if (!kpFact || kpFact.kp !== 4) {
+  throw new Error("NOAA Kp parse must take the latest planetary index");
+}
+const withEnv = applyAdjacentEnvironment(postureCase.posture, {
+  weather: weatherFact,
+  space_weather: kpFact,
+  icing: {
+    status: "unavailable",
+    note: "Icing observations were not retrieved.",
+  },
+  retrieved_at: "2026-12-29T10:00:00.000Z",
+});
+if (withEnv.environment?.weather.temperature_c !== -1) {
+  throw new Error("Adjacent environment must attach to posture");
+}
+if (postureCase.resilience_signature.score !== 83) {
+  throw new Error("Attaching adjacent environment must not be able to change the score path");
+}
+
+const smhiTemp = parseSmhiLatestHour({
+  station: [
+    {
+      key: "25080",
+      name: "Kiruna",
+      latitude: 67.8565,
+      longitude: 20.2937,
+      value: [{ date: 1798538400000, value: "0.3" }],
+    },
+    {
+      key: "188790",
+      name: "Abisko Aut",
+      latitude: 68.3538,
+      longitude: 18.8164,
+      value: [{ date: 1798538400000, value: "1.0" }],
+    },
+  ],
+});
+const smhiFact = weatherFactFromSmhi(
+  smhiTemp,
+  [
+    {
+      key: "25080",
+      name: "Kiruna",
+      lat: 67.8565,
+      lng: 20.2937,
+      time: "2026-12-29T10:00:00.000Z",
+      value: 2.1,
+    },
+  ],
+  [],
+  67.85,
+  20.22,
+  "https://opendata-download-metobs.smhi.se/"
+);
+if (!smhiFact || smhiFact.station_name !== "Kiruna" || smhiFact.temperature_c !== 0.3) {
+  throw new Error("SMHI fixture parse must pick the nearest Swedish station");
+}
+
+const vedurFact = weatherFactFromVedur(
+  parseVedurStations([
+    { station: 1473, name: "Straumsvík", lat: 64.0438, lon: -22.0404 },
+    { station: 1, name: "Reykjavík", lat: 64.1289, lon: -21.9082 },
+  ]),
+  parseVedurHourObservations([
+    { station: 1473, name: "Straumsvík", time: "2026-12-29T11:00:00", t: -1.2, f: 4.4, r: 0 },
+    { station: 1, name: "Reykjavík", time: "2026-12-29T11:00:00", t: -0.8, f: 3.1, r: 0 },
+  ]),
+  64.15,
+  -21.95,
+  "https://api.vedur.is/weather/observations/aws/hour/latest"
+);
+if (!vedurFact || vedurFact.station_name !== "Reykjavík" || vedurFact.temperature_c !== -0.8) {
+  throw new Error("Vedur fixture parse must pick the nearest Icelandic station");
+}
+
+const metFact = weatherFactFromMetForecast(
+  {
+    properties: {
+      timeseries: [
+        {
+          time: "2026-12-29T10:00:00Z",
+          data: {
+            instant: { details: { air_temperature: 3.4, wind_speed: 0.8 } },
+            next_1_hours: { details: { precipitation_amount: 0 } },
+          },
+        },
+      ],
+    },
+  },
+  68.15,
+  13.6,
+  "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+);
+if (!metFact || metFact.kind !== "forecast" || metFact.temperature_c !== 3.4) {
+  throw new Error("MET Locationforecast fixture must be labeled as a forecast");
+}
+
+const sharedPower = scoreDeterministic({
+  lat: 67,
+  lng: 26,
+  sector: "mining",
+  providers: ["starlink", "iridium"],
+  autonomy: "remote-operated",
+  criticality: "high",
+  shared_power: "yes",
+});
+if (sharedPower.resilience_signature.score !== 83) {
+  throw new Error("Continuity facts must not change the Model v0.4 score");
+}
+const powerCell = sharedPower.posture?.pairs[0]?.cells.find((c) => c.level === "power");
+if (powerCell?.status !== "evidenced-shared") {
+  throw new Error("Operator shared_power=yes must mark power as evidenced-shared");
+}
+
+const geoPolar = scoreDeterministic({
+  lat: 75,
+  sector: "maritime",
+  providers: ["inmarsat"],
+  autonomy: "remote-operated",
+  criticality: "standard",
+});
+if (!geoPolar.risk_factors.some((r) => r.label === "GEO unusable above 72°N")) {
+  throw new Error("GEO-only site above 72°N must show the distinct GEO unusable risk");
+}
+
+const exampleLocks: Record<string, { score: number; grade: string }> = {
+  "maritime-offshore": { score: 41, grade: "D" },
+  "mining-autonomous": { score: 75, grade: "B" },
+  "forestry-mixed": { score: 46, grade: "D" },
+  "iceland-autonomous-fleet": { score: 78, grade: "B" },
+};
+for (const ex of EXAMPLE_SIGNATURES) {
+  const live = scoreDeterministic({
+    lat: ex.input.lat,
+    lng: ex.input.lng,
+    sector: ex.input.sector,
+    autonomy: ex.input.autonomy_level,
+    criticality: ex.input.operation_criticality,
+    current_setup: ex.input.current_setup,
+  });
+  const lock = exampleLocks[ex.id];
+  if (!lock) throw new Error(`No score lock for example ${ex.id}`);
+  if (
+    live.resilience_signature.score !== lock.score ||
+    live.resilience_signature.grade !== lock.grade
+  ) {
+    throw new Error(
+      `[${ex.id}] engine ${live.resilience_signature.score} · ${live.resilience_signature.grade} drifted from ${lock.score} · ${lock.grade}`
+    );
+  }
+}
+
+const miningSummary = postureCase.resilience_signature.summary;
+if (localizeSignatureSummary(miningSummary, "en") !== miningSummary) {
+  throw new Error("English Signature summary must stay the engine string");
+}
+const miningSummaryFi = localizeSignatureSummary(miningSummary, "fi");
+if (!miningSummaryFi.includes("kaivoskohde") || !miningSummaryFi.includes("83 · B")) {
+  throw new Error(`Finnish Signature summary missed the locked mining score: ${miningSummaryFi}`);
+}
+if (
+  localizeBestIfCondition(
+    "bandwidth and low latency matter more than independent polar backup",
+    "fi"
+  ) === "bandwidth and low latency matter more than independent polar backup"
+) {
+  throw new Error("Finnish best-if copy must not stay English");
 }
 
 console.log("All deterministic sanity cases passed.");

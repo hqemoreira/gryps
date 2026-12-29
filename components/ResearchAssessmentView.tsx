@@ -10,6 +10,7 @@ import { gradeColor } from "@/lib/resilience-colors";
 import { SCORING_MODEL_LABEL } from "@/lib/model-constants";
 import type { ResolvedResearchAssessment } from "@/lib/research-library";
 import { getBittimittariReference } from "@/lib/bittimittari-reference";
+import { advisorRerunHref } from "@/lib/attach-derived";
 import { useLang } from "@/lib/use-lang";
 
 const UI = {
@@ -58,13 +59,7 @@ const UI = {
 } as const;
 
 function advisorHref(input: ResolvedResearchAssessment["input"]): string {
-  const p = new URLSearchParams();
-  if (input.lat != null) p.set("lat", String(input.lat));
-  if (input.lng != null) p.set("lng", String(input.lng));
-  if (input.sector) p.set("sector", input.sector);
-  if (input.autonomy_level) p.set("autonomy", input.autonomy_level);
-  if (input.operation_criticality) p.set("criticality", input.operation_criticality);
-  return `/?${p.toString()}#advisor`;
+  return advisorRerunHref(input);
 }
 
 export function ResearchAssessmentView({ data }: { data: ResolvedResearchAssessment }) {

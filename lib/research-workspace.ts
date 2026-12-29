@@ -5,8 +5,15 @@
 
 import type { AbbreviatedAssessment } from "@/lib/abbreviate-result";
 import type { AdvisorPriorityId } from "@/lib/advisor-priorities";
+import { attachDerivedAssessment, postureFromInputs } from "@/lib/attach-derived";
+import { scoreDeterministic } from "@/lib/deterministic-score";
 import type { AdvisoryResult, AssessmentInputs } from "@/lib/resilience-colors";
 import { MODEL_VERSION } from "@/lib/model-constants";
+import {
+  applyAdjacentEnvironment,
+  type AdjacentEnvironment,
+  type SitePosture,
+} from "@/lib/site-posture";
 
 export const WORKSPACE_STORAGE_KEY = "gryps-research-workspace-v1";
 export const WORKSPACE_MAX = 40;
@@ -22,6 +29,8 @@ export type SavedResearchAssessment = {
   inputs: AssessmentInputs;
   result?: AdvisoryResult;
   abbreviated?: AbbreviatedAssessment;
+  /** Named adjacent series fetched after save. Never a score input. */
+  environment?: AdjacentEnvironment;
   /** Free-form researcher note */
   notes?: string;
 };
@@ -176,7 +185,8 @@ export function saveResearchAssessment(opts: {
     scenarioSlug: opts.scenarioSlug,
     scenarioLabel: opts.scenarioLabel,
     inputs: { ...opts.inputs },
-    result: opts.result,
+    result: opts.result ? attachDerivedAssessment(opts.result, opts.inputs) : undefined,
+    environment: opts.result?.posture?.environment,
     abbreviated: opts.abbreviated,
     notes: opts.notes,
   };
@@ -203,6 +213,38 @@ export function updateSavedNotes(id: string, notes: string): void {
   writeAll(all);
 }
 
+export function updateSavedEnvironment(id: string, environment: AdjacentEnvironment): void {
+  const all = listSavedAssessments().map((a) => {
+    if (a.id !== id) return a;
+    const next: SavedResearchAssessment = { ...a, environment };
+    if (a.result) {
+      next.result = {
+        ...a.result,
+        posture: applyAdjacentEnvironment(postureFromInputs(a.inputs), environment),
+      };
+    }
+    return next;
+  });
+  writeAll(all);
+}
+
+export function environmentOf(a: SavedResearchAssessment): AdjacentEnvironment | undefined {
+  return a.environment ?? a.result?.posture?.environment;
+}
+
+export function postureOf(a: SavedResearchAssessment): SitePosture {
+  const environment = environmentOf(a);
+  const base = a.result
+    ? (attachDerivedAssessment(a.result, a.inputs).posture ?? postureFromInputs(a.inputs))
+    : postureFromInputs(a.inputs);
+  const fresh = postureFromInputs(a.inputs);
+  const posture = {
+    ...fresh,
+    environment: base.environment ?? fresh.environment,
+  };
+  return environment ? applyAdjacentEnvironment(posture, environment) : posture;
+}
+
 export function scoreOf(a: SavedResearchAssessment): number {
   return a.result?.resilience_signature.score ?? a.abbreviated?.resilience_signature.score ?? 0;
 }
@@ -218,6 +260,44 @@ export function recommendedProvider(a: SavedResearchAssessment): string {
     a.abbreviated?.recommended.provider ??
     "—"
   );
+}
+
+export type RankedOptionRow = {
+  provider: string;
+  type: string;
+  confidence: number;
+  note: string;
+};
+
+/** Ranked connectivity options from the stored payload, or recomputed from inputs. Does not change the stored score. */
+export function rankedOptionsOf(a: SavedResearchAssessment): RankedOptionRow[] {
+  if (a.result?.connectivity_options?.length) {
+    return a.result.connectivity_options.slice(0, 5).map((o) => ({
+      provider: o.provider,
+      type: o.type,
+      confidence: o.confidence,
+      note: o.note,
+    }));
+  }
+  if (a.abbreviated?.ranked_options?.length) {
+    return a.abbreviated.ranked_options;
+  }
+  const live = scoreDeterministic({
+    lat: a.inputs.lat,
+    lng: a.inputs.lng,
+    sector: a.inputs.sector,
+    autonomy: a.inputs.autonomy_level,
+    criticality: a.inputs.operation_criticality,
+    providers: a.inputs.providers,
+    current_setup: a.inputs.current_setup,
+    priorities: a.inputs.priorities,
+  });
+  return live.connectivity_options.slice(0, 5).map((o) => ({
+    provider: o.provider,
+    type: o.type,
+    confidence: o.confidence,
+    note: o.note,
+  }));
 }
 
 export type CompareField = {
@@ -301,6 +381,19 @@ export function buildComparisonRows(
       b: recommendedProvider(right),
     },
     {
+      key: "ranked",
+      labelEn: "Ranked connectivity options",
+      labelFi: "Sijoitetut yhteysvaihtoehdot",
+      a:
+        rankedOptionsOf(left)
+          .map((o) => `${o.provider} (${o.confidence}%)`)
+          .join(" · ") || "—",
+      b:
+        rankedOptionsOf(right)
+          .map((o) => `${o.provider} (${o.confidence}%)`)
+          .join(" · ") || "—",
+    },
+    {
       key: "setup",
       labelEn: "Current setup",
       labelFi: "Nykyinen kokoonpano",
@@ -314,6 +407,34 @@ export function buildComparisonRows(
       a: left.result?.modelVersion ?? left.abbreviated?.modelVersion ?? MODEL_VERSION,
       b: right.result?.modelVersion ?? right.abbreviated?.modelVersion ?? MODEL_VERSION,
     },
+    {
+      key: "unknowns",
+      labelEn: "Unknown independence cells",
+      labelFi: "Tuntemattomat riippumattomuussolut",
+      a: String(postureOf(left).unknown_count),
+      b: String(postureOf(right).unknown_count),
+    },
+    {
+      key: "duty",
+      labelEn: "Duty that must continue",
+      labelFi: "Velvoite, jonka on jatkuttava",
+      a: left.inputs.duty_must_continue?.trim() || "unknown",
+      b: right.inputs.duty_must_continue?.trim() || "unknown",
+    },
+    {
+      key: "degraded",
+      labelEn: "Acceptable degraded state",
+      labelFi: "Hyväksyttävä heikennetty tila",
+      a: left.inputs.degraded_state?.trim() || "unknown",
+      b: right.inputs.degraded_state?.trim() || "unknown",
+    },
+    {
+      key: "backup",
+      labelEn: "Backup path tested",
+      labelFi: "Varapolku testattu",
+      a: left.inputs.backup_tested ?? "unknown",
+      b: right.inputs.backup_tested ?? "unknown",
+    },
   ];
 }
 
@@ -324,7 +445,9 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
   const model = a.result?.modelVersion ?? a.abbreviated?.modelVersion ?? MODEL_VERSION;
   const date = new Date(a.savedAt).toISOString().slice(0, 10);
   const rec = a.result?.intelligence?.recommendation;
-  const evidence = a.result?.evidence;
+  const attached = a.result ? attachDerivedAssessment(a.result, a.inputs) : undefined;
+  const posture = postureOf(a);
+  const evidence = attached?.evidence;
   const comparison = a.result?.intelligence?.comparison ?? [];
   const lines: string[] = [
     "# GRYPS Research Assessment",
@@ -355,6 +478,10 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
     `- Criticality: ${a.inputs.operation_criticality}`,
     `- Current setup: ${a.inputs.current_setup?.trim() || "—"}`,
     `- Mission priorities: ${(a.inputs.priorities ?? []).join(", ") || "—"}`,
+    `- Duty that must continue: ${a.inputs.duty_must_continue?.trim() || "unknown"}`,
+    `- Acceptable degraded state: ${a.inputs.degraded_state?.trim() || "unknown"}`,
+    `- Shared power / backhaul / terminal: ${a.inputs.shared_power ?? "unknown"} / ${a.inputs.shared_backhaul ?? "unknown"} / ${a.inputs.shared_terminal ?? "unknown"}`,
+    `- Backup tested: ${a.inputs.backup_tested ?? "unknown"}`,
     "",
     "## Findings",
     "",
@@ -372,6 +499,9 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
       lines.push(`- **${r.label}** (${r.severity})`);
     }
     lines.push("");
+  } else if (a.abbreviated || a.result) {
+    lines.push(a.abbreviated ? "### Top risks (abbreviated)" : "### Risk factors", "");
+    lines.push("- No Model v0.4 risk flag. Unknown independence is not a pass.", "");
   }
 
   if (a.result?.redundancy_gaps?.length) {
@@ -398,7 +528,15 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
     }
     lines.push("");
   } else {
-    lines.push(`- ${recommendedProvider(a)}`, "");
+    const ranked = rankedOptionsOf(a);
+    if (ranked.length) {
+      for (const o of ranked) {
+        lines.push(`- **${o.provider}** (${o.type}) — confidence ${o.confidence}% — ${o.note}`);
+      }
+      lines.push("");
+    } else {
+      lines.push(`- ${recommendedProvider(a)}`, "");
+    }
   }
 
   lines.push("## Recommendation", "");
@@ -416,6 +554,57 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
     }
   } else {
     lines.push(a.result?.recommendation ?? a.abbreviated?.recommended.why ?? "—", "");
+  }
+
+  if (posture) {
+    const p = posture;
+    lines.push("## Site posture", "");
+    lines.push(`Duty: ${p.duty_must_continue ?? "unknown"}`, "");
+    lines.push(`Degraded state: ${p.degraded_state ?? "unknown"}`, "");
+    lines.push(`Backup tested: ${p.backup_tested}`, "");
+    lines.push(
+      `GEO elevation: ${p.geo_elevation_deg == null ? "unknown" : `${p.geo_elevation_deg.toFixed(1)}°`} — ${p.geo_elevation_note}`,
+      ""
+    );
+    lines.push(`Unknown independence cells: ${p.unknown_count}`, "");
+    if (!p.environment) {
+      lines.push("### Adjacent environment series", "");
+      lines.push("Adjacent environment series were not attached to this saved assessment.", "");
+    }
+    if (p.environment) {
+      const w = p.environment.weather;
+      const k = p.environment.space_weather;
+      lines.push("### Adjacent environment series", "");
+      lines.push(
+        "Named public series. Not a Model v0.4 score input, not live RF, and not a site survey.",
+        ""
+      );
+      if (w.status === "retrieved") {
+        const kind = w.kind === "forecast" ? "forecast" : "observation";
+        const station = w.station_name ? ` · ${w.station_name}` : "";
+        lines.push(
+          `- Weather ${kind}: ${w.temperature_c == null ? "—" : `${w.temperature_c < 0 ? "−" : ""}${Math.abs(w.temperature_c)}`} °C · wind ${w.wind_ms ?? "—"} m/s · precip ${w.precip_1h_mm ?? "—"} mm/1 h · snow ${w.snow_depth_cm ?? "—"} cm · ${w.observed_at ?? "—"} · ${w.distance_km ?? "—"} km${station} · ${w.source} (${w.license})`
+        );
+      } else {
+        lines.push(`- Weather: not retrieved. ${w.note}`);
+      }
+      if (k.status === "retrieved") {
+        lines.push(`- NOAA SWPC Kp: ${k.kp ?? "—"} at ${k.observed_at ?? "—"}`);
+      } else {
+        lines.push(`- NOAA SWPC Kp: not retrieved. ${k.note}`);
+      }
+      lines.push(`- Icing: ${p.environment.icing.note}`, "");
+    }
+    for (const pair of p.pairs) {
+      lines.push(`### ${pair.a} · ${pair.b}`, "");
+      for (const cell of pair.cells) {
+        lines.push(`- **${cell.level}** (${cell.status}): ${cell.note}`);
+      }
+      lines.push("");
+    }
+    lines.push("### Survey gaps", "");
+    for (const gap of p.survey_gaps) lines.push(`- ${gap}`);
+    lines.push("");
   }
 
   lines.push("## Evidence", "");

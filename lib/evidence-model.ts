@@ -233,7 +233,9 @@ function pickSources(sector: SectorId, lat: number): EvidenceSource[] {
     "eu-dem",
   ]);
   if (sector === "forestry") ids.add("forestry-fi");
-  if (lat >= 55 && lat <= 72) ids.add("bittimittari"); // may apply for FI seeds
+  // Bittimittari is Finland municipality-seed evidence only. Latitude alone
+  // does not prove a Finnish municipality join (D-12).
+  void lat;
   return BASE_SOURCES.filter((s) => ids.has(s.id));
 }
 
@@ -329,13 +331,13 @@ export function buildEvidencePackage(opts: {
       id: "scoring",
       label: "GRYPS scoring factors",
       summary: scoring,
-      sourceIds: ["model-v03", "resilience-scoring"],
+      sourceIds: ["model-v04", "resilience-scoring"],
     },
     {
       id: "recommendation",
       label: "Provider recommendation",
       summary: `Signature ${opts.score}/100 · ${opts.grade}. Model recommends ${recLabel} as the leading fit for this evidence chain — indicative research output, not procurement advice.`,
-      sourceIds: ["model-v03", "provider-catalog"],
+      sourceIds: ["model-v04", "provider-catalog"],
     },
   ];
 
@@ -355,6 +357,7 @@ export function buildEvidencePackage(opts: {
       "Not live constellation telemetry, outage feeds, or a coverage SLA.",
       "Not procurement, insurance, certification, or legal advice (including NIS2/CER).",
       "EU-DEM terrain and Bittimittari (Finland) are shown separately and are not blended into the Signature score.",
+      "Named Nordic weather observations or a labeled MET Norway forecast, and NOAA SWPC planetary K-index, when retrieved, are adjacent posture facts and are not blended into the Signature score.",
       "Recommendations are indicative outputs of an experimental intelligence framework.",
     ],
     methodology_summary:

@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, useState, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, LocateFixed, Download } from "lucide-react";
 import {
   ResilienceOutput,
@@ -13,8 +14,17 @@ import {
   UnlockFullAssessment,
 } from "@/components/AdvisorFunnel";
 import { SaveToWorkspace } from "@/components/SaveToWorkspace";
+import { TeaserContinuity } from "@/components/TeaserContinuity";
 import { CompositionBars } from "@/components/CompositionBars";
 import { isAbbreviatedAssessment, type AbbreviatedAssessment } from "@/lib/abbreviate-result";
+import { advisorRerunHref, assessmentInputsFromStored, attachDerivedAssessment, postureFromInputs } from "@/lib/attach-derived";
+import {
+  buildAssessmentTitle,
+  downloadTextFile,
+  exportAssessmentMarkdown,
+  slugifyTitle,
+} from "@/lib/research-workspace";
+import { applyAdjacentEnvironment, normalizeTriState, type AdjacentEnvironment, type SitePosture } from "@/lib/site-posture";
 import { GrypsPrintBrand } from "@/components/GrypsMark";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -210,11 +220,6 @@ function coordsInNordicBounds(lat: number, lng: number): boolean {
 }
 
 // ── Advisor form ──────────────────────────────────────────────────────────────
-function getQueryParams(): URLSearchParams {
-  if (typeof window === "undefined") return new URLSearchParams();
-  return new URLSearchParams(window.location.search);
-}
-
 const ANON_RUNS_KEY = "gryps-anon-runs";
 
 function readAnonRuns(): number {
@@ -337,6 +342,8 @@ function SignatureReveal({
   const [visible, setVisible] = useState(0);
   // Skip telemetry delay when restoring a full unlocked report (also avoids blank PDF page 1).
   const [done, setDone] = useState(() => depth === "full" && !!full);
+  const [teaserPosture, setTeaserPosture] = useState<SitePosture | undefined>();
+  const [copiedRerun, setCopiedRerun] = useState(false);
 
   useEffect(() => {
     if (done) return;
@@ -443,6 +450,70 @@ function SignatureReveal({
                 >
                   <Download size={13} /> {lang === "fi" ? "Lataa PDF" : "Download PDF"}
                 </button>
+                <button
+                  type="button"
+                  className="gryps-result-tool-btn"
+                  onClick={() => {
+                    void (async () => {
+                      let posture = teaserPosture ?? postureFromInputs(assessmentInputs);
+                      if (
+                        !posture.environment &&
+                        assessmentInputs.lat != null &&
+                        assessmentInputs.lng != null
+                      ) {
+                        try {
+                          const res = await fetch(
+                            `/api/environment?lat=${encodeURIComponent(String(assessmentInputs.lat))}&lng=${encodeURIComponent(String(assessmentInputs.lng))}`
+                          );
+                          if (res.ok) {
+                            const environment = (await res.json()) as AdjacentEnvironment;
+                            if (environment?.weather && environment?.space_weather) {
+                              posture = applyAdjacentEnvironment(posture, environment);
+                            }
+                          }
+                        } catch {
+                          /* keep posture without named series */
+                        }
+                      }
+                      const title = buildAssessmentTitle(
+                        assessmentInputs,
+                        abbreviated.resilience_signature.score,
+                        lang
+                      );
+                      const md = exportAssessmentMarkdown({
+                        id: "teaser",
+                        title,
+                        savedAt: new Date().toISOString(),
+                        depth: "abbreviated",
+                        inputs: assessmentInputs,
+                        abbreviated,
+                        environment: posture.environment,
+                      });
+                      downloadTextFile(`gryps-${slugifyTitle(title)}.md`, md);
+                    })();
+                  }}
+                >
+                  {lang === "fi" ? "Vie markdown" : "Export markdown"}
+                </button>
+                <button
+                  type="button"
+                  className="gryps-result-tool-btn"
+                  onClick={() => {
+                    const href = `${window.location.origin}${advisorRerunHref(assessmentInputs)}`;
+                    void navigator.clipboard.writeText(href).then(() => {
+                      setCopiedRerun(true);
+                      window.setTimeout(() => setCopiedRerun(false), 2000);
+                    });
+                  }}
+                >
+                  {copiedRerun
+                    ? lang === "fi"
+                      ? "Linkki kopioitu"
+                      : "Link copied"
+                    : lang === "fi"
+                      ? "Kopioi uudelleenajolinkki"
+                      : "Copy re-run link"}
+                </button>
               </div>
               <p className="gryps-result-tool-note">
                 {lang === "fi"
@@ -457,6 +528,7 @@ function SignatureReveal({
                 (id) => id && id !== "none"
               )}
             />
+            <TeaserContinuity inputs={assessmentInputs} lang={lang} onPosture={setTeaserPosture} />
             <UnlockFullAssessment submissionId={submissionId} lang={lang} />
           </>
         ) : null}
@@ -520,6 +592,12 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
   const [autonomy, setAutonomy] = useState(HERO_DEMO_INPUT.autonomy);
   const [criticality, setCriticality] = useState(HERO_DEMO_INPUT.criticality);
   const [priorities, setPriorities] = useState<AdvisorPriorityId[]>([]);
+  const [dutyMustContinue, setDutyMustContinue] = useState("");
+  const [degradedState, setDegradedState] = useState("");
+  const [sharedPower, setSharedPower] = useState<"unknown" | "yes" | "no">("unknown");
+  const [sharedBackhaul, setSharedBackhaul] = useState<"unknown" | "yes" | "no">("unknown");
+  const [sharedTerminal, setSharedTerminal] = useState<"unknown" | "yes" | "no">("unknown");
+  const [backupTested, setBackupTested] = useState<"unknown" | "yes" | "no">("unknown");
   const [aiInterpretation, setAiInterpretation] = useState(false);
   const [loading, setLoading] = useState(false);
   const [depth, setDepth] = useState<"abbreviated" | "full">("abbreviated");
@@ -543,12 +621,17 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
     () => true,
     () => false
   );
+  const searchParams = useSearchParams();
+  const searchKey = searchParams.toString();
   const [urlHydrated, setUrlHydrated] = useState(false);
+  const [appliedSearch, setAppliedSearch] = useState<string | null>(null);
 
   // Apply share-link params after hydration. SSR must keep the demo defaults.
-  if (clientReady && !urlHydrated) {
+  // Re-apply when the query string changes so Re-run / share links work without a full reload.
+  if (clientReady && appliedSearch !== searchKey) {
+    setAppliedSearch(searchKey);
     setUrlHydrated(true);
-    const q = getQueryParams();
+    const q = new URLSearchParams(searchKey);
     const latQ = q.get("lat");
     const lngQ = q.get("lng");
     const sectorQ = q.get("sector");
@@ -564,6 +647,8 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
     const setupQ = q.get("setup") ?? "";
     const sid = q.get("sid");
     const unlock = q.get("unlock");
+    const dutyQ = q.get("duty");
+    const degradedQ = q.get("degraded");
 
     if (latQ) setLat(latQ);
     if (lngQ) setLng(lngQ);
@@ -577,7 +662,28 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
     } else if (setupQ) setProviders(inferProvidersFromSetup(setupQ));
     if (prioritiesQ.length) setPriorities(prioritiesQ);
     if (setupQ) setLegacySetup(setupQ);
+    if (dutyQ) setDutyMustContinue(dutyQ.slice(0, 280));
+    if (degradedQ) setDegradedState(degradedQ.slice(0, 280));
+    if (q.get("shared_power")) setSharedPower(normalizeTriState(q.get("shared_power")));
+    if (q.get("shared_backhaul")) setSharedBackhaul(normalizeTriState(q.get("shared_backhaul")));
+    if (q.get("shared_terminal")) setSharedTerminal(normalizeTriState(q.get("shared_terminal")));
+    if (q.get("backup_tested")) setBackupTested(normalizeTriState(q.get("backup_tested")));
     if (sid) setShareId(sid);
+
+    // Re-run / share-profile links must return to the Advisor form even when a
+    // previous Signature is still mounted on this page.
+    if (!sid || q.get("rerun") === "1") {
+      if (!sid) {
+        setShareId(null);
+      }
+      setAbbreviated(null);
+      setFullResult(null);
+      setDepth("abbreviated");
+      setRealData(undefined);
+      setError("");
+      setBoundsError("");
+      setUnlockBanner(null);
+    }
 
     if (unlock === "invalid" || unlock === "expired" || unlock === "error") {
       setUnlockBannerTone("err");
@@ -589,10 +695,20 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
     }
   }
 
+  useEffect(() => {
+    if (!urlHydrated) return;
+    const q = new URLSearchParams(searchKey);
+    if (!q.get("sid")) restoredSid.current = null;
+    if (q.get("rerun") !== "1") return;
+    q.delete("rerun");
+    const qs = q.toString();
+    window.history.replaceState(null, "", qs ? `?${qs}#advisor` : "/#advisor");
+  }, [urlHydrated, searchKey]);
+
   // Restore a shared / unlocked assessment after the URL has been applied.
   useEffect(() => {
     if (!urlHydrated) return;
-    const q = getQueryParams();
+    const q = new URLSearchParams(searchKey);
     const sid = q.get("sid");
     const wantFull = q.get("unlocked") === "1";
     if (!sid || restoredSid.current === sid) return;
@@ -624,6 +740,16 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
               .slice(0, 3)
           );
         }
+        if (typeof inp.duty_must_continue === "string") {
+          setDutyMustContinue(inp.duty_must_continue.slice(0, 280));
+        }
+        if (typeof inp.degraded_state === "string") {
+          setDegradedState(inp.degraded_state.slice(0, 280));
+        }
+        if (inp.shared_power != null) setSharedPower(normalizeTriState(inp.shared_power));
+        if (inp.shared_backhaul != null) setSharedBackhaul(normalizeTriState(inp.shared_backhaul));
+        if (inp.shared_terminal != null) setSharedTerminal(normalizeTriState(inp.shared_terminal));
+        if (inp.backup_tested != null) setBackupTested(normalizeTriState(inp.backup_tested));
         setShareId(String(data.id));
         if (data.use_case) setUseCase(String(data.use_case));
 
@@ -634,7 +760,12 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
             setFullResult(null);
             return;
           }
-          setFullResult(data.result as AdvisoryResult);
+          setFullResult(
+            attachDerivedAssessment(
+              data.result as AdvisoryResult,
+              assessmentInputsFromStored(inp as Record<string, unknown>)
+            )
+          );
           setDepth("full");
           setAbbreviated(null);
           clearAnonRuns();
@@ -658,7 +789,12 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
           setFullResult(null);
         } else {
           // Older rows stored full output before the funnel gate.
-          setFullResult(data.result as AdvisoryResult);
+          setFullResult(
+            attachDerivedAssessment(
+              data.result as AdvisoryResult,
+              assessmentInputsFromStored(inp as Record<string, unknown>)
+            )
+          );
           setDepth("full");
           setAbbreviated(null);
         }
@@ -667,7 +803,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
         console.error("Failed to restore submission", sid, err);
         restoredSid.current = null;
       });
-  }, [lang, urlHydrated]);
+  }, [lang, urlHydrated, searchKey]);
 
   function toggleProvider(id: string) {
     setProviders((prev) => {
@@ -762,6 +898,12 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
           autonomy_level: autonomy,
           operation_criticality: criticality,
           priorities,
+          duty_must_continue: dutyMustContinue || undefined,
+          degraded_state: degradedState || undefined,
+          shared_power: sharedPower,
+          shared_backhaul: sharedBackhaul,
+          shared_terminal: sharedTerminal,
+          backup_tested: backupTested,
           ai_interpretation: aiInterpretation || undefined,
         }),
       });
@@ -780,7 +922,24 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
         setAbbreviated(data.result);
         setDepth("abbreviated");
       } else {
-        setFullResult(data.result as AdvisoryResult);
+        setFullResult(
+          attachDerivedAssessment(data.result as AdvisoryResult, {
+            lat: latNum,
+            lng: lngNum,
+            sector: vertical,
+            autonomy_level: autonomy,
+            operation_criticality: criticality,
+            current_setup: setupStr,
+            providers,
+            priorities: priorities.length ? priorities : undefined,
+            duty_must_continue: dutyMustContinue || undefined,
+            degraded_state: degradedState || undefined,
+            shared_power: sharedPower,
+            shared_backhaul: sharedBackhaul,
+            shared_terminal: sharedTerminal,
+            backup_tested: backupTested,
+          })
+        );
         setDepth("full");
       }
       setRealData(data.realData ?? undefined);
@@ -795,6 +954,12 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
         providers.filter((id) => id && id !== "none").join(",") || "none"
       );
       if (priorities.length) shareParams.set("priorities", priorities.join(","));
+      if (dutyMustContinue) shareParams.set("duty", dutyMustContinue.slice(0, 280));
+      if (degradedState) shareParams.set("degraded", degradedState.slice(0, 280));
+      if (sharedPower !== "unknown") shareParams.set("shared_power", sharedPower);
+      if (sharedBackhaul !== "unknown") shareParams.set("shared_backhaul", sharedBackhaul);
+      if (sharedTerminal !== "unknown") shareParams.set("shared_terminal", sharedTerminal);
+      if (backupTested !== "unknown") shareParams.set("backup_tested", backupTested);
       shareParams.set("modelVersion", String(data.result.modelVersion ?? MODEL_VERSION));
       if (data.id) {
         shareParams.set("sid", String(data.id));
@@ -849,6 +1014,13 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
         ? providersToSetupString(providers)
         : legacySetup || undefined,
       priorities: priorities.length ? priorities : undefined,
+      providers,
+      duty_must_continue: dutyMustContinue || undefined,
+      degraded_state: degradedState || undefined,
+      shared_power: sharedPower,
+      shared_backhaul: sharedBackhaul,
+      shared_terminal: sharedTerminal,
+      backup_tested: backupTested,
     };
     const revealKey =
       depth === "full"
@@ -1236,6 +1408,66 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
           </div>
         </div>
 
+        <details className="gryps-field-group">
+          <summary
+            style={{
+              fontFamily: "var(--font-data)",
+              fontSize: "var(--text-label)",
+              color: "var(--text-dim)",
+              letterSpacing: "0.1em",
+              cursor: "pointer",
+            }}
+          >
+            {t.continuityLabel}
+          </summary>
+          <p
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: 12,
+              color: "var(--text-muted)",
+              margin: "8px 0 12px",
+              lineHeight: 1.5,
+            }}
+          >
+            {t.continuityHint}
+          </p>
+          <label style={labelStyle}>{t.dutyLabel}</label>
+          <input
+            value={dutyMustContinue}
+            onChange={(e) => setDutyMustContinue(e.target.value)}
+            maxLength={280}
+            style={{ ...inputStyle, marginBottom: 12 }}
+          />
+          <label style={labelStyle}>{t.degradedLabel}</label>
+          <input
+            value={degradedState}
+            onChange={(e) => setDegradedState(e.target.value)}
+            maxLength={280}
+            style={{ ...inputStyle, marginBottom: 12 }}
+          />
+          {(
+            [
+              ["sharedPower", sharedPower, setSharedPower, t.sharedPower],
+              ["sharedBackhaul", sharedBackhaul, setSharedBackhaul, t.sharedBackhaul],
+              ["sharedTerminal", sharedTerminal, setSharedTerminal, t.sharedTerminal],
+              ["backupTested", backupTested, setBackupTested, t.backupTested],
+            ] as const
+          ).map(([key, value, setter, label]) => (
+            <div key={key} style={{ marginBottom: 10 }}>
+              <label style={labelStyle}>{label}</label>
+              <select
+                value={value}
+                onChange={(e) => setter(e.target.value as "unknown" | "yes" | "no")}
+                style={selectStyle}
+              >
+                <option value="unknown">{t.triUnknown}</option>
+                <option value="yes">{t.triYes}</option>
+                <option value="no">{t.triNo}</option>
+              </select>
+            </div>
+          ))}
+        </details>
+
         <label
           style={{
             display: "flex",
@@ -1431,8 +1663,8 @@ function HeroSignatureCard({
   const topRisk = result.risk_factors[0]
     ? heroRiskLabel(result.risk_factors[0].label, lang)
     : lang === "fi"
-      ? "Ei merkittäviä riskilippuja"
-      : "No material risk flags";
+      ? "Ei mallin v0.4 riskilippua"
+      : "No Model v0.4 risk flag";
   const topOpt = result.connectivity_options[0];
   const topRec = topOpt ? `${topOpt.provider} · ${topOpt.confidence}` : "—";
   const topRecNote = topOpt?.note ?? "";
@@ -1848,9 +2080,21 @@ const COPY = {
     prioritiesLabel: "MISSION PRIORITIES (OPTIONAL)",
     prioritiesHint:
       "Select up to 3. Same site can recommend differently — priorities re-rank options; they do not change the Signature score.",
+    continuityLabel: "CONTINUITY FACTS (OPTIONAL)",
+    continuityHint:
+      "Does not change the Model v0.4 score. Unknown stays unknown. Used for the posture table on the Signature.",
+    dutyLabel: "DUTY THAT MUST CONTINUE",
+    degradedLabel: "ACCEPTABLE DEGRADED STATE",
+    sharedPower: "PATHS SHARE POWER",
+    sharedBackhaul: "PATHS SHARE BACKHAUL / EGRESS",
+    sharedTerminal: "PATHS SHARE TERMINAL / MAST",
+    backupTested: "BACKUP PATH TESTED",
+    triUnknown: "Unknown",
+    triYes: "Yes",
+    triNo: "No",
     boundsHint: "Coordinates must be within Nordic/Arctic bounds (lat 55–85°, lng −30–40°).",
     noAccountNote:
-      "No account · no email required for the initial Resilience Signature (score, grade, top risks, ranked option). Email is optional — only if you want the longer report.",
+      "No account · no email required for the initial Resilience Signature (score, grade, top risks, ranked options). Email is optional — only if you want the longer report.",
     runAdvisor: "Generate Resilience Signature",
     analysing: "Generating Signature…",
     analyseAnother: "Generate another Signature",
@@ -1894,7 +2138,7 @@ const COPY = {
       {
         n: "04",
         title: "Generate Resilience Signature",
-        body: "Initial Signature: score, grade, top risks, ranked option — no email. Optional email only unlocks the longer report.",
+        body: "Initial Signature: score, grade, top risks, ranked options — no email. Optional email only unlocks the longer report.",
       },
     ],
     examplesLabel: "RESEARCH LIBRARY",
@@ -1953,10 +2197,22 @@ const COPY = {
     prioritiesLabel: "TEHTÄVÄN PRIORITEETIT (VALINNAINEN)",
     prioritiesHint:
       "Valitse enintään 3. Sama kohde voi tuottaa eri suosituksen — prioriteetit järjestävät vaihtoehdot uudelleen; ne eivät muuta Signature-pistettä.",
+    continuityLabel: "JATKUVUUSTIEDOT (VALINNAINEN)",
+    continuityHint:
+      "Ei muuta mallin v0.4 pistettä. Tuntematon pysyy tuntemattomana. Käytetään Signaturen asentotaulukossa.",
+    dutyLabel: "VELVOITE, JONKA ON JATKUTTAVA",
+    degradedLabel: "HYVÄKSYTTÄVÄ HEIKENNETTY TILA",
+    sharedPower: "POLUT JAKAVAT VIRRAN",
+    sharedBackhaul: "POLUT JAKAVAT RUNKOVERKON / LÄHDÖN",
+    sharedTerminal: "POLUT JAKAVAT PÄÄTELÄITTEEN / MASTON",
+    backupTested: "VARAPOLKU TESTATTU",
+    triUnknown: "Tuntematon",
+    triYes: "Kyllä",
+    triNo: "Ei",
     boundsHint:
       "Koordinaattien on oltava Pohjoismaiden tai arktisen alueen rajoissa (lat 55–85°, lng −30–40°).",
     noAccountNote:
-      "Ei tiliä · ei sähköpostia alustavaan Resilience Signatureen (pisteet, arvosana, pääriskit, sijoitettu vaihtoehto). Sähköposti on valinnainen — vain jos haluat pidemmän raportin.",
+      "Ei tiliä · ei sähköpostia alustavaan Resilience Signatureen (pisteet, arvosana, pääriskit, sijoitetut vaihtoehdot). Sähköposti on valinnainen — vain jos haluat pidemmän raportin.",
     runAdvisor: "Luo Resilience Signature",
     analysing: "Luodaan Signaturea…",
     analyseAnother: "Luo toinen Signature",
@@ -2000,7 +2256,7 @@ const COPY = {
       {
         n: "04",
         title: "Luo Resilience Signature",
-        body: "Alustava Signature: pisteet, arvosana, pääriskit, sijoitettu vaihtoehto — ei sähköpostia. Valinnainen sähköposti avaa vain pidemmän raportin.",
+        body: "Alustava Signature: pisteet, arvosana, pääriskit, sijoitetut vaihtoehdot — ei sähköpostia. Valinnainen sähköposti avaa vain pidemmän raportin.",
       },
     ],
     examplesLabel: "RESEARCH LIBRARY",
@@ -2190,7 +2446,9 @@ export default function HomePage() {
             >
               {t.advisorSub}
             </p>
-            <AdvisorForm t={t} lang={lang} />
+            <Suspense fallback={null}>
+              <AdvisorForm t={t} lang={lang} />
+            </Suspense>
           </div>
         </section>
       </FadeUp>
