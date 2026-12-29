@@ -27,7 +27,7 @@ const UI = {
     methodology: "Research methodology →",
     ctaTitle: "Score a site in this scenario",
     ctaBody:
-      "Prefill the Advisor with this scenario’s sector and suggested priorities. Free · No account required. Still research — not procurement.",
+      "Prefill the Advisor with this scenario’s sector and suggested priorities. No account required. Still research — not procurement.",
     ctaBtn: "Generate Resilience Signature",
     chainNote: "Environment → requirements → challenges → technology → providers",
   },
@@ -47,7 +47,7 @@ const UI = {
     methodology: "Tutkimusmenetelmä →",
     ctaTitle: "Pisteytä kohde tässä skenaariossa",
     ctaBody:
-      "Esitäytä Advisor tämän skenaarion toimialalla ja ehdotetuilla prioriteeteilla. Ilmainen · Ei tiliä tarvita. Yhä tutkimusta — ei hankintaa.",
+      "Esitäytä Advisor tämän skenaarion toimialalla ja ehdotetuilla prioriteeteilla. Ei tiliä tarvita. Yhä tutkimusta — ei hankintaa.",
     ctaBtn: "Luo Resilience Signature",
     chainNote: "Ympäristö → vaatimukset → haasteet → teknologia → toimittajat",
   },

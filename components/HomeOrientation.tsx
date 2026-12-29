@@ -5,99 +5,127 @@ import { IA_MODES, labelFor, descFor } from "@/lib/ia-nav";
 import { PROVIDER_INDEX_COUNT } from "@/lib/providers";
 import { RESEARCH_LIBRARY_COUNT } from "@/lib/research-library";
 import { SEED_SITES } from "@/lib/seed-sites";
+import { HOME_EXAMPLE_CARDS } from "@/lib/home-example-cards";
 import type { Lang } from "@/lib/use-lang";
 
 /** Modeled portfolio sites in the research dataset (client-safe; no Neon). */
 export const ASSESSED_SITES_COUNT = SEED_SITES.length;
 
-const EXAMPLE_CARDS = [
-  {
-    href: "/research/finnish-arctic-forestry-inari",
-    placeEn: "INARI · FORESTRY",
-    placeFi: "INARI · METSÄ",
-    lat: "68.9°N",
-    score: "—",
-    grade: "B",
-    noteEn: "Arctic forestry research assessment",
-    noteFi: "Arktinen metsätalouden tutkimusarvio",
-  },
-  {
-    href: "/research/norwegian-maritime-energy-hammerfest",
-    placeEn: "HAMMERFEST · MARITIME",
-    placeFi: "HAMMERFEST · MERI",
-    lat: "70.7°N",
-    score: "—",
-    grade: "A",
-    noteEn: "High-latitude maritime energy context",
-    noteFi: "Korkean leveysasteen merellinen energia",
-  },
-  {
-    href: "/research/arctic-mining-northern-sweden",
-    placeEn: "KIRUNA · MINING",
-    placeFi: "KIRUNA · KAIVOS",
-    lat: "67.9°N",
-    score: "—",
-    grade: "B",
-    noteEn: "Autonomous mining fleet research case",
-    noteFi: "Autonomisen kaivoskaluston tutkimustapaus",
-  },
-] as const;
-
 const COPY = {
   en: {
-    modelL: "HOW GRYPS WORKS · THE SYSTEM",
-    modelH:
-      "Assess → score → rank → compare → document posture. Same closed loop every time; the stack is secondary.",
-    loc: "1 · ASSESS",
-    locB: "Coordinates + operational profile — where and what the site needs.",
-    op: "2 · SCORE",
-    opB: "Deterministic Model v0.4. Optional AI never changes the number.",
-    conn: "3 · RANK",
-    connB: "Connectivity options ordered for this mission.",
-    sig: "4 · DOCUMENT",
-    sigB: "Resilience Signature — score, grade, risks, ranked backups, path-independence posture, and what-if compare. No account for the initial result.",
-    walkL: "HIRING / SKILL-DEMO PATH",
+    problemL: "PROBLEMS THIS ASSESSMENT HANDLES",
+    problems: [
+      {
+        title: "Documented paths can be thin.",
+        body: "A remote site may list one catalog path, or two catalog ids whose power, backhaul, terminal, and operations independence is still unknown.",
+      },
+      {
+        title: "A score does not state the duty.",
+        body: "Model v0.4 returns a number and grade. It does not, by itself, record what must continue, what degraded state is acceptable, or whether the backup path was tested.",
+      },
+      {
+        title: "Public weather is not the radio link.",
+        body: "Named weather observations or forecasts, and planetary Kp, can sit beside the Signature. They do not measure site RF. Icing stays missing when the named sources do not return it.",
+      },
+    ],
+    offerL: "WHAT GRYPS RETURNS",
+    offers: [
+      {
+        title: "Resilience Signature",
+        body: "Deterministic Model v0.4 score, grade, top risk, and ranked catalog options for the submitted profile.",
+      },
+      {
+        title: "Site posture",
+        body: "Documented paths, path-independence cells, continuity duty, and survey gaps. Unknown stays unknown.",
+      },
+      {
+        title: "What-if compare",
+        body: "Change catalog paths for the same site and recompute score, risks, and posture unknowns. This is not a purchase recommendation.",
+      },
+    ],
+    modelL: "HOW A SIGNATURE IS BUILT",
+    modelH: "Assess, score, rank, compare, then document posture. Same loop every time.",
+    steps: [
+      { k: "1 · ASSESS", b: "Coordinates and operational profile — where the site is and what it needs." },
+      { k: "2 · SCORE", b: "Deterministic Model v0.4. Optional AI never changes the number." },
+      { k: "3 · RANK", b: "Catalog connectivity options ordered for this mission." },
+      { k: "4 · COMPARE", b: "What-if architecture for the same site. Score and posture unknowns recompute." },
+      {
+        k: "5 · DOCUMENT",
+        b: "Resilience Signature with ranked backups, path-independence posture, and survey gaps.",
+      },
+    ],
     walkB:
-      "Open the Advisor → fill a site profile → Generate Resilience Signature. Email is optional and only unlocks the longer report.",
+      "Open the Advisor, enter the site profile, and generate a Resilience Signature. Email is optional and only unlocks the longer report.",
     modesL: "THREE WAYS TO USE GRYPS",
     exploreCta: "Explore",
     assessCta: "Open the advisor →",
-    researchCta: "Explore Research",
+    researchCta: "Open Research Library",
     datasetL: "CURRENT RESEARCH DATASET",
     sites: "modelled research sites (mostly seed / synthetic)",
     datasetNote: `${RESEARCH_LIBRARY_COUNT} curated Research Library assessments · seed profiles fill the map — not customer deployments`,
     providers: "providers",
     examplesL: "EXAMPLE RESILIENCE SIGNATURES",
-    examplesSub: "Example Signatures from the Research Library (illustrative).",
+    examplesSub: "Live Model v0.4 scores for these Research Library profiles.",
     view: "View assessment →",
     posture: "Research & Prototype posture →",
     libraryLink: "Signatures from assessed research sites →",
   },
   fi: {
-    modelL: "MITEN GRYPS TOIMII · JÄRJESTELMÄ",
-    modelH:
-      "Arvioi → pisteytä → järjestä → vertaa → dokumentoi asento. Sama suljettu silmukka joka kerta; pinot ovat toissijaisia.",
-    loc: "1 · ARVIOI",
-    locB: "Koordinaatit + toimintaprofiili — missä kohde on ja mitä se tarvitsee.",
-    op: "2 · PISTEYTÄ",
-    opB: "Deterministinen malli v0.4. Valinnainen tekoäly ei koskaan muuta lukua.",
-    conn: "3 · JÄRJESTÄ",
-    connB: "Yhteysvaihtoehdot järjestettynä tälle tehtävälle.",
-    sig: "4 · DOKUMENTOI",
-    sigB: "Resilience Signature — pisteet, arvosana, riskit, sijoitetut varayhteydet, polkuriippumattomuusasento ja entä-jos-vertailu. Ei tiliä alustavaan tulokseen.",
-    walkL: "OSAAMISDEMO / REKRYPOLKU",
+    problemL: "ONGELMAT, JOITA ARVIO KÄSITTELEE",
+    problems: [
+      {
+        title: "Dokumentoidut polut voivat olla ohuet.",
+        body: "Etäkohteella voi olla yksi hakemistopolku tai kaksi hakemistotunnusta, joiden virran, runkoyhteyden, päätelaitteen ja operaatioiden riippumattomuus on yhä tuntematon.",
+      },
+      {
+        title: "Piste ei kerro velvoitetta.",
+        body: "Malli v0.4 palauttaa luvun ja arvosanan. Se ei itsessään kirjaa, minkä on jatkuttava, mikä heikennetty tila hyväksytään tai onko varapolku testattu.",
+      },
+      {
+        title: "Julkinen sää ei ole radioyhteys.",
+        body: "Nimetyt säähavainnot tai -ennusteet ja planetaarinen Kp voidaan näyttää Signaturen rinnalla. Ne eivät mittaa kohteen RF:ää. Jäätäminen jää puuttumaan, kun nimetyt lähteet eivät palauta sitä.",
+      },
+    ],
+    offerL: "MITÄ GRYPS PALAUTTAA",
+    offers: [
+      {
+        title: "Resilience Signature",
+        body: "Deterministinen malli v0.4: pisteet, arvosana, pääriski ja sijoitetut hakemistovaihtoehdot annetulle profiilille.",
+      },
+      {
+        title: "Kohteen yhteysasento",
+        body: "Dokumentoidut polut, polkuriippumattomuuden solut, jatkuvuusvelvoite ja katselmusaukot. Tuntematon pysyy tuntemattomana.",
+      },
+      {
+        title: "Entä-jos-vertailu",
+        body: "Vaihda saman kohteen hakemistopolkuja ja laske piste, riskit ja asennon tuntemattomat uudelleen. Tämä ei ole ostosuositus.",
+      },
+    ],
+    modelL: "MITEN SIGNATURE RAKENNETAAN",
+    modelH: "Arvioi, pisteytä, järjestä, vertaa ja dokumentoi yhteysasento. Sama silmukka joka kerta.",
+    steps: [
+      { k: "1 · ARVIOI", b: "Koordinaatit ja toimintaprofiili — missä kohde on ja mitä se tarvitsee." },
+      { k: "2 · PISTEYTÄ", b: "Deterministinen malli v0.4. Valinnainen tekoäly ei koskaan muuta lukua." },
+      { k: "3 · JÄRJESTÄ", b: "Hakemiston yhteysvaihtoehdot järjestettynä tälle tehtävälle." },
+      { k: "4 · VERTAA", b: "Entä-jos-arkkitehtuuri samalle kohteelle. Piste ja asennon tuntemattomat lasketaan uudelleen." },
+      {
+        k: "5 · DOKUMENTOI",
+        b: "Resilience Signature, sijoitetut varayhteydet, polkuriippumattomuusasento ja katselmusaukot.",
+      },
+    ],
     walkB:
-      "Avaa Advisor → täytä kohteen tiedot → Luo Resilience Signature. Sähköposti on valinnainen ja avaa vain pidemmän raportin.",
+      "Avaa Advisor, syötä kohteen tiedot ja luo Resilience Signature. Sähköposti on valinnainen ja avaa vain pidemmän raportin.",
     modesL: "KOLME TAPAA KÄYTTÄÄ GRYPS:ÄÄ",
     exploreCta: "Tutki",
     assessCta: "Avaa Advisor →",
-    researchCta: "Tutki tutkimusta",
+    researchCta: "Avaa Research Library",
     datasetL: "NYKYINEN TUTKIMUSAINEISTO",
     sites: "mallinnettua tutkimuskohdetta (enimmäkseen siemen / synteettisiä)",
     datasetNote: `${RESEARCH_LIBRARY_COUNT} kuratoitua Research Library -arviota · siemenprofiilit täyttävät kartan — ei asiakasdeploymenteja`,
     providers: "toimittajaa",
     examplesL: "ESIMERKKI RESILIENCE SIGNATUREJA",
-    examplesSub: "Esimerkki-Signatureja Research Librarysta (havainnollisia).",
+    examplesSub: "Mallin v0.4 pisteet näille Research Library -profiileille.",
     view: "Katso arvio →",
     posture: "Tutkimus ja prototyyppi →",
     libraryLink: "Signatureja arvioiduista tutkimuskohteista →",
@@ -113,10 +141,94 @@ export function HomeOrientation({
 }) {
   const t = COPY[lang];
   const modeCtas = [t.exploreCta, t.assessCta, t.researchCta] as const;
-  const modeHrefs = ["/map", "/#advisor", "/methodology"] as const;
+  const modeHrefs = ["/map", "/#advisor", "/research"] as const;
 
   return (
     <>
+      <section
+        className="gryps-section gryps-section-pad gryps-no-print"
+        style={{ borderBottom: "1px solid var(--border)" }}
+      >
+        <div className="gryps-content" style={{ maxWidth: 920 }}>
+          <p className="label" style={{ marginBottom: 12 }}>
+            {t.problemL}
+          </p>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: 20,
+              marginBottom: 36,
+            }}
+          >
+            {t.problems.map((item) => (
+              <div key={item.title}>
+                <p
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    fontWeight: 700,
+                    fontSize: 16,
+                    color: "var(--text)",
+                    margin: "0 0 8px",
+                  }}
+                >
+                  {item.title}
+                </p>
+                <p
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    fontSize: 14,
+                    color: "var(--text-muted)",
+                    margin: 0,
+                    lineHeight: 1.55,
+                  }}
+                >
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="label" style={{ marginBottom: 12 }}>
+            {t.offerL}
+          </p>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: 20,
+            }}
+          >
+            {t.offers.map((item) => (
+              <div key={item.title}>
+                <p
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    fontWeight: 700,
+                    fontSize: 16,
+                    color: "var(--text)",
+                    margin: "0 0 8px",
+                  }}
+                >
+                  {item.title}
+                </p>
+                <p
+                  style={{
+                    fontFamily: "var(--font-ui)",
+                    fontSize: 14,
+                    color: "var(--text-muted)",
+                    margin: 0,
+                    lineHeight: 1.55,
+                  }}
+                >
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section
         className="gryps-section gryps-section-pad gryps-no-print"
         style={{ borderBottom: "1px solid var(--border)" }}
@@ -133,7 +245,7 @@ export function HomeOrientation({
               color: "var(--text)",
               margin: "0 0 28px",
               letterSpacing: "-0.02em",
-              maxWidth: 520,
+              maxWidth: 560,
             }}
           >
             {t.modelH}
@@ -146,13 +258,20 @@ export function HomeOrientation({
               marginBottom: 20,
             }}
           >
-            {[
-              { k: t.loc, b: t.locB },
-              { k: t.op, b: t.opB },
-              { k: t.conn, b: t.connB },
-            ].map((x) => (
+            {t.steps.map((x) => (
               <div key={x.k}>
-                <p className="gryps-type-label">{x.k}</p>
+                <p
+                  style={{
+                    fontFamily: "var(--font-data)",
+                    fontSize: 11,
+                    letterSpacing: "0.08em",
+                    fontWeight: 700,
+                    color: "var(--text-muted)",
+                    margin: "0 0 8px",
+                  }}
+                >
+                  {x.k}
+                </p>
                 <p
                   style={{
                     fontFamily: "var(--font-ui)",
@@ -169,37 +288,11 @@ export function HomeOrientation({
           </div>
           <p
             style={{
-              fontFamily: "var(--font-data)",
-              fontSize: 11,
-              color: "var(--text-dim)",
-              letterSpacing: "0.08em",
-              margin: "0 0 6px",
-            }}
-          >
-            ↓
-          </p>
-          <p className="gryps-type-label">{t.sig}</p>
-          <p
-            style={{
-              fontFamily: "var(--font-ui)",
-              fontSize: 15,
-              color: "var(--text)",
-              margin: "0 0 20px",
-              maxWidth: 480,
-            }}
-          >
-            {t.sigB}
-          </p>
-          <p className="gryps-type-label" style={{ marginBottom: 6 }}>
-            {t.walkL}
-          </p>
-          <p
-            style={{
               fontFamily: "var(--font-ui)",
               fontSize: 14,
               color: "var(--text-muted)",
               margin: 0,
-              maxWidth: 520,
+              maxWidth: 560,
               lineHeight: 1.55,
             }}
           >
@@ -251,7 +344,7 @@ export function HomeOrientation({
                   style={{
                     fontFamily: "var(--font-ui)",
                     fontSize: 12,
-                    color: "var(--text-dim)",
+                    color: "var(--text-muted)",
                     margin: "0 0 14px",
                     lineHeight: 1.45,
                   }}
@@ -309,7 +402,7 @@ export function HomeOrientation({
             style={{
               fontFamily: "var(--font-ui)",
               fontSize: 12,
-              color: "var(--text-dim)",
+              color: "var(--text-muted)",
               margin: "12px 0 0",
               lineHeight: 1.45,
             }}
@@ -334,7 +427,7 @@ export function HomeOrientation({
               fontSize: 14,
               color: "var(--text-muted)",
               marginBottom: 24,
-              maxWidth: 480,
+              maxWidth: 520,
             }}
           >
             {t.examplesSub}
@@ -346,7 +439,7 @@ export function HomeOrientation({
               gap: 16,
             }}
           >
-            {EXAMPLE_CARDS.map((card) => (
+            {HOME_EXAMPLE_CARDS.map((card) => (
               <Link
                 key={card.href}
                 href={card.href}
@@ -363,7 +456,7 @@ export function HomeOrientation({
                   style={{
                     fontFamily: "var(--font-data)",
                     fontSize: 10,
-                    color: "var(--text-dim)",
+                    color: "var(--text-muted)",
                     letterSpacing: "0.08em",
                     margin: "0 0 8px",
                   }}
@@ -390,7 +483,7 @@ export function HomeOrientation({
                     lineHeight: 1,
                   }}
                 >
-                  {card.grade}
+                  {card.score} {card.grade}
                 </p>
                 <p
                   style={{

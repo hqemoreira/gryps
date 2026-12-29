@@ -62,7 +62,7 @@ export const MARK_PALETTE = {
   field: "#B3D1F8",
   inner: "#9FE2FD",
   fieldLight: "#0B5FBF",
-  innerLight: "#2F8FE8",
+  innerLight: "#0B7680",
   print: "#0B1220",
   printInner: "#0B5FBF",
   ogField: "#9EB6D4",

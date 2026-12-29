@@ -27,7 +27,7 @@ const jsonLd = {
       alternateName: "GRYPS Connectivity Resilience Advisor",
       url: "https://gryps.vercel.app",
       description:
-        "GRYPS is a non-commercial R&D prototype that scores and documents satellite connectivity resilience for remote and autonomous industrial operations in Nordic, Arctic, and Icelandic environments. It produces a Resilience Signature — a scored assessment of single-provider dependency risk, orbital redundancy gaps, and NIS2/CER readiness documentation support. Built for learning and portfolio demonstration, not as a commercial service.",
+        "GRYPS is a non-commercial R&D prototype that scores and documents satellite connectivity resilience for remote and autonomous industrial operations in Nordic, Arctic, and Icelandic environments. It produces a Resilience Signature — score, grade, ranked catalog options, and site posture. Built for learning and portfolio demonstration, not as a commercial service.",
       applicationCategory: "EducationalApplication",
       operatingSystem: "Web",
       offers: {
@@ -81,10 +81,10 @@ const jsonLd = {
         },
         {
           "@type": "Question",
-          name: "Is GRYPS free?",
+          name: "Does GRYPS have paid tiers?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes. GRYPS is a free educational / portfolio prototype with no paid tiers. There is no commercial SaaS offering.",
+            text: "GRYPS is a non-commercial educational / portfolio prototype with no paid tiers. There is no commercial SaaS offering.",
           },
         },
       ],
@@ -93,9 +93,9 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "GRYPS — Connectivity resilience scoring for Nordic, Arctic and Icelandic sites",
+  title: "GRYPS — Connectivity resilience for Nordic, Arctic and Icelandic sites",
   description:
-    "Resilience Signatures for Nordic, Arctic & Icelandic operations. Deterministic, documented, free. Supports NIS2/CER readiness documentation. R&D prototype · Model v0.4 · Espoo, Finland.",
+    "Resilience Signatures for Nordic, Arctic and Icelandic operations. Deterministic, documented, Model v0.4. R&D prototype · Espoo, Finland.",
   keywords:
     "connectivity resilience, satellite connectivity scoring, autonomous operations connectivity, NIS2 connectivity risk, CER critical operator resilience, satellite resilience Arctic, satellite resilience Iceland, remote site connectivity risk, forestry autonomous fleet connectivity, Starlink Arctic coverage, Iridium Certus polar, OneWeb high latitude, LEO MEO GEO redundancy",
   metadataBase: new URL("https://gryps.vercel.app"),
@@ -103,7 +103,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: HERO_DEMO_OG_TITLE,
     description:
-      "Connectivity resilience scoring for Nordic, Arctic and Icelandic sites. Deterministic, documented, free.",
+      "Connectivity resilience for Nordic, Arctic and Icelandic sites. Deterministic, documented, Model v0.4.",
     type: "website",
     siteName: "GRYPS",
     url: "https://gryps.vercel.app",
@@ -112,7 +112,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: HERO_DEMO_OG_TITLE,
     description:
-      "Connectivity resilience scoring for Nordic, Arctic and Icelandic sites. Deterministic, documented, free.",
+      "Connectivity resilience for Nordic, Arctic and Icelandic sites. Deterministic, documented, Model v0.4.",
   },
   robots: { index: true, follow: true },
   verification: { google: "vbGW3-1oXwqBQl7NlA461C2enz8BtVkFOPqW0SiJVy0" },

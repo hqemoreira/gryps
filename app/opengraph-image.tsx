@@ -57,10 +57,10 @@ export default function OpenGraphImage() {
             lineHeight: 1.2,
           }}
         >
-          Connectivity resilience scoring for Nordic, Arctic and Icelandic sites.
+          Connectivity resilience for Nordic, Arctic and Icelandic sites.
         </div>
         <div style={{ color: "#64748B", fontSize: 24, maxWidth: 820, lineHeight: 1.4 }}>
-          Deterministic, documented, free. Resilience Signatures for high-latitude operations.
+          Deterministic, documented, Model v0.4. Resilience Signatures for high-latitude operations.
         </div>
       </div>
 

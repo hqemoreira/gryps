@@ -3,7 +3,7 @@ name: GRYPS Polar Console
 description: Dark ops-console identity for a Nordic/Arctic connectivity resilience research prototype
 colors:
   primary: "#4FA8FF"
-  secondary: "#64748B"
+  secondary: "#94A3B8"
   tertiary: "#6EE7F9"
   neutral: "#070B12"
   surface: "#0B1220"
@@ -89,3 +89,5 @@ Primary CTA full-width on Advisor form; focus-visible retained; loading uses spi
 - Exact aurora gradient stops vs marketing hero photography may still drift between themes
 - Finnish copy parity for new error “Next:” strings — present; verify in UI smoke
 - Fonts load via next/font or CSS — confirm production FOIT/FOUT [TBD]
+- Light-mode Reveal mark uses `#0B5FBF` field and `#0B7680` aperture bar; favicon stays the dark tile
+- Dark-mode supporting text uses `#94A3B8` / `#8494AB` so labels stay above 4.5:1 on `#070B12`

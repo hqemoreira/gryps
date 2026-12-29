@@ -41,7 +41,7 @@ const COPY = {
     model: "Model v0.4",
     sampleNote: `Curated Research Library — ${RESEARCH_LIBRARY_COUNT} assessments (map portfolio also includes seed sites).`,
     ctaHeading: "Generate Resilience Signature",
-    ctaSub: "Free · No account required. Same scoring model as the research assessments above.",
+    ctaSub: "No account required. Same scoring model as the research assessments above.",
     ctaBtn: "Generate Resilience Signature",
     navCta: "Generate Resilience Signature",
     count: (n: number) => `${n} of ${RESEARCH_LIBRARY_COUNT} research assessments`,
@@ -60,7 +60,7 @@ const COPY = {
     sampleNote: `Kuratoitu Research Library — ${RESEARCH_LIBRARY_COUNT} arviota (karttaportfolio sisältää myös siemenkohteita).`,
     ctaHeading: "Luo Resilience Signature",
     ctaSub:
-      "Ilmainen · Ei tiliä tarvita. Sama pisteytysmalli kuin yllä olevissa tutkimusarvioissa.",
+      "Ei tiliä tarvita. Sama pisteytysmalli kuin yllä olevissa tutkimusarvioissa.",
     ctaBtn: "Luo Resilience Signature",
     navCta: "Luo Resilience Signature",
     count: (n: number) => `${n} / ${RESEARCH_LIBRARY_COUNT} tutkimusarviota`,

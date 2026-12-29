@@ -25,6 +25,7 @@ import { applyAdjacentEnvironment } from "../lib/site-posture";
 import { postureFromInputs } from "../lib/attach-derived";
 import { abbreviateResult } from "../lib/abbreviate-result";
 import { localizeBestIfCondition, localizeSignatureSummary } from "../lib/rank-copy";
+import { HOME_EXAMPLE_CARDS } from "../lib/home-example-cards";
 
 assertSanityCases();
 
@@ -407,6 +408,21 @@ if (
   ) === "bandwidth and low latency matter more than independent polar backup"
 ) {
   throw new Error("Finnish best-if copy must not stay English");
+}
+
+const homeExampleLocks: Record<string, { score: number; grade: string }> = {
+  "/research/finnish-arctic-forestry-inari": { score: 75, grade: "B" },
+  "/research/norwegian-maritime-energy-hammerfest": { score: 71, grade: "B" },
+  "/research/arctic-mining-northern-sweden": { score: 75, grade: "B" },
+};
+for (const card of HOME_EXAMPLE_CARDS) {
+  const lock = homeExampleLocks[card.href];
+  if (!lock) throw new Error(`No homepage example lock for ${card.href}`);
+  if (card.score !== lock.score || card.grade !== lock.grade) {
+    throw new Error(
+      `Homepage example ${card.href} drifted to ${card.score} · ${card.grade} from ${lock.score} · ${lock.grade}`
+    );
+  }
 }
 
 console.log("All deterministic sanity cases passed.");

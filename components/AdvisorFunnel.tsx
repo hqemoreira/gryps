@@ -18,7 +18,7 @@ const COPY = {
   en: {
     title: "GRYPS Advisor — Initial Assessment",
     recommended: "Ranked #1 (indicative)",
-    resilience: "Resilience",
+    resilience: "Site Signature",
     coverage: "Assessment confidence",
     orbital: "Orbital type",
     latency: "Typical orbital-class latency (reference)",
@@ -43,7 +43,7 @@ const COPY = {
   fi: {
     title: "GRYPS Advisor — Alustava arvio",
     recommended: "Sijoitus #1 (suuntaa-antava)",
-    resilience: "Resilienssi",
+    resilience: "Kohteen Signature",
     coverage: "Arviointiluottamus",
     orbital: "Rataluokka",
     latency: "Tyypillinen rataluokan latenssi (viite)",

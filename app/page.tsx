@@ -2043,11 +2043,13 @@ const COPY = {
   en: {
     tag: "CONNECTIVITY RESILIENCE · NORDIC, ARCTIC & ICELAND",
     navCta: "Generate Resilience Signature",
-    h1: "Connectivity resilience scoring for Nordic, Arctic and Icelandic sites.",
-    h1Meta: "Deterministic · documented · free",
-    sub: "A Resilience Signature — score, grade and ranked connectivity options.",
+    h1: "Connectivity resilience for Nordic, Arctic and Icelandic sites.",
+    h1Meta: "Model v0.4 · Deterministic · Documented",
+    sub: "A Resilience Signature — score, grade, ranked catalog options, site posture, and a what-if compare.",
+    heroProblems:
+      "Remote sites can have thin documented paths, unknown independence, and no stated continuity duty. Public weather is not a radio measurement.",
     heroExampleBridge:
-      "Below: an example Resilience Signature — same dual-LEO mining profile; change latitude on the strip to see Model v0.4 recompute the score.",
+      "Example Signature for the dual-LEO mining profile. Change latitude on the strip to recompute Model v0.4.",
     heroExampleChip: "EXAMPLE",
     latitudeCaption:
       "Select latitude · same dual-LEO mining profile · Model v0.4 bands (≤60 / ≤65 / ≤70 / >70)",
@@ -2064,7 +2066,7 @@ const COPY = {
     advisorCta: "Generate Resilience Signature",
     advisorHeading: "Resilience Advisor",
     advisorSub:
-      "Hiring / skill-demo path: fill the profile → generate a Signature (~1 min) — no email needed for the initial result. Deterministic Model v0.4; optional Ask Mimir never changes scores or ranks.",
+      "Enter coordinates and the operational profile, then generate a Resilience Signature. Optional continuity facts do not change the score. The initial result needs no email. Optional Ask Mimir never changes scores or ranks.",
     sectorLabel: "OPERATIONAL SECTOR",
     sectorPlaceholder: "Select sector",
     autonomyLabel: "AUTONOMY LEVEL",
@@ -2103,32 +2105,32 @@ const COPY = {
     topRiskLabel: "TOP RISK",
     topRecLabel: "REC #1",
     heroTopRisk: "LEO broadband concentration",
-    problemL: "Why sites fail without a Signature",
+    problemL: "Problems this assessment handles",
     problems: [
       {
-        title: "Zero margin.",
-        body: "A harvester at −30°C, an offshore check-in, a remote sensor cluster — when connectivity fails here, it is a safety event, not an inconvenience.",
+        title: "Documented paths can be thin.",
+        body: "A remote site may list one catalog path, or two catalog ids whose power, backhaul, terminal, and operations independence is still unknown.",
       },
       {
-        title: "One path. No fallback.",
-        body: "Most sites run a single satellite link with nothing documented behind it. Pass geometry and orbital outages stay invisible until they hit operations.",
+        title: "A score does not state the duty.",
+        body: "Model v0.4 returns a number and grade. It does not, by itself, record what must continue, what degraded state is acceptable, or whether the backup path was tested.",
       },
       {
-        title: "Undocumented risk.",
-        body: "NIS2 and CER push critical operators to evidence connectivity risk. A Resilience Signature supports readiness documentation — not certification or legal advice.",
+        title: "Public weather is not the radio link.",
+        body: "Named weather observations or forecasts, and planetary Kp, can sit beside the Signature. They do not measure site RF. Icing stays missing when the named sources do not return it.",
       },
     ],
-    howL: "How the Advisor works",
+    howL: "How a Signature is built",
     steps: [
       {
         n: "01",
         title: "Enter site profile",
-        body: "Coordinates, sector, and current providers. Elevation and terrain are factored automatically.",
+        body: "Coordinates, sector, autonomy, criticality, and current catalog providers.",
       },
       {
         n: "02",
-        title: "Set autonomy & criticality",
-        body: "Operational dependency and criticality shift Signature weights. Safety-critical autonomous sites without redundancy cannot score above 50.",
+        title: "Set autonomy and criticality",
+        body: "Profile and autonomy alignment feed Mitigation Quality. Safety-critical autonomous sites with fewer than two catalog paths are capped at 50.",
       },
       {
         n: "03",
@@ -2138,7 +2140,7 @@ const COPY = {
       {
         n: "04",
         title: "Generate Resilience Signature",
-        body: "Initial Signature: score, grade, top risks, ranked options — no email. Optional email only unlocks the longer report.",
+        body: "Initial Signature: score, grade, top risks, ranked options, and site posture. Optional email only unlocks the longer report.",
       },
     ],
     examplesLabel: "RESEARCH LIBRARY",
@@ -2160,11 +2162,13 @@ const COPY = {
   fi: {
     tag: "YHTEYSRESILIENSSI · POHJOISMAAT · ARKTIS · ISLANTI",
     navCta: "Luo Resilience Signature",
-    h1: "Yhteyden resilienssipisteytys pohjoismaisille, arktisille ja islantilaisille kohteille.",
-    h1Meta: "Deterministinen · dokumentoitu · ilmainen",
-    sub: "Resilience Signature — pisteet, arvosana ja sijoitetut yhteysvaihtoehdot.",
+    h1: "Yhteyden resilienssi pohjoismaisille, arktisille ja islantilaisille kohteille.",
+    h1Meta: "Malli v0.4 · Deterministinen · Dokumentoitu",
+    sub: "Resilience Signature — pisteet, arvosana, sijoitetut hakemistovaihtoehdot, kohteen yhteysasento ja entä-jos-vertailu.",
+    heroProblems:
+      "Etäkohteella voi olla ohut dokumentoitu polku, tuntematon riippumattomuus ja kirjaamaton jatkuvuusvelvoite. Julkinen sää ei ole radiomittaus.",
     heroExampleBridge:
-      "Alla: esimerkki Resilience Signaturesta — sama kaksois-LEO-kaivosprofiili; vaihda leveysastetta nauhalla, niin malli v0.4 laskee pisteen uudelleen.",
+      "Esimerkki-Signature kaksois-LEO-kaivosprofiilille. Vaihda leveysastetta nauhalla, niin malli v0.4 laskee pisteen uudelleen.",
     heroExampleChip: "ESIMERKKI",
     latitudeCaption:
       "Valitse leveysaste · sama kaksois-LEO-kaivosprofiili · mallin v0.4 kaistat (≤60 / ≤65 / ≤70 / >70)",
@@ -2181,7 +2185,7 @@ const COPY = {
     advisorCta: "Luo Resilience Signature",
     advisorHeading: "Resilience Advisor",
     advisorSub:
-      "Osaamisdemo: täytä tiedot → luo Signature (~1 min) — alustavaan tulokseen ei tarvita sähköpostia. Deterministinen malli v0.4; valinnainen Kysy Mimiriltä ei koskaan muuta pisteitä tai sijoituksia.",
+      "Syötä koordinaatit ja toimintaprofiili, sitten luo Resilience Signature. Valinnaiset jatkuvuustiedot eivät muuta pistettä. Alustava tulos ei tarvitse sähköpostia. Valinnainen Kysy Mimiriltä ei koskaan muuta pisteitä tai sijoituksia.",
     sectorLabel: "TOIMIALA",
     sectorPlaceholder: "Valitse toimiala",
     autonomyLabel: "AUTONOMIATASO",
@@ -2221,32 +2225,32 @@ const COPY = {
     topRiskLabel: "PÄÄRISKI",
     topRecLabel: "SUOS #1",
     heroTopRisk: "LEO-laajakaistan keskittyminen",
-    problemL: "Miksi kohteet kaatuvat ilman Signaturea",
+    problemL: "Ongelmat, joita arvio käsittelee",
     problems: [
       {
-        title: "Ei pelivaraa.",
-        body: "Hakkuukone −30 °C:ssa, merellä tehtävä kirjaus, etäanturiryhmä — yhteyskatko on turvallisuustapahtuma, ei harmiton häiriö.",
+        title: "Dokumentoidut polut voivat olla ohuet.",
+        body: "Etäkohteella voi olla yksi hakemistopolku tai kaksi hakemistotunnusta, joiden virran, runkoyhteyden, päätelaitteen ja operaatioiden riippumattomuus on yhä tuntematon.",
       },
       {
-        title: "Yksi yhteys. Ei varasuunnitelmaa.",
-        body: "Useimmilla kohteilla on vain yksi satelliittiyhteys ilman dokumentoitua varajärjestelmää. Ohitusgeometria ja radan katkokset pysyvät näkymättöminä, kunnes ne iskevät toimintaan.",
+        title: "Piste ei kerro velvoitetta.",
+        body: "Malli v0.4 palauttaa luvun ja arvosanan. Se ei itsessään kirjaa, minkä on jatkuttava, mikä heikennetty tila hyväksytään tai onko varapolku testattu.",
       },
       {
-        title: "Dokumentoimaton riski.",
-        body: "NIS2 ja CER edellyttävät yhä useammin näyttöä yhteysriskistä. Resilience Signature tukee valmiusdokumentaatiota — se ei ole sertifiointi eikä oikeudellinen neuvonta.",
+        title: "Julkinen sää ei ole radioyhteys.",
+        body: "Nimetyt säähavainnot tai -ennusteet ja planetaarinen Kp voidaan näyttää Signaturen rinnalla. Ne eivät mittaa kohteen RF:ää. Jäätäminen jää puuttumaan, kun nimetyt lähteet eivät palauta sitä.",
       },
     ],
-    howL: "Miten Advisor toimii",
+    howL: "Miten Signature rakennetaan",
     steps: [
       {
         n: "01",
         title: "Syötä kohteen tiedot",
-        body: "Koordinaatit, toimiala ja nykyiset toimittajat. Korkeus ja maasto otetaan huomioon automaattisesti.",
+        body: "Koordinaatit, toimiala, autonomia, kriittisyys ja nykyiset hakemistotoimittajat.",
       },
       {
         n: "02",
         title: "Autonomia ja kriittisyys",
-        body: "Toiminnan riippuvuus ja kriittisyys muuttavat Signature-painoja. Turvallisuuskriittinen autonominen kohde ilman redundanssia ei voi saada yli 50 pistettä.",
+        body: "Profiilin ja autonomian yhteensopivuus syöttää lievennyksen laatua. Turvallisuuskriittinen autonominen kohde, jolla on alle kaksi hakemistopolkua, rajataan 50 pisteeseen.",
       },
       {
         n: "03",
@@ -2256,7 +2260,7 @@ const COPY = {
       {
         n: "04",
         title: "Luo Resilience Signature",
-        body: "Alustava Signature: pisteet, arvosana, pääriskit, sijoitetut vaihtoehdot — ei sähköpostia. Valinnainen sähköposti avaa vain pidemmän raportin.",
+        body: "Alustava Signature: pisteet, arvosana, pääriskit, sijoitetut vaihtoehdot ja kohteen yhteysasento. Valinnainen sähköposti avaa vain pidemmän raportin.",
       },
     ],
     examplesLabel: "RESEARCH LIBRARY",
@@ -2353,7 +2357,10 @@ export default function HomePage() {
 
               <h1 className="gryps-hero-h1">{t.h1}</h1>
               <p className="gryps-hero-meta">{t.h1Meta}</p>
-              <p className="gryps-hero-sub">{t.sub}</p>
+              <p className="gryps-hero-sub" style={{ marginBottom: 12 }}>
+                {t.sub}
+              </p>
+              <p className="gryps-hero-sub">{t.heroProblems}</p>
               <p className="gryps-hero-example-bridge">{t.heroExampleBridge}</p>
 
               <div className="gryps-hero-actions">
