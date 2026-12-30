@@ -208,7 +208,7 @@ Are the classes in `evidence-classification.md` the right categories (public-sou
 
 ### D2. Catalog confidence and operational evidence
 
-Where can a reader confuse catalog confidence, the evidence-panel band, or the MEASURED chip with operational evidence? Catalog values are fixed integers. The panel band is not added to the Signature. `real_data_score` is not produced by `scoreDeterministic`.
+Where can a reader confuse catalog confidence, the evidence-panel band, or a stored `real_data_score` with operational evidence? Catalog values are fixed integers. The panel band is not added to the Signature. `real_data_score` is not produced by `scoreDeterministic`.
 
 **Reviewer assessment.**
 

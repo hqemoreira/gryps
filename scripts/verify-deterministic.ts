@@ -29,12 +29,27 @@ import {
   localizeBand,
   localizeBestIfCondition,
   localizeEnvironmentTheme,
+  localizeBestFor,
+  advisorFormAutonomyLabel,
+  advisorFormCriticalityLabel,
+  advisorFormSectorLabel,
+  localizeHeadline,
+  localizeOptionField,
+  localizeOverallScoreExplanation,
+  localizePriority,
+  localizeRecommendation,
   localizeRecommendationWhy,
+  localizeScoreExplanation,
+  localizeSecondaryReason,
   localizeSignatureSummary,
+  localizeTradeOff,
 } from "../lib/rank-copy";
+import { localizeEvidenceChainSummary, localizeEvidenceLimitation } from "../lib/evidence-copy";
+import { localizePostureNote } from "../lib/posture-copy";
 import {
   buildComparisonRows,
   exportAssessmentMarkdown,
+  groupAssessmentsBySite,
   type SavedResearchAssessment,
 } from "../lib/research-workspace";
 import { HOME_EXAMPLE_CARDS } from "../lib/home-example-cards";
@@ -435,6 +450,72 @@ const miningWhy = postureCase.intelligence?.recommendation.primary_reason ?? "";
 if (!localizeRecommendationWhy(miningWhy, "fi").includes("kaivos")) {
   throw new Error(`Finnish model commentary missed the mining sector: ${miningWhy}`);
 }
+const miningRec = postureCase.intelligence?.recommendation;
+if (!miningRec) throw new Error("Mining run must include a recommendation package");
+if (localizeTradeOff(miningRec.trade_offs[0] ?? "", "en") !== miningRec.trade_offs[0]) {
+  throw new Error("English trade-offs must stay the engine string");
+}
+for (const trade of miningRec.trade_offs) {
+  if (localizeTradeOff(trade, "fi") === trade) {
+    throw new Error(`Finnish trade-off stayed English: ${trade}`);
+  }
+}
+if (localizeHeadline(miningRec.headline, "fi") === miningRec.headline) {
+  throw new Error(`Finnish recommendation headline stayed English: ${miningRec.headline}`);
+}
+if (localizeRecommendation(postureCase.recommendation, "fi") === postureCase.recommendation) {
+  throw new Error(`Finnish recommendation stayed English: ${postureCase.recommendation}`);
+}
+if (localizeOptionField("Clear sky-view assumed", "fi") !== "Selkeä taivasnäkymä oletetaan") {
+  throw new Error("Finnish option elevation copy must localize");
+}
+if (advisorFormSectorLabel("mining", "fi") !== "Kaivostoiminta") {
+  throw new Error("Finnish Advisor sector label must localize");
+}
+if (advisorFormAutonomyLabel("remote-operated", "fi") !== "Etäohjattu") {
+  throw new Error("Finnish Advisor autonomy label must localize");
+}
+if (advisorFormCriticalityLabel("high", "fi") !== "Korkea kriittisyys") {
+  throw new Error("Finnish Advisor criticality label must localize");
+}
+if (localizePriority("deployment_simplicity", "fi") !== "Käyttöönoton yksinkertaisuus") {
+  throw new Error("Finnish mission priority labels must localize");
+}
+if (
+  localizePostureNote(
+    "LEO/broadband versus LEO/narrowband. Orbit mix is a catalog label, not a site measurement.",
+    "fi"
+  ) !==
+  "LEO/laajakaista vastaan LEO/kapeakaista. Ratayhdistelmä on hakemistonimike, ei kohdemittaus."
+) {
+  throw new Error("Finnish posture orbit notes must localize catalog class labels");
+}
+if (localizeBestFor("Maritime GEO primary", "fi") !== "merellinen GEO-pääpolku") {
+  throw new Error("Finnish comparison best-for copy must localize title-case catalog phrases");
+}
+for (const reason of miningRec.secondary_reasons) {
+  if (localizeSecondaryReason(reason, "fi") === reason) {
+    throw new Error(`Finnish secondary reason stayed English: ${reason}`);
+  }
+}
+for (const expl of postureCase.intelligence?.score_explanations ?? []) {
+  if (localizeScoreExplanation(expl.explanation, "fi") === expl.explanation) {
+    throw new Error(`Finnish score explanation stayed English: ${expl.explanation}`);
+  }
+}
+const miningOverall = postureCase.intelligence?.overall_score_explanation ?? "";
+if (!localizeOverallScoreExplanation(miningOverall, "fi").includes("Resilienssi 83/100")) {
+  throw new Error(`Finnish overall score explanation missed the mining score: ${miningOverall}`);
+}
+for (const step of postureCase.evidence?.chain ?? []) {
+  if (localizeEvidenceChainSummary(step.summary, "fi") === step.summary) {
+    throw new Error(`Finnish evidence-chain summary stayed English: ${step.summary}`);
+  }
+}
+const miningLimit = postureCase.evidence?.limitations[0] ?? "";
+if (localizeEvidenceLimitation(miningLimit, "fi") === miningLimit) {
+  throw new Error(`Finnish evidence limitation stayed English: ${miningLimit}`);
+}
 
 const miningInputs = {
   lat: 67,
@@ -474,6 +555,45 @@ if (!miningExport.includes("## Site posture") || !miningExport.includes("### Sur
 }
 if (!miningExport.includes("catalog confidence")) {
   throw new Error("Mining export must label ranked percents as catalog confidence");
+}
+const miningExportFi = exportAssessmentMarkdown(miningSaved, "fi");
+if (!miningExportFi.includes("kaivoskohde") || miningExportFi.includes("Key trade-offs")) {
+  throw new Error("Finnish mining export must localize the Signature summary");
+}
+if (!miningExportFi.includes("Suositus:")) {
+  throw new Error("Finnish mining export must localize the recommendation headline");
+}
+if (
+  !miningExportFi.includes("Toimiala: kaivos") ||
+  miningExportFi.includes("Duty that must continue during an outage is not stated.")
+) {
+  throw new Error("Finnish mining export must localize sector and survey gaps");
+}
+if (!miningExportFi.includes("hakemistossa erillinen")) {
+  throw new Error("Finnish mining export must localize posture independence cells");
+}
+const grouped = groupAssessmentsBySite([
+  miningSaved,
+  { ...miningSaved, id: "mining-rerun", savedAt: "2026-12-30T01:00:00.000Z" },
+  {
+    ...miningSaved,
+    id: "inari",
+    title: "Inari forestry",
+    inputs: { ...miningInputs, lat: 68.9, lng: 27.0, sector: "forestry" },
+  },
+  {
+    ...miningSaved,
+    id: "hammerfest",
+    title: "Hammerfest maritime",
+    inputs: { ...miningInputs, lat: 70.7, lng: 23.7, sector: "maritime" },
+  },
+]);
+if (grouped.length !== 3) {
+  throw new Error(`Assessments cabinet must group versions by site, got ${grouped.length} groups`);
+}
+const miningGroup = grouped.find((group) => group.versions.some((row) => row.id === "mining-a"));
+if (!miningGroup || miningGroup.versions.length !== 2) {
+  throw new Error("Two mining versions of the same site must stay in one cabinet group");
 }
 
 const miningPowerRun = scoreSiteSync({
