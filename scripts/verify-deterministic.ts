@@ -32,6 +32,11 @@ import {
   localizeRecommendationWhy,
   localizeSignatureSummary,
 } from "../lib/rank-copy";
+import {
+  buildComparisonRows,
+  exportAssessmentMarkdown,
+  type SavedResearchAssessment,
+} from "../lib/research-workspace";
 import { HOME_EXAMPLE_CARDS } from "../lib/home-example-cards";
 import { retrieveChunks, retrievalReply } from "../lib/mimir/retrieve";
 
@@ -429,6 +434,70 @@ if (localizeEnvironmentTheme("Arctic mining & extraction", "fi") === "Arctic min
 const miningWhy = postureCase.intelligence?.recommendation.primary_reason ?? "";
 if (!localizeRecommendationWhy(miningWhy, "fi").includes("kaivos")) {
   throw new Error(`Finnish model commentary missed the mining sector: ${miningWhy}`);
+}
+
+const miningInputs = {
+  lat: 67,
+  lng: 26,
+  sector: "mining",
+  providers: ["starlink", "iridium"],
+  autonomy_level: "remote-operated",
+  operation_criticality: "high",
+};
+const miningRun = scoreSiteSync({
+  site_coordinates: { lat: 67, lng: 26 },
+  sector: "mining",
+  providers: ["starlink", "iridium"],
+  autonomy_level: "remote-operated",
+  operation_criticality: "high",
+});
+const miningSaved: SavedResearchAssessment = {
+  id: "mining-a",
+  title: "Northern Finland / Lapland — Mining — High Resilience",
+  savedAt: miningRun.issuedAt ?? "2026-12-30T00:00:00.000Z",
+  depth: "full",
+  inputs: miningInputs,
+  result: miningRun,
+};
+const miningExport = exportAssessmentMarkdown(miningSaved);
+if (!miningExport.includes("# GRYPS Site Posture")) {
+  throw new Error("Mining export must be a Site Posture file");
+}
+if (!miningExport.includes("83/100 · B")) {
+  throw new Error("Mining export must keep the locked 83 · B Signature");
+}
+if (!miningRun.inputHash || !miningExport.includes(`Input hash: ${miningRun.inputHash}`)) {
+  throw new Error("Mining export must carry the Signature input hash");
+}
+if (!miningExport.includes("## Site posture") || !miningExport.includes("### Survey gaps")) {
+  throw new Error("Mining export must include posture, pair table, and survey gaps");
+}
+if (!miningExport.includes("catalog confidence")) {
+  throw new Error("Mining export must label ranked percents as catalog confidence");
+}
+
+const miningPowerRun = scoreSiteSync({
+  site_coordinates: { lat: 67, lng: 26 },
+  sector: "mining",
+  providers: ["starlink", "iridium"],
+  autonomy_level: "remote-operated",
+  operation_criticality: "high",
+  shared_power: "yes",
+});
+const miningPowerSaved: SavedResearchAssessment = {
+  ...miningSaved,
+  id: "mining-b",
+  inputs: { ...miningInputs, shared_power: "yes" },
+  result: miningPowerRun,
+};
+const movedRows = buildComparisonRows(miningSaved, miningPowerSaved).filter(
+  (row) => row.a !== row.b
+);
+if (!movedRows.some((row) => row.key === "shared")) {
+  throw new Error("Compare must show a shared-power fact change after re-run");
+}
+if (miningPowerRun.resilience_signature.score !== 83) {
+  throw new Error("Shared-power posture facts must not change the Model v0.4 mining score");
 }
 
 const homeExampleLocks: Record<string, { score: number; grade: string }> = {

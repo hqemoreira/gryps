@@ -8,7 +8,8 @@ import type { AdvisorPriorityId } from "@/lib/advisor-priorities";
 import { attachDerivedAssessment, postureFromInputs } from "@/lib/attach-derived";
 import { scoreDeterministic } from "@/lib/deterministic-score";
 import type { AdvisoryResult, AssessmentInputs } from "@/lib/resilience-colors";
-import { MODEL_VERSION } from "@/lib/model-constants";
+import { METHODOLOGY_LABEL, MODEL_VERSION } from "@/lib/model-constants";
+import { catalogConfidenceLabel } from "@/lib/rank-copy";
 import {
   applyAdjacentEnvironment,
   type AdjacentEnvironment,
@@ -190,13 +191,11 @@ export function saveResearchAssessment(opts: {
     abbreviated: opts.abbreviated,
     notes: opts.notes,
   };
+  const fingerprint = saveFingerprint(entry);
   const all = listSavedAssessments().filter((a) => {
-    // Dedupe near-identical saves within a short window
-    if (a.inputs.lat !== entry.inputs.lat || a.inputs.lng !== entry.inputs.lng) return true;
-    if (a.inputs.sector !== entry.inputs.sector) return true;
-    const samePri =
-      JSON.stringify(a.inputs.priorities ?? []) === JSON.stringify(entry.inputs.priorities ?? []);
-    if (!samePri) return true;
+    // Drop only an identical re-save inside a short window. A changed path, duty,
+    // or independence fact is a new posture version and must stay comparable.
+    if (saveFingerprint(a) !== fingerprint) return true;
     const age = Date.now() - new Date(a.savedAt).getTime();
     return age > 60_000;
   });
@@ -269,6 +268,54 @@ export type RankedOptionRow = {
   note: string;
 };
 
+function saveFingerprint(a: SavedResearchAssessment): string {
+  return JSON.stringify({
+    lat: a.inputs.lat ?? null,
+    lng: a.inputs.lng ?? null,
+    sector: a.inputs.sector,
+    autonomy: a.inputs.autonomy_level,
+    criticality: a.inputs.operation_criticality,
+    setup: a.inputs.current_setup ?? "",
+    priorities: a.inputs.priorities ?? [],
+    providers: a.inputs.providers ?? [],
+    duty: a.inputs.duty_must_continue ?? "",
+    degraded: a.inputs.degraded_state ?? "",
+    shared_power: a.inputs.shared_power ?? "unknown",
+    shared_backhaul: a.inputs.shared_backhaul ?? "unknown",
+    shared_terminal: a.inputs.shared_terminal ?? "unknown",
+    backup_tested: a.inputs.backup_tested ?? "unknown",
+    score: scoreOf(a),
+    depth: a.depth,
+  });
+}
+
+export function issuedAtOf(a: SavedResearchAssessment): string {
+  return a.result?.issuedAt ?? a.abbreviated?.issuedAt ?? a.savedAt;
+}
+
+export function inputHashOf(a: SavedResearchAssessment): string {
+  return a.result?.inputHash ?? a.abbreviated?.inputHash ?? "—";
+}
+
+function documentedPathsOf(a: SavedResearchAssessment): string {
+  const paths = postureOf(a).paths.map((p) => p.name || p.id);
+  if (paths.length) return paths.join(" · ");
+  const ids = (a.inputs.providers ?? []).filter(Boolean);
+  return ids.length ? ids.join(" · ") : "none documented";
+}
+
+function sharedFactsOf(a: SavedResearchAssessment): string {
+  return [
+    `power ${a.inputs.shared_power ?? "unknown"}`,
+    `backhaul ${a.inputs.shared_backhaul ?? "unknown"}`,
+    `terminal ${a.inputs.shared_terminal ?? "unknown"}`,
+  ].join(" · ");
+}
+
+function rankedLine(option: RankedOptionRow, lang: "en" | "fi"): string {
+  return `${option.provider} (${catalogConfidenceLabel(option.confidence, lang)})`;
+}
+
 /** Ranked connectivity options from the stored payload, or recomputed from inputs. Does not change the stored score. */
 export function rankedOptionsOf(a: SavedResearchAssessment): RankedOptionRow[] {
   if (a.result?.connectivity_options?.length) {
@@ -310,12 +357,15 @@ export type CompareField = {
 
 export function buildComparisonRows(
   left: SavedResearchAssessment,
-  right: SavedResearchAssessment
+  right: SavedResearchAssessment,
+  lang: "en" | "fi" = "en"
 ): CompareField[] {
   const pri = (p?: AdvisorPriorityId[]) =>
     (p ?? []).map((x) => x.replace(/_/g, " ")).join(", ") || "—";
   const leftSig = left.result?.resilience_signature ?? left.abbreviated?.resilience_signature;
   const rightSig = right.result?.resilience_signature ?? right.abbreviated?.resilience_signature;
+  const leftPosture = postureOf(left);
+  const rightPosture = postureOf(right);
 
   return [
     {
@@ -386,12 +436,19 @@ export function buildComparisonRows(
       labelFi: "Sijoitetut yhteysvaihtoehdot",
       a:
         rankedOptionsOf(left)
-          .map((o) => `${o.provider} (${o.confidence}%)`)
+          .map((o) => rankedLine(o, lang))
           .join(" · ") || "—",
       b:
         rankedOptionsOf(right)
-          .map((o) => `${o.provider} (${o.confidence}%)`)
+          .map((o) => rankedLine(o, lang))
           .join(" · ") || "—",
+    },
+    {
+      key: "paths",
+      labelEn: "Documented catalog paths",
+      labelFi: "Dokumentoidut hakemistopolut",
+      a: documentedPathsOf(left),
+      b: documentedPathsOf(right),
     },
     {
       key: "setup",
@@ -401,6 +458,13 @@ export function buildComparisonRows(
       b: right.inputs.current_setup?.trim() || "—",
     },
     {
+      key: "shared",
+      labelEn: "Shared power / backhaul / terminal",
+      labelFi: "Jaettu sähkö / runkoyhteys / päätelaite",
+      a: sharedFactsOf(left),
+      b: sharedFactsOf(right),
+    },
+    {
       key: "model",
       labelEn: "Methodology version",
       labelFi: "Menetelmäversio",
@@ -408,11 +472,32 @@ export function buildComparisonRows(
       b: right.result?.modelVersion ?? right.abbreviated?.modelVersion ?? MODEL_VERSION,
     },
     {
+      key: "hash",
+      labelEn: "Input hash",
+      labelFi: "Syötetiiviste",
+      a: inputHashOf(left),
+      b: inputHashOf(right),
+    },
+    {
+      key: "issued",
+      labelEn: "Issued",
+      labelFi: "Annettu",
+      a: issuedAtOf(left),
+      b: issuedAtOf(right),
+    },
+    {
       key: "unknowns",
       labelEn: "Unknown independence cells",
       labelFi: "Tuntemattomat riippumattomuussolut",
-      a: String(postureOf(left).unknown_count),
-      b: String(postureOf(right).unknown_count),
+      a: String(leftPosture.unknown_count),
+      b: String(rightPosture.unknown_count),
+    },
+    {
+      key: "gaps",
+      labelEn: "Survey gaps",
+      labelFi: "Katselmusaukot",
+      a: String(leftPosture.survey_gaps.length),
+      b: String(rightPosture.survey_gaps.length),
     },
     {
       key: "duty",
@@ -443,18 +528,22 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
   const score = scoreOf(a);
   const grade = gradeOf(a);
   const model = a.result?.modelVersion ?? a.abbreviated?.modelVersion ?? MODEL_VERSION;
-  const date = new Date(a.savedAt).toISOString().slice(0, 10);
+  const issued = issuedAtOf(a);
+  const saved = new Date(a.savedAt).toISOString();
+  const hash = inputHashOf(a);
   const rec = a.result?.intelligence?.recommendation;
   const attached = a.result ? attachDerivedAssessment(a.result, a.inputs) : undefined;
   const posture = postureOf(a);
   const evidence = attached?.evidence;
   const comparison = a.result?.intelligence?.comparison ?? [];
   const lines: string[] = [
-    "# GRYPS Research Assessment",
+    "# GRYPS Site Posture",
     "",
     `**${a.title}**`,
     "",
-    `Date: ${date} · Methodology: ${model} · Depth: ${a.depth}`,
+    `Issued: ${issued} · Saved: ${saved}`,
+    `Methodology: ${METHODOLOGY_LABEL} · Model: ${model} · Depth: ${a.depth}`,
+    `Input hash: ${hash}`,
     "",
     "## Executive summary",
     "",
@@ -476,6 +565,7 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
     `- Sector: ${a.inputs.sector}`,
     `- Autonomy: ${a.inputs.autonomy_level}`,
     `- Criticality: ${a.inputs.operation_criticality}`,
+    `- Documented catalog paths: ${documentedPathsOf(a)}`,
     `- Current setup: ${a.inputs.current_setup?.trim() || "—"}`,
     `- Mission priorities: ${(a.inputs.priorities ?? []).join(", ") || "—"}`,
     `- Duty that must continue: ${a.inputs.duty_must_continue?.trim() || "unknown"}`,
@@ -524,14 +614,18 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
     lines.push("");
   } else if (a.result?.connectivity_options?.length) {
     for (const o of a.result.connectivity_options) {
-      lines.push(`- **${o.provider}** (${o.type}) — confidence ${o.confidence}% — ${o.note}`);
+      lines.push(
+        `- **${o.provider}** (${o.type}) — ${catalogConfidenceLabel(o.confidence, "en")} — ${o.note}`
+      );
     }
     lines.push("");
   } else {
     const ranked = rankedOptionsOf(a);
     if (ranked.length) {
       for (const o of ranked) {
-        lines.push(`- **${o.provider}** (${o.type}) — confidence ${o.confidence}% — ${o.note}`);
+        lines.push(
+          `- **${o.provider}** (${o.type}) — ${catalogConfidenceLabel(o.confidence, "en")} — ${o.note}`
+        );
       }
       lines.push("");
     } else {
