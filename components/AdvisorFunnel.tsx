@@ -6,9 +6,16 @@ import { gradeColor, gradeTextColor } from "@/lib/resilience-colors";
 import { capNoticesLine } from "@/lib/cap-labels";
 import { CompositionBars } from "@/components/CompositionBars";
 import {
+  catalogConfidenceLabel,
+  localizeBand,
   localizeBestIfCondition,
+  localizeEnvironmentTheme,
+  localizeLatencyEstimate,
+  localizeMethodologyBlurb,
   localizeRankNote,
   localizeRankType,
+  localizeRecommendationWhy,
+  localizeRiskLabel,
   localizeSignatureSummary,
 } from "@/lib/rank-copy";
 
@@ -19,7 +26,7 @@ const COPY = {
     title: "GRYPS Advisor — Initial Assessment",
     recommended: "Ranked #1 (indicative)",
     resilience: "Site Signature",
-    coverage: "Assessment confidence",
+    coverage: "Catalog confidence",
     orbital: "Orbital type",
     latency: "Typical orbital-class latency (reference)",
     why: "Model commentary",
@@ -44,7 +51,7 @@ const COPY = {
     title: "GRYPS Advisor — Alustava arvio",
     recommended: "Sijoitus #1 (suuntaa-antava)",
     resilience: "Kohteen Signature",
-    coverage: "Arviointiluottamus",
+    coverage: "Katalogiluottamus",
     orbital: "Rataluokka",
     latency: "Tyypillinen rataluokan latenssi (viite)",
     why: "Mallikommentti",
@@ -67,12 +74,6 @@ const COPY = {
   },
 } as const;
 
-const BAND_FI: Record<string, string> = {
-  High: "Korkea",
-  Medium: "Keskitaso",
-  Low: "Matala",
-};
-
 export function InitialAssessment({
   result,
   lang = "en",
@@ -87,8 +88,7 @@ export function InitialAssessment({
   const rec = result.recommended;
   const gc = gradeColor(sig.grade);
   const gtc = gradeTextColor(sig.grade);
-  const band =
-    lang === "fi" ? (BAND_FI[rec.confidenceBand] ?? rec.confidenceBand) : rec.confidenceBand;
+  const band = localizeBand(rec.confidenceBand, lang);
   const noRankedBackup = rec.provider === "—";
 
   const rows: { label: string; value: string; emphasize?: boolean }[] = [
@@ -100,10 +100,17 @@ export function InitialAssessment({
     { label: t.resilience, value: `${sig.score}/100 · ${sig.grade}` },
     {
       label: t.coverage,
-      value: noRankedBackup ? "—" : `${band} (${rec.confidence}%)`,
+      value: noRankedBackup ? "—" : `${band} (${catalogConfidenceLabel(rec.confidence, lang)}%)`,
     },
     { label: t.orbital, value: noRankedBackup ? "—" : rec.orbitalType },
-    { label: t.latency, value: noRankedBackup ? "—" : (rec.latencyEstimate ?? "—") },
+    {
+      label: t.latency,
+      value: noRankedBackup
+        ? "—"
+        : rec.latencyEstimate
+          ? localizeLatencyEstimate(rec.latencyEstimate, lang)
+          : "—",
+    },
   ];
   const topRisks = (result.top_risks ?? []).slice(0, 3);
 
@@ -313,7 +320,7 @@ export function InitialAssessment({
                   }}
                 >
                   <strong>{option.provider}</strong>
-                  {` · ${localizeRankType(option.type, lang)} · ${option.confidence}%`}
+                  {` · ${localizeRankType(option.type, lang)} · ${catalogConfidenceLabel(option.confidence, lang)}%`}
                   <span
                     style={{ color: "var(--text-muted)" }}
                   >{` — ${localizeRankNote(option.note, lang)}`}</span>
@@ -356,7 +363,7 @@ export function InitialAssessment({
                     marginBottom: 4,
                   }}
                 >
-                  {risk.label}
+                  {localizeRiskLabel(risk.label, lang)}
                   <span
                     style={{
                       fontFamily: "var(--font-data)",
@@ -414,7 +421,7 @@ export function InitialAssessment({
               lineHeight: 1.6,
             }}
           >
-            {rec.why}
+            {localizeRecommendationWhy(rec.why, lang)}
           </p>
         </div>
 
@@ -486,9 +493,9 @@ export function InitialAssessment({
                   marginBottom: 4,
                 }}
               >
-                {result.evidence_theme}
+                {result.evidence_theme ? localizeEnvironmentTheme(result.evidence_theme, lang) : ""}
                 {result.evidence_confidence
-                  ? ` · ${result.evidence_confidence.band} (${result.evidence_confidence.score}%)`
+                  ? ` · ${localizeBand(result.evidence_confidence.band, lang)} (${result.evidence_confidence.score}%)`
                   : ""}
               </p>
             )}
@@ -501,7 +508,7 @@ export function InitialAssessment({
                   lineHeight: 1.55,
                 }}
               >
-                {result.methodology_blurb}
+                {localizeMethodologyBlurb(result.methodology_blurb, lang)}
               </p>
             )}
             {typeof result.posture_unknowns === "number" && (

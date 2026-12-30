@@ -41,7 +41,12 @@ import { advisorRerunHref, attachDerivedAssessment } from "@/lib/attach-derived"
 import type { AdjacentEnvironment } from "@/lib/site-posture";
 import { SitePosturePanel } from "@/components/SitePosturePanel";
 import { SiteWhatIf } from "@/components/SiteWhatIf";
-import { localizeRankNote, localizeRankType, localizeSignatureSummary } from "@/lib/rank-copy";
+import {
+  catalogConfidenceLabel,
+  localizeRankNote,
+  localizeRankType,
+  localizeSignatureSummary,
+} from "@/lib/rank-copy";
 
 const COPY = {
   en: {
@@ -926,7 +931,7 @@ function DetailPanel({
                   }}
                 >
                   <strong>{option.provider}</strong>
-                  {` · ${localizeRankType(option.type, lang)} · ${option.confidence}%`}
+                  {` · ${localizeRankType(option.type, lang)} · ${catalogConfidenceLabel(option.confidence, lang)}%`}
                   <span
                     style={{ color: "var(--text-muted)" }}
                   >{` — ${localizeRankNote(option.note, lang)}`}</span>
