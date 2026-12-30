@@ -45,7 +45,7 @@ export const IA_MODES: IaMode[] = [
       {
         href: "/research",
         en: "Research Library",
-        fi: "Research Library",
+        fi: "Tutkimuskirjasto",
         descEn: "Connectivity assessments & research",
         descFi: "Yhteysarviot ja tutkimus",
       },
@@ -186,7 +186,7 @@ export const FOOTER_GROUPS: FooterGroup[] = [
     items: [
       { href: "/map", en: "Map", fi: "Kartta" },
       { href: "/#advisor", en: "Resilience Advisor", fi: "Resilience Advisor" },
-      { href: "/research", en: "Research Library", fi: "Research Library" },
+      { href: "/research", en: "Research Library", fi: "Tutkimuskirjasto" },
       { href: "/workspace", en: "Assessments", fi: "Arviot" },
     ],
   },

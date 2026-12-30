@@ -53,6 +53,8 @@ import {
   type SavedResearchAssessment,
 } from "../lib/research-workspace";
 import { HOME_EXAMPLE_CARDS } from "../lib/home-example-cards";
+import { capacityStatusLabel } from "../lib/capacity-status";
+import { FOOTER_GROUPS, IA_MODES, labelFor } from "../lib/ia-nav";
 import { retrieveChunks, retrievalReply } from "../lib/mimir/retrieve";
 
 assertSanityCases();
@@ -471,6 +473,21 @@ if (localizeOptionField("Clear sky-view assumed", "fi") !== "Selkeä taivasnäky
 }
 if (advisorFormSectorLabel("mining", "fi") !== "Kaivostoiminta") {
   throw new Error("Finnish Advisor sector label must localize");
+}
+const researchNav = IA_MODES.flatMap((mode) => mode.items).find(
+  (item) => item.href === "/research"
+);
+const researchFooter = FOOTER_GROUPS.flatMap((group) => group.items).find(
+  (item) => item.href === "/research"
+);
+if (!researchNav || labelFor(researchNav, "fi") !== "Tutkimuskirjasto") {
+  throw new Error("Finnish Explore nav must label the Research Library as Tutkimuskirjasto");
+}
+if (!researchFooter || labelFor(researchFooter, "fi") !== "Tutkimuskirjasto") {
+  throw new Error("Finnish footer must label the Research Library as Tutkimuskirjasto");
+}
+if (capacityStatusLabel("degraded", "fi") !== "Heikentynyt") {
+  throw new Error("Finnish map status labels must localize");
 }
 if (advisorFormAutonomyLabel("remote-operated", "fi") !== "Etäohjattu") {
   throw new Error("Finnish Advisor autonomy label must localize");

@@ -144,9 +144,9 @@ Code change. Open. Tightening assertions would be a test change, not a formula c
 
 ## D-09 — Provenance of `real_data_score`
 
-Affected files. `lib/real-data.ts` (`scoreTerrainPenalty`, `scoreRealWorldGap`, type `RealDataScore`). `lib/signatures-db.ts` (column on `signature_sites`). `app/map/page.tsx` (reads the column into the pin payload). `app/signatures/[slug]/page.tsx` no longer passes the column into the Signature view. `components/ResilienceOutput.tsx` (`RealDataEvidencePanel`, chip `DERIVED`). `CODEBOOK.md` (side panel is enrichment already on the row).
+Affected files. `lib/real-data.ts` (`scoreTerrainPenalty`, `scoreRealWorldGap`, type `RealDataScore`). `lib/signatures-db.ts` (column on `signature_sites`). `app/map/page.tsx` no longer copies the column into the pin payload. `app/signatures/[slug]/page.tsx` no longer passes the column into the Signature view. `components/ResilienceOutput.tsx` (`RealDataEvidencePanel`, chip `DERIVED`). `CODEBOOK.md` (side panel is enrichment already on the row).
 
-Implemented behaviour. `scoreTerrainPenalty` maps elevation variance to `round(100 − variance × 2)`, clamped, or null when variance is null. `scoreRealWorldGap` maps Bittimittari median download and latency to `round(0.6 × speed + 0.4 × latency)`, with each term clamped 0–100. No function in the repository constructs a `RealDataScore`, inserts `real_data_score`, or calls these two scorers. The panel still exists and would render the column if a caller passed it. Leftover `/signatures/[slug]` pages no longer pass that column. The map pin payload still carries `real_data_score`; the map UI does not display that integer. The panel copy says the composite is a stored heuristic and is not labelled MEASURED. `scoreDeterministic` does not read the column. Live Research Library, map, and leftover pages re-score the Signature integer.
+Implemented behaviour. `scoreTerrainPenalty` maps elevation variance to `round(100 − variance × 2)`, clamped, or null when variance is null. `scoreRealWorldGap` maps Bittimittari median download and latency to `round(0.6 × speed + 0.4 × latency)`, with each term clamped 0–100. No function in the repository constructs a `RealDataScore`, inserts `real_data_score`, or calls these two scorers. The panel still exists and would render the column if a caller passed it. Leftover `/signatures/[slug]` pages no longer pass that column. The map pin payload no longer carries `real_data_score`. The panel copy says the composite is a stored heuristic and is not labelled MEASURED. `scoreDeterministic` does not read the column. Live Research Library, map, and leftover pages re-score the Signature integer.
 
 Documented behaviour. `/methodology` says terrain penalty and Bittimittari are separate from the Signature. The codebook says the fields are enrichment already on the row, null when unavailable. Neither source states the blend that produced `real_data_score`.
 
@@ -156,7 +156,7 @@ Impact. Evidence quality. Reproducibility. User interpretation. Not Signature ac
 
 Recommended investigation. Locate the writer outside this tree (a one-off script, a database update, or a removed function) or record the column as legacy and unpublished. Decide whether the chip may say MEASURED for a heuristic. Do not invent a blend.
 
-Code change. Open. Leftover signature pages no longer publish the column. The writer is still absent, the database column remains, and the map payload still carries it. Display and schema changes are application changes. Leaving the column unread by the engine requires no scoring change.
+Code change. Open. Leftover signature pages and the map payload no longer publish the column. The writer is still absent, and the database column remains. Display and schema changes are application changes. Leaving the column unread by the engine requires no scoring change.
 
 ## D-10 — Stored signatures are not recomputed
 
@@ -236,6 +236,6 @@ These match the code and the methodology notes after this review. They are limit
 
 ## Explicitly not resolved
 
-D-03, D-06 through D-09, D-11, and D-13 stay open for independent assessment. D-04, D-05, D-10, and D-12 are closed for the current-checkout facts recorded above: the >72 GEO risk line inserts, the evidence chain cites `model-v04`, live surfaces re-score the Signature integer, and Advisor evidence no longer attaches Bittimittari from latitude alone. D-10 does not find a writer for `real_data_score`. Leftover signature pages no longer publish that column (D-09). D-11’s public label now says catalog confidence; the 0–25 term is still inside the composite. Model v0.5 is not started. Independent Phase 3 review still has no reviewer on file. D-01 and D-02 have owner decisions recorded above. Those decisions are not a substitute for gate 3 in `model-v0.5-entry-criteria.md`.
+D-03, D-06 through D-09, D-11, and D-13 stay open for independent assessment. D-04, D-05, D-10, and D-12 are closed for the current-checkout facts recorded above: the >72 GEO risk line inserts, the evidence chain cites `model-v04`, live surfaces re-score the Signature integer, and Advisor evidence no longer attaches Bittimittari from latitude alone. D-10 does not find a writer for `real_data_score`. Leftover signature pages and the map payload no longer publish that column (D-09). D-11’s public label now says catalog confidence; the 0–25 term is still inside the composite. Model v0.5 is not started. Independent Phase 3 review still has no reviewer on file. D-01 and D-02 have owner decisions recorded above. Those decisions are not a substitute for gate 3 in `model-v0.5-entry-criteria.md`.
 
 Last updated: 2026-12-30.

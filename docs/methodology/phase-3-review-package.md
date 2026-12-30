@@ -72,7 +72,7 @@ Separate from the three scenarios. Inputs in `lib/hero-demo.ts`: mining, 67.0°N
 
 ### Evidence limits that apply to all of the above
 
-Direct measurements: none in the reference set. Illustrative architectures must not be read as the site design. Space-weather services were named and not fetched. The Finnish 2 m elevation model and the Fingrid data API were not called. A database column `real_data_score` has no writer in this repository. Leftover signature pages no longer publish it (discrepancy D-09). Live Research Library pages re-score from stored inputs (D-10). Archive payloads in `example-signatures.ts` stay in the tree.
+Direct measurements: none in the reference set. Illustrative architectures must not be read as the site design. Space-weather services were named and not fetched. The Finnish 2 m elevation model and the Fingrid data API were not called. A database column `real_data_score` has no writer in this repository. Leftover signature pages and the map payload no longer publish it (discrepancy D-09). Live Research Library pages re-score from stored inputs (D-10). Archive payloads in `example-signatures.ts` stay in the tree.
 
 ## C. Principal methodological questions
 

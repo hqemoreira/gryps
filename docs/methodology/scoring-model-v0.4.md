@@ -200,7 +200,7 @@ From `gradeFromDeterministicScore` and `GRADE_BANDS`: A ≥ 85, B 70–84, C 55�
 - It does not check antenna installation, local sky view, or terrain, except the forestry elevation demerit.
 - It does not validate coordinates, datums, or sector-specific operations.
 - It does not treat criticality `high` differently from `standard` in the arithmetic.
-- `scoreTerrainPenalty` and `scoreRealWorldGap` in `lib/real-data.ts` are separate functions. Nothing in the repository assigns their results to `scoreDeterministic` or to `real_data_score`. `RealDataScore` is a type with no constructor. The map payload still reads `signature_sites.real_data_score`. Leftover signature pages no longer pass that column into the Signature view. The panel chip in `ResilienceOutput.tsx` says DERIVED, and the panel copy says the composite is not labelled MEASURED. The writer and the blend formula are not in this tree. See D-09.
+- `scoreTerrainPenalty` and `scoreRealWorldGap` in `lib/real-data.ts` are separate functions. Nothing in the repository assigns their results to `scoreDeterministic` or to `real_data_score`. `RealDataScore` is a type with no constructor. The map payload no longer reads `signature_sites.real_data_score`. Leftover signature pages no longer pass that column into the Signature view. The panel chip in `ResilienceOutput.tsx` says DERIVED, and the panel copy says the composite is not labelled MEASURED. The writer and the blend formula are not in this tree. See D-09.
 
 ## Known weaknesses
 

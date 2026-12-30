@@ -2311,7 +2311,7 @@ const COPY = {
     ],
     examplesLabel: "RESEARCH LIBRARY",
     examplesSub:
-      "Esimerkki-Signatureja Research Librarysta. Avaa tutkimus-Signature, tutki tehtäväskenaarioita tai luo oma yllä.",
+      "Esimerkki-Signatureja tutkimuskirjastosta. Avaa tutkimus-Signature, tutki tehtäväskenaarioita tai luo oma yllä.",
     scenariosLink: "Tehtäväskenaariot →",
     polarHeader: "YHTEYSRESILIENSSI · POHJOISMAAT, ARKTINEN ALUE JA ISLANTI",
     polarMapLabel: "MALLINNETTU · EI REAALIAIKAISTA RF:ÄÄ",

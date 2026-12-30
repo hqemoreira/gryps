@@ -66,7 +66,7 @@ export default async function ResearchAssessmentPage({ params }: Props) {
 
   return (
     <LangPageChrome
-      secondaryLink={{ href: "/research", en: "Research Library", fi: "Research Library" }}
+      secondaryLink={{ href: "/research", en: "Research Library", fi: "Tutkimuskirjasto" }}
     >
       <script
         type="application/ld+json"

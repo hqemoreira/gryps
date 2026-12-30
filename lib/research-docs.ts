@@ -45,7 +45,7 @@ export const RESEARCH_DOC_NAV: {
     fi: "Tutkimus ja prototyyppi",
   },
   { id: "methodology", href: "/methodology", en: "Methodology", fi: "Menetelmä" },
-  { id: "research", href: "/research", en: "Research Library", fi: "Research Library" },
+  { id: "research", href: "/research", en: "Research Library", fi: "Tutkimuskirjasto" },
   { id: "knowledge", href: "/knowledge", en: "Evidence", fi: "Näyttö" },
   { id: "data-sources", href: "/data-sources", en: "Data sources", fi: "Datalähteet" },
   { id: "assumptions", href: "/assumptions", en: "Assumptions", fi: "Oletukset" },

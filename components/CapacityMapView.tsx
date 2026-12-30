@@ -47,9 +47,6 @@ export type CapacitySiteView = {
   last_scored_at: string | null;
   country: string | null;
   municipality: string | null;
-  real_data_score: number | null;
-  terrain_penalty_score: number | null;
-  real_world_gap_score: number | null;
   top_provider: string | null;
   top_confidence: number | null;
   top_orbit: string | null;
@@ -61,9 +58,9 @@ export type CapacitySiteView = {
   source: "signature_sites";
 };
 
-const CapacityMap = dynamic(() => import("@/components/CapacityMap").then((m) => m.CapacityMap), {
-  ssr: false,
-  loading: () => (
+function MapLoading() {
+  const [lang] = useLang();
+  return (
     <div
       style={{
         height: "100%",
@@ -76,10 +73,15 @@ const CapacityMap = dynamic(() => import("@/components/CapacityMap").then((m) =>
       }}
     >
       <p style={{ fontFamily: "var(--font-data)", fontSize: 11, color: "var(--text-dim)" }}>
-        LOADING MAP…
+        {lang === "fi" ? "LADATAAN KARTTAA…" : "LOADING MAP…"}
       </p>
     </div>
-  ),
+  );
+}
+
+const CapacityMap = dynamic(() => import("@/components/CapacityMap").then((m) => m.CapacityMap), {
+  ssr: false,
+  loading: () => <MapLoading />,
 });
 
 type Priority = "all" | "standard" | "high" | "safety-critical";
@@ -140,7 +142,7 @@ const COPY = {
     libraryAll: "Kaikki mallinnetut",
     libraryOnly: "Kirjastokohteet kartalla",
     libraryScopeNote: (mapped: number, total: number) =>
-      `${mapped} karttapinneillä on Research Library -kirjoitus · ${total} arviota kirjastossa`,
+      `${mapped} karttapinneillä on tutkimuskirjaston kirjoitus · ${total} arviota kirjastossa`,
     score: "Mallinnettu resilienssi",
     confidence: "Arviointiluottamus",
     confidenceNote:
@@ -156,7 +158,7 @@ const COPY = {
     empty: "Ei kohteita tällä suodattimella.",
     navCta: "Luo Resilience Signature",
     methodology: "Menetelmä",
-    researchBadge: "Research Library",
+    researchBadge: "Tutkimuskirjasto",
     priorityStandard: "Tavanomainen",
     priorityHigh: "Korkea",
     prioritySafety: "Turvallisuuskriittinen",
@@ -484,6 +486,7 @@ export function CapacityMapView({ sites }: { sites: CapacitySiteView[] }) {
                 dark={dark}
                 selectedSlug={selectedSlug}
                 onSelect={setSelectedSlug}
+                lang={lang}
               />
             )}
           </div>
@@ -522,7 +525,7 @@ export function CapacityMapView({ sites }: { sites: CapacitySiteView[] }) {
                     {
                       href: "/research",
                       en: "Research Library",
-                      fi: "Research Library",
+                      fi: "Tutkimuskirjasto",
                     },
                     { href: "/providers", en: t.linkProviders, fi: t.linkProviders },
                     { href: "/methodology", en: t.methodology, fi: t.methodology },
@@ -700,8 +703,8 @@ export function CapacityMapView({ sites }: { sites: CapacitySiteView[] }) {
                       { href: advisorHref(selected), en: t.assessRegion, fi: t.assessRegion },
                       {
                         href: "/research",
-                        en: lang === "fi" ? "Research Library" : "Research Library",
-                        fi: "Research Library",
+                        en: "Research Library",
+                        fi: "Tutkimuskirjasto",
                       },
                       { href: "/scenarios", en: t.linkScenarios, fi: t.linkScenarios },
                       { href: "/providers", en: t.linkProviders, fi: t.linkProviders },
@@ -718,7 +721,10 @@ export function CapacityMapView({ sites }: { sites: CapacitySiteView[] }) {
       <Footer
         lang={lang}
         footerRights={grypsCopyright(lang)}
-        secondaryLink={{ href: "/research", label: "Research Library" }}
+        secondaryLink={{
+          href: "/research",
+          label: lang === "fi" ? "Tutkimuskirjasto" : "Research Library",
+        }}
       />
     </div>
   );

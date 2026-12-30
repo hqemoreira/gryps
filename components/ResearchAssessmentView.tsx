@@ -60,7 +60,7 @@ const UI = {
     ctaTitle: "Luo Resilience Signature",
     ctaBody: "Aja sama malli omille koordinaateillesi. Ei tiliä tarvita.",
     ctaBtn: "Luo Resilience Signature",
-    back: "← Research Library",
+    back: "← Tutkimuskirjasto",
   },
 } as const;
 
@@ -87,7 +87,7 @@ export function ResearchAssessmentView({ data }: { data: ResolvedResearchAssessm
         lang={lang}
         items={[
           { en: "Explore", fi: "Tutki" },
-          { href: "/research", en: "Research Library", fi: "Research Library" },
+          { href: "/research", en: "Research Library", fi: "Tutkimuskirjasto" },
           { en: title, fi: title },
         ]}
       />

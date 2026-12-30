@@ -203,7 +203,7 @@ function ProvidersArticle({ lang }: { lang: DocLang }) {
         </Link>
         {" · "}
         <Link href="/research" style={{ color: "var(--accent-blue)" }}>
-          {lang === "fi" ? "Research Library" : "Research Library"}
+          {lang === "fi" ? "Tutkimuskirjasto" : "Research Library"}
         </Link>
         {" · "}
         <Link href="/scenarios" style={{ color: "var(--accent-blue)" }}>

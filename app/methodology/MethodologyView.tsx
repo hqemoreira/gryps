@@ -239,7 +239,7 @@ const COPY = {
       "Resilience-piste on yllä oleva deterministinen Signature. EU-DEM-maastorangaistus OpenTopoDatan kautta on deterministinen ja näytetään erikseen. Suomen Bittimittari-nopeus ja -viive koskevat vain esitäytettyjä kuntakohteita — eivät vapaasti syötettyjä koordinaatteja.",
     versionH2: "Versiointi (seuranta myöhemmin)",
     versionP: `Jokainen Signature sisältää issuedAt-, modelVersion- (${MODEL_VERSION}) ja inputHash-kentät. Seuranta on sama moottori hetkillä T1 ja T2 — ei erillinen tuote. Reaaliaikaisia ajautumahälytyksiä ei ole tuotteistettu.`,
-    researchLink: "Research Library",
+    researchLink: "Tutkimuskirjasto",
     mapLink: "Kartta",
     scenariosLink: "Tehtäväskenaariot",
     workspaceLink: "Arviot",
