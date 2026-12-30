@@ -42,9 +42,12 @@ import {
 } from "@/lib/research-workspace";
 import { applyAdjacentEnvironment, type AdjacentEnvironment } from "@/lib/site-posture";
 import {
+  localizeBand,
   localizeBestIfCondition,
   localizeRankNote,
   localizeRankType,
+  localizeRecommendationWhy,
+  localizeRiskLabel,
   localizeSignatureSummary,
 } from "@/lib/rank-copy";
 
@@ -215,7 +218,7 @@ const UI = {
     tradeOffs: "Key trade-offs",
     bestIf: "Best if…",
     considerIf: "Consider {provider} if",
-    confidenceLevel: "Confidence",
+    confidenceLevel: "Catalog confidence",
     topProviders: "Top providers",
     comparisonLabel: "PROVIDER COMPARISON",
     comparisonSub: "Concise model bands for the top ranked options — not live RF measurements.",
@@ -281,7 +284,7 @@ const UI = {
     connectivityOptions: "CONNECTIVITY OPTIONS",
     noRankedBackup:
       "All catalog paths already selected — no additional ranked backup in this prototype.",
-    confidence: "ASSESSMENT CONFIDENCE",
+    confidence: "CATALOG CONFIDENCE",
     confidenceClarify:
       "Confidence reflects confidence in the assessment/data basis, not guaranteed service availability.",
     latency: "LATENCY (REFERENCE) ",
@@ -398,7 +401,7 @@ const UI = {
     tradeOffs: "Keskeiset kompromissit",
     bestIf: "Paras jos…",
     considerIf: "Harkitse {provider} jos",
-    confidenceLevel: "Luottamus",
+    confidenceLevel: "Katalogiluottamus",
     topProviders: "Parhaat toimittajat",
     comparisonLabel: "TOIMITTAJAVERTAILU",
     comparisonSub: "Tiiviit mallikaistat kärkivaihtoehdoille — ei live-RF-mittauksia.",
@@ -465,7 +468,7 @@ const UI = {
     connectivityOptions: "YHTEYSVAIHTOEHDOT",
     noRankedBackup:
       "Kaikki katalogipolut on jo valittu — tässä prototyypissä ei ole muuta varmistuspolkua.",
-    confidence: "ARVIOINTILUOTTAMUS",
+    confidence: "KATALOGILUOTTAMUS",
     confidenceClarify:
       "Luottamus kuvaa arvioinnin/dataperustan varmuutta, ei palvelun saatavuustakuuta.",
     latency: "LATENSSI (VIITE) ",
@@ -681,8 +684,8 @@ function bandLabel(band: string, t: UiCopy): string {
   return band;
 }
 
-function layerBandLabel(band: string): string {
-  return band;
+function layerBandLabel(band: string, lang: UiLang): string {
+  return localizeBand(band, lang);
 }
 
 function LeversPanel({
@@ -781,12 +784,14 @@ function ScoreCompositionPanel({
   explanations,
   overall,
   t,
+  lang,
   onJumpEvidence,
 }: {
   composition: ScoreComposition;
   explanations?: ScoreExplanation[];
   overall?: string;
   t: UiCopy;
+  lang: UiLang;
   onJumpEvidence?: () => void;
 }) {
   const byId = new Map((explanations ?? []).map((e) => [e.id, e]));
@@ -897,7 +902,7 @@ function ScoreCompositionPanel({
                     >
                       {layer.id === "conditions" ? t.layerConditions : t.layerMitigation}
                       {" · "}
-                      {layerBandLabel(layer.band)}
+                      {layerBandLabel(layer.band, lang)}
                     </span>
                     <span
                       style={{
@@ -1357,7 +1362,7 @@ function IntelligencePanel({
             lineHeight: 1.6,
           }}
         >
-          {rec.primary_reason}
+          {localizeRecommendationWhy(rec.primary_reason, lang)}
         </p>
       </div>
 
@@ -2856,7 +2861,7 @@ export function ResilienceOutput({
                               color: "var(--text)",
                             }}
                           >
-                            {r.label}
+                            {localizeRiskLabel(r.label, lang)}
                           </span>
                           <span
                             style={{
@@ -2973,7 +2978,7 @@ export function ResilienceOutput({
               marginBottom: 14,
             }}
           >
-            {risk_factors.map((r) => r.label).join(" · ") || "—"}
+            {risk_factors.map((r) => localizeRiskLabel(r.label, lang)).join(" · ") || "—"}
           </p>
           <TypeLabel kind="DERIVED" />
           <p
@@ -3421,6 +3426,7 @@ export function ResilienceOutput({
               explanations={intelligence?.score_explanations}
               overall={intelligence?.overall_score_explanation}
               t={t}
+              lang={lang}
               onJumpEvidence={() => setTab("evidence")}
             />
           )}

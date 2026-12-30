@@ -24,7 +24,14 @@ import {
 import { applyAdjacentEnvironment } from "../lib/site-posture";
 import { postureFromInputs } from "../lib/attach-derived";
 import { abbreviateResult } from "../lib/abbreviate-result";
-import { localizeBestIfCondition, localizeSignatureSummary } from "../lib/rank-copy";
+import {
+  catalogConfidenceLabel,
+  localizeBand,
+  localizeBestIfCondition,
+  localizeEnvironmentTheme,
+  localizeRecommendationWhy,
+  localizeSignatureSummary,
+} from "../lib/rank-copy";
 import { HOME_EXAMPLE_CARDS } from "../lib/home-example-cards";
 import { retrieveChunks, retrievalReply } from "../lib/mimir/retrieve";
 
@@ -409,6 +416,19 @@ if (
   ) === "bandwidth and low latency matter more than independent polar backup"
 ) {
   throw new Error("Finnish best-if copy must not stay English");
+}
+if (localizeBand("moderate", "fi") !== "kohtalainen" || localizeBand("strong", "en") !== "strong") {
+  throw new Error("Layer bands must localize for Finnish and stay English in EN");
+}
+if (catalogConfidenceLabel(85, "en") !== "catalog confidence 85") {
+  throw new Error("Ranked option percents must be labeled as catalog confidence");
+}
+if (localizeEnvironmentTheme("Arctic mining & extraction", "fi") === "Arctic mining & extraction") {
+  throw new Error("Finnish evidence theme must not stay English");
+}
+const miningWhy = postureCase.intelligence?.recommendation.primary_reason ?? "";
+if (!localizeRecommendationWhy(miningWhy, "fi").includes("kaivos")) {
+  throw new Error(`Finnish model commentary missed the mining sector: ${miningWhy}`);
 }
 
 const homeExampleLocks: Record<string, { score: number; grade: string }> = {

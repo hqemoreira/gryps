@@ -75,6 +75,7 @@ import {
 } from "@/lib/hero-demo";
 import type { DeterministicResult } from "@/lib/deterministic-score";
 import { MODEL_VERSION, SCORING_ENGINE, SCORING_MODEL_LABEL } from "@/lib/model-constants";
+import { catalogConfidenceLabel, localizeRankNote, localizeRiskLabel } from "@/lib/rank-copy";
 import dynamic from "next/dynamic";
 import { buildMimirSignatureContext, chipsFromResult } from "@/lib/mimir/signature-context";
 
@@ -1614,14 +1615,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
 // ── Hero signature card (engine-backed latitude demo — lib/hero-demo.ts) ─
 
 function heroRiskLabel(label: string, lang: "en" | "fi"): string {
-  if (lang === "en") return label;
-  const fi: Record<string, string> = {
-    "Correlated LEO broadband risk": "Korreloitu LEO-laajakaistariski",
-    "LEO broadband concentration": "LEO-laajakaistan keskittyminen",
-    "Single-provider dependency": "Yhden toimittajan riippuvuus",
-    "GEO elevation degradation": "GEO-elevaation heikkeneminen",
-  };
-  return fi[label] ?? label;
+  return localizeRiskLabel(label, lang);
 }
 
 function HeroCompositionBars({ lang, result }: { lang: "en" | "fi"; result: DeterministicResult }) {
@@ -1689,8 +1683,10 @@ function HeroSignatureCard({
       ? "Ei mallin v0.4 riskilippua"
       : "No Model v0.4 risk flag";
   const topOpt = result.connectivity_options[0];
-  const topRec = topOpt ? `${topOpt.provider} · ${topOpt.confidence}` : "—";
-  const topRecNote = topOpt?.note ?? "";
+  const topRec = topOpt
+    ? `${topOpt.provider} · ${catalogConfidenceLabel(topOpt.confidence, lang)}`
+    : "—";
+  const topRecNote = topOpt?.note ? localizeRankNote(topOpt.note, lang) : "";
   const place = lang === "fi" ? tick.placeFi : tick.placeEn;
 
   return (
@@ -1789,11 +1785,17 @@ function HeroSignatureCard({
         </div>
 
         <div
-          aria-label={`Score ${score} out of 100, grade ${grade}`}
+          aria-label={
+            lang === "fi"
+              ? `Pisteet ${score} / 100, arvosana ${grade}`
+              : `Score ${score} out of 100, grade ${grade}`
+          }
           style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 6 }}
         >
           <span className="sr-only">
-            Score {score} out of 100, grade {grade}
+            {lang === "fi"
+              ? `Pisteet ${score} / 100, arvosana ${grade}`
+              : `Score ${score} out of 100, grade ${grade}`}
           </span>
           <span
             aria-hidden="true"

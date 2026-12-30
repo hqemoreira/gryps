@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { localizeBand } from "@/lib/rank-copy";
 
 export type CompositionBarLayer = {
   id: string;
@@ -59,7 +60,7 @@ export function CompositionBars({
             <span
               style={{ fontFamily: "var(--font-ui)", fontSize: 11, color: "var(--text-muted)" }}
             >
-              {layerLabel(layer.id)} · {layer.band}
+              {layerLabel(layer.id)} · {localizeBand(layer.band, lang)}
             </span>
             <span
               style={{
