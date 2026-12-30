@@ -43,13 +43,41 @@ import {
 import { applyAdjacentEnvironment, type AdjacentEnvironment } from "@/lib/site-posture";
 import {
   localizeBand,
+  localizeBestFor,
   localizeBestIfCondition,
+  localizeCaveat,
+  localizeHeadline,
+  localizeLeverLabel,
+  localizeOptionField,
+  localizeOrbitalChar,
+  localizeOverallScoreExplanation,
   localizeRankNote,
   localizeRankType,
+  localizeRecommendation,
   localizeRecommendationWhy,
+  localizeRedundancyCopy,
+  localizeRiskDetail,
   localizeRiskLabel,
+  localizeScoreExplanation,
+  localizeSecondaryReason,
+  localizeSeverity,
   localizeSignatureSummary,
+  localizeTradeOff,
 } from "@/lib/rank-copy";
+import {
+  localizeEvidenceAssumption,
+  localizeEvidenceChainLabel,
+  localizeEvidenceChainSummary,
+  localizeEvidenceLimitation,
+  localizeEvidenceMethodology,
+  localizeEvidenceRationale,
+  localizeEvidenceSourceTitle,
+  localizeEvidenceTheme,
+  localizeFreshnessKey,
+  localizeFreshnessValue,
+  localizeResearchLink,
+  localizeSourceAttribution,
+} from "@/lib/evidence-copy";
 
 // Re-exported as TYPES only (types are erased at compile time, no client-boundary
 // issue). Do NOT re-export gradeColor/gradeTextColor themselves here — a Server
@@ -691,10 +719,12 @@ function layerBandLabel(band: string, lang: UiLang): string {
 function LeversPanel({
   levers,
   t,
+  lang,
   bordered = true,
 }: {
   levers: ScoreLever[];
   t: UiCopy;
+  lang: UiLang;
   bordered?: boolean;
 }) {
   return (
@@ -759,7 +789,7 @@ function LeversPanel({
                 color: "var(--text)",
               }}
             >
-              <span>{lever.label}</span>
+              <span>{localizeLeverLabel(lever.label, lang)}</span>
               <span
                 style={{
                   fontFamily: "var(--font-data)",
@@ -850,7 +880,7 @@ function ScoreCompositionPanel({
           }}
         >
           <TypeLabel kind="ILLUSTRATIVE" />
-          {overall}
+          {localizeOverallScoreExplanation(overall, lang)}
         </p>
       )}
 
@@ -1011,7 +1041,7 @@ function ScoreCompositionPanel({
                     marginTop: 6,
                   }}
                 >
-                  {expl.explanation}
+                  {localizeScoreExplanation(expl.explanation, lang)}
                 </p>
               )}
             </div>
@@ -1088,7 +1118,7 @@ function ScoreCompositionPanel({
           : t.scoreNoCaps}
       </p>
 
-      <LeversPanel levers={levers} t={t} bordered={false} />
+      <LeversPanel levers={levers} t={t} lang={lang} bordered={false} />
 
       <div
         style={{
@@ -1190,7 +1220,9 @@ function ScoreCompositionPanel({
             marginBottom: 14,
           }}
         >
-          {openExpl?.explanation ?? `${openComp?.points ?? 0} / ${openComp?.max ?? 0}`}
+          {openExpl?.explanation
+            ? localizeScoreExplanation(openExpl.explanation, lang)
+            : `${openComp?.points ?? 0} / ${openComp?.max ?? 0}`}
         </p>
         <TypeLabel kind="DERIVED" />
         <p
@@ -1310,7 +1342,7 @@ function IntelligencePanel({
           marginBottom: 8,
         }}
       >
-        {rec.headline}
+        {localizeHeadline(rec.headline, lang)}
       </p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
         <span
@@ -1337,7 +1369,9 @@ function IntelligencePanel({
             }}
           >
             {t.prioritiesApplied}:{" "}
-            {rec.priorities_applied.map((p) => p.replace(/_/g, " ")).join(", ")}
+            {rec.priorities_applied
+              .map((p) => PRIORITY_LABELS[p as AdvisorPriorityId]?.[lang] ?? p.replace(/_/g, " "))
+              .join(", ")}
           </span>
         )}
       </div>
@@ -1391,7 +1425,7 @@ function IntelligencePanel({
                   marginBottom: 4,
                 }}
               >
-                {s}
+                {localizeSecondaryReason(s, lang)}
               </li>
             ))}
           </ul>
@@ -1423,7 +1457,7 @@ function IntelligencePanel({
                   marginBottom: 4,
                 }}
               >
-                {s}
+                {localizeTradeOff(s, lang)}
               </li>
             ))}
           </ul>
@@ -1473,7 +1507,15 @@ function IntelligencePanel({
   );
 }
 
-function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }) {
+function EvidencePanel({
+  evidence,
+  t,
+  lang,
+}: {
+  evidence: EvidencePackage;
+  t: UiCopy;
+  lang: UiLang;
+}) {
   const band = bandLabel(evidence.confidence.band, t);
   const sourceById = new Map(evidence.sources.map((s) => [s.id, s]));
 
@@ -1519,7 +1561,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
           marginBottom: 14,
         }}
       >
-        {evidence.methodology_summary}
+        {localizeEvidenceMethodology(evidence.methodology_summary, lang)}
       </p>
 
       <div style={{ marginBottom: 8 }}>
@@ -1543,7 +1585,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
             padding: "3px 8px",
           }}
         >
-          {t.evidenceTheme}: {evidence.environment_theme}
+          {t.evidenceTheme}: {localizeEvidenceTheme(evidence.environment_theme, lang)}
         </span>
         <span
           style={{
@@ -1567,7 +1609,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
           marginBottom: 16,
         }}
       >
-        {evidence.confidence.rationale}
+        {localizeEvidenceRationale(evidence.confidence.rationale, lang)}
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 0, marginBottom: 18 }}>
@@ -1623,7 +1665,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
                   marginBottom: 4,
                 }}
               >
-                {step.label.toUpperCase()}
+                {localizeEvidenceChainLabel(step.label, lang).toUpperCase()}
               </p>
               <p
                 style={{
@@ -1633,7 +1675,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
                   lineHeight: 1.55,
                 }}
               >
-                {step.summary}
+                {localizeEvidenceChainSummary(step.summary, lang)}
               </p>
               <p
                 style={{
@@ -1644,7 +1686,10 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
                 }}
               >
                 {step.sourceIds
-                  .map((id) => sourceById.get(id)?.title)
+                  .map((id) => {
+                    const title = sourceById.get(id)?.title;
+                    return title ? localizeEvidenceSourceTitle(title, lang) : title;
+                  })
                   .filter(Boolean)
                   .join(" · ")}
               </p>
@@ -1681,7 +1726,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
                   marginBottom: 4,
                 }}
               >
-                {a}
+                {localizeEvidenceAssumption(a, lang)}
               </li>
             ))}
           </ul>
@@ -1710,7 +1755,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
                   marginBottom: 4,
                 }}
               >
-                {a}
+                {localizeEvidenceLimitation(a, lang)}
               </li>
             ))}
           </ul>
@@ -1738,7 +1783,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
           ].map(([k, v]) => (
             <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
               <dt style={{ fontFamily: "var(--font-data)", fontSize: 9, color: "var(--text-dim)" }}>
-                {k}
+                {localizeFreshnessKey(k, lang)}
               </dt>
               <dd
                 style={{
@@ -1749,7 +1794,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
                   textAlign: "right",
                 }}
               >
-                {v}
+                {localizeFreshnessValue(v, lang)}
               </dd>
             </div>
           ))}
@@ -1782,14 +1827,16 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
             >
               {s.url ? (
                 <Link href={s.url} style={{ color: "var(--accent-blue)", textDecoration: "none" }}>
-                  {s.title}
+                  {localizeEvidenceSourceTitle(s.title, lang)}
                 </Link>
               ) : (
-                <span style={{ color: "var(--text)" }}>{s.title}</span>
+                <span style={{ color: "var(--text)" }}>
+                  {localizeEvidenceSourceTitle(s.title, lang)}
+                </span>
               )}
               {" — "}
-              {s.attribution}
-              {s.freshness ? ` · ${s.freshness}` : ""}
+              {localizeSourceAttribution(s.attribution, lang)}
+              {s.freshness ? ` · ${localizeFreshnessValue(s.freshness, lang)}` : ""}
             </li>
           ))}
         </ul>
@@ -1822,7 +1869,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
                 textDecoration: "none",
               }}
             >
-              {l.label}
+              {localizeResearchLink(l.label, lang)}
             </Link>
           ))}
         </div>
@@ -1855,7 +1902,7 @@ function EvidencePanel({ evidence, t }: { evidence: EvidencePackage; t: UiCopy }
   );
 }
 
-function ComparisonTable({ rows, t }: { rows: ComparisonRow[]; t: UiCopy }) {
+function ComparisonTable({ rows, t, lang }: { rows: ComparisonRow[]; t: UiCopy; lang: UiLang }) {
   if (!rows.length) return null;
   return (
     <div
@@ -1980,7 +2027,7 @@ function ComparisonTable({ rows, t }: { rows: ComparisonRow[]; t: UiCopy }) {
                   lineHeight: 1.4,
                 }}
               >
-                {r.best_for}
+                {localizeBestFor(r.best_for, lang)}
               </td>
             ))}
           </tr>
@@ -2314,7 +2361,7 @@ export function ResilienceOutput({
     intelligence?.recommendation.headline ??
     (primaryGap
       ? lang === "fi"
-        ? `Korjaa: ${primaryGap.label}`
+        ? `Korjaa: ${localizeRiskLabel(primaryGap.label, lang)}`
         : `Address: ${primaryGap.label}`
       : recommendation);
 
@@ -2361,15 +2408,18 @@ export function ResilienceOutput({
       }
     }
     const title = buildAssessmentTitle(input, next.resilience_signature.score, lang);
-    const md = exportAssessmentMarkdown({
-      id: "signature",
-      title,
-      savedAt: next.issuedAt ?? new Date().toISOString(),
-      depth: "full",
-      inputs: input,
-      result: next,
-      environment: next.posture?.environment,
-    });
+    const md = exportAssessmentMarkdown(
+      {
+        id: "signature",
+        title,
+        savedAt: next.issuedAt ?? new Date().toISOString(),
+        depth: "full",
+        inputs: input,
+        result: next,
+        environment: next.posture?.environment,
+      },
+      lang
+    );
     downloadTextFile(`gryps-${slugifyTitle(title)}.md`, md);
   }
 
@@ -2496,7 +2546,7 @@ export function ResilienceOutput({
                 {score_composition.layers.map((layer) => (
                   <div key={layer.id}>
                     {layer.id === "conditions" ? t.layerConditions : t.layerMitigation}:{" "}
-                    {layer.band} ({layer.points}/{layer.max})
+                    {localizeBand(layer.band, lang)} ({layer.points}/{layer.max})
                   </div>
                 ))}
               </div>
@@ -2589,7 +2639,7 @@ export function ResilienceOutput({
                       lineHeight: 1.4,
                     }}
                   >
-                    {primaryGap.label}
+                    {localizeRiskLabel(primaryGap.label, lang)}
                   </p>
                 </div>
               )}
@@ -2614,7 +2664,9 @@ export function ResilienceOutput({
                     lineHeight: 1.4,
                   }}
                 >
-                  {actionLine}
+                  {intelligence?.recommendation.headline
+                    ? localizeHeadline(intelligence.recommendation.headline, lang)
+                    : actionLine}
                 </p>
               </div>
             </div>
@@ -2678,7 +2730,11 @@ export function ResilienceOutput({
         {t.modelGenerated}
       </p>
 
-      <div className="gryps-sig-tabs gryps-no-print" role="tablist" aria-label="Signature sections">
+      <div
+        className="gryps-sig-tabs gryps-no-print"
+        role="tablist"
+        aria-label={lang === "fi" ? "Signaturen osiot" : "Signature sections"}
+      >
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -2762,7 +2818,7 @@ export function ResilienceOutput({
                 lineHeight: 1.7,
               }}
             >
-              {recommendation}
+              {localizeRecommendation(recommendation, lang)}
             </p>
             <p
               style={{
@@ -2781,7 +2837,9 @@ export function ResilienceOutput({
             </p>
           </div>
 
-          {score_composition && <LeversPanel levers={score_composition.levers ?? []} t={t} />}
+          {score_composition && (
+            <LeversPanel levers={score_composition.levers ?? []} t={t} lang={lang} />
+          )}
 
           <p
             className="gryps-no-print"
@@ -2872,7 +2930,7 @@ export function ResilienceOutput({
                               flexShrink: 0,
                             }}
                           >
-                            {r.severity.toUpperCase()}
+                            {localizeSeverity(r.severity, lang).toUpperCase()}
                           </span>
                         </div>
                         <p
@@ -2883,7 +2941,7 @@ export function ResilienceOutput({
                             lineHeight: 1.6,
                           }}
                         >
-                          {r.detail}
+                          {localizeRiskDetail(r.detail, lang)}
                         </p>
                       </div>
                     </div>
@@ -2923,7 +2981,7 @@ export function ResilienceOutput({
                           color: "var(--text)",
                         }}
                       >
-                        {g.label}
+                        {localizeRiskLabel(g.label, lang)}
                       </span>
                       <span
                         style={{
@@ -2944,7 +3002,7 @@ export function ResilienceOutput({
                         lineHeight: 1.6,
                       }}
                     >
-                      {g.detail}
+                      {localizeRiskDetail(g.detail, lang)}
                     </p>
                   </div>
                 ))}
@@ -3001,7 +3059,9 @@ export function ResilienceOutput({
               marginBottom: 14,
             }}
           >
-            {primaryGap ? `${primaryGap.label} — ${primaryGap.detail}` : "—"}
+            {primaryGap
+              ? `${localizeRiskLabel(primaryGap.label, lang)} — ${localizeRiskDetail(primaryGap.detail, lang)}`
+              : "—"}
           </p>
           <TypeLabel kind="RESEARCH" />
           <p
@@ -3058,7 +3118,7 @@ export function ResilienceOutput({
           {intelligence && <IntelligencePanel intelligence={intelligence} t={t} lang={lang} />}
 
           {intelligence && intelligence.comparison.length > 0 && (
-            <ComparisonTable rows={intelligence.comparison} t={t} />
+            <ComparisonTable rows={intelligence.comparison} t={t} lang={lang} />
           )}
 
           <div
@@ -3173,7 +3233,7 @@ export function ResilienceOutput({
                                 }}
                               >
                                 <span style={{ fontWeight: 700 }}>{t.elevationField}</span>
-                                {o.elevation}
+                                {localizeOptionField(o.elevation, lang)}
                               </p>
                             )}
                             {o.coverage && (
@@ -3186,7 +3246,7 @@ export function ResilienceOutput({
                                 }}
                               >
                                 <span style={{ fontWeight: 700 }}>{t.coverageField}</span>
-                                {o.coverage}
+                                {localizeOptionField(o.coverage, lang)}
                               </p>
                             )}
                             {o.failover_latency && (
@@ -3199,7 +3259,7 @@ export function ResilienceOutput({
                                 }}
                               >
                                 <span style={{ fontWeight: 700 }}>{t.failoverField}</span>
-                                {o.failover_latency}
+                                {localizeOptionField(o.failover_latency, lang)}
                               </p>
                             )}
                           </div>
@@ -3252,7 +3312,7 @@ export function ResilienceOutput({
                           <span style={{ fontFamily: "var(--font-data)", fontWeight: 700 }}>
                             {t.latency}
                           </span>
-                          {tech.latency}
+                          {localizeOrbitalChar(tech.latency, lang)}
                         </p>
                         <p
                           style={{
@@ -3265,7 +3325,7 @@ export function ResilienceOutput({
                           <span style={{ fontFamily: "var(--font-data)", fontWeight: 700 }}>
                             {t.reliability}
                           </span>
-                          {tech.reliability}
+                          {localizeOrbitalChar(tech.reliability, lang)}
                         </p>
                         <p
                           style={{
@@ -3278,7 +3338,7 @@ export function ResilienceOutput({
                           <span style={{ fontFamily: "var(--font-data)", fontWeight: 700 }}>
                             {t.hardware}
                           </span>
-                          {tech.hardware}
+                          {localizeOrbitalChar(tech.hardware, lang)}
                         </p>
                       </div>
                     )}
@@ -3354,7 +3414,7 @@ export function ResilienceOutput({
                         color: "var(--text)",
                       }}
                     >
-                      {tier.label}
+                      {localizeRedundancyCopy(tier.label, lang)}
                     </span>
                     <span
                       style={{
@@ -3378,7 +3438,7 @@ export function ResilienceOutput({
                       marginTop: 4,
                     }}
                   >
-                    {tier.estimate}
+                    {localizeRedundancyCopy(tier.estimate, lang)}
                   </p>
                   <p
                     style={{
@@ -3389,7 +3449,7 @@ export function ResilienceOutput({
                       marginTop: 4,
                     }}
                   >
-                    {tier.detail}
+                    {localizeRedundancyCopy(tier.detail, lang)}
                   </p>
                 </div>
               ))}
@@ -3400,7 +3460,7 @@ export function ResilienceOutput({
 
       <SigTabPanel id="evidence" tab={tab} printExpand={printExpand}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {evidence && <EvidencePanel evidence={evidence} t={t} />}
+          {evidence && <EvidencePanel evidence={evidence} t={t} lang={lang} />}
           {realData && <RealDataEvidencePanel data={realData} t={t} lang={lang} />}
           <Link
             href="/knowledge"
@@ -3778,7 +3838,10 @@ export function ResilienceOutput({
           {" · "}
           {t.provenanceDate}: {dateLabel}
           {" · "}
-          {caveats.slice(0, 2).join(" · ")}
+          {caveats
+            .slice(0, 2)
+            .map((c) => localizeCaveat(c, lang))
+            .join(" · ")}
         </p>
         <p
           style={{

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { LangPageChrome } from "@/components/LangPageChrome";
 import { ResearchAssessmentView } from "@/components/ResearchAssessmentView";
-import { grypsCopyright } from "@/lib/gryps-copyright";
 import { getAllResearchEntries, getResearchEntry } from "@/lib/research-library";
 import { attachAdjacentEnvironment } from "@/lib/adjacent-environment";
 import { resolveResearchAssessment } from "@/lib/research-resolve";
@@ -67,19 +65,16 @@ export default async function ResearchAssessmentPage({ params }: Props) {
   };
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "var(--bg)" }}>
+    <LangPageChrome
+      secondaryLink={{ href: "/research", en: "Research Library", fi: "Research Library" }}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Header ctaHref="/#advisor" useIaNav />
       <div className="gryps-page-under-nav">
         <ResearchAssessmentView data={data} />
       </div>
-      <Footer
-        footerRights={grypsCopyright("en")}
-        secondaryLink={{ href: "/research", label: "Research Library" }}
-      />
-    </div>
+    </LangPageChrome>
   );
 }

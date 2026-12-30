@@ -72,7 +72,7 @@ Separate from the three scenarios. Inputs in `lib/hero-demo.ts`: mining, 67.0°N
 
 ### Evidence limits that apply to all of the above
 
-Direct measurements: none in the reference set. Illustrative architectures must not be read as the site design. Space-weather services were named and not fetched. The Finnish 2 m elevation model and the Fingrid data API were not called. A database column `real_data_score` can appear on other signature pages; no function in this repository writes it (discrepancy D-09). Some Research Library pages show stored results that were not recomputed by Model v0.4 (D-10).
+Direct measurements: none in the reference set. Illustrative architectures must not be read as the site design. Space-weather services were named and not fetched. The Finnish 2 m elevation model and the Fingrid data API were not called. A database column `real_data_score` has no writer in this repository. Leftover signature pages no longer publish it (discrepancy D-09). Live Research Library pages re-score from stored inputs (D-10). Archive payloads in `example-signatures.ts` stay in the tree.
 
 ## C. Principal methodological questions
 
@@ -88,9 +88,9 @@ Composite score versus a multidimensional assessment. One 0–100 total mixes pl
 
 Unknown architecture versus low resilience. An empty provider list still produces a Signature inside the engine. The reference pages withhold that total. A withheld total and a low total are different statements. The package does not publish the withheld totals.
 
-Reproducibility of stored scores. `scoreDeterministic` is repeatable for a given input object. Pages that display a saved payload, and the column `real_data_score`, are not shown to be that computation (D-09, D-10). The homepage 83 is recomputed. The reference conditions 12, 16, and 12 are recomputed. Key order changes the input hash. Timestamps are not reproducible.
+Reproducibility of stored scores. `scoreDeterministic` is repeatable for a given input object. Live pages re-score the Signature integer from stored inputs (D-10). The column `real_data_score` is not shown to be that computation (D-09). The homepage 83 is recomputed. The reference conditions 12, 16, and 12 are recomputed. Key order changes the input hash. Timestamps are not reproducible.
 
-Consistency of scoring and hard-cap behaviour. On the current checkout, the mixed, safety-critical, single-provider case publishes 60 · C on headline, summary, and composition (D-02, owner decision). REVIEW-02 still contains the older split, where the Advisor headline could show 50 · D. A GEO confidence branch above 72°N never runs (D-03). A risk sentence for GEO above 72°N never appears, while a score cap at 45 can (D-04). The evidence chain cites a source id `model-v03` that is not in the catalog; the catalog id is `model-v04` (D-05). Sanity tests allow ranges around 41 and 46 where comments suggest tighter stories (D-08).
+Consistency of scoring and hard-cap behaviour. On the current checkout, the mixed, safety-critical, single-provider case publishes 60 · C on headline, summary, and composition (D-02, owner decision). REVIEW-02 still contains the older split, where the Advisor headline could show 50 · D. GEO above 70°N, including above 72°N, uses the half-catalog confidence cut; the older `min(40, catalog)` branch is gone (D-03). Latitude above 72 with only GEO now inserts “GEO unusable above 72°N”, and a score cap at 45 can still run (D-04). The evidence chain cites `model-v04` (D-05). Sanity tests allow ranges around 41 and 46 where comments suggest tighter stories (D-08).
 
 Detail: `discrepancy-register.md`. Questions for a later model, with no proposed weights: `model-development-decisions.md`. Candidate dimensions, not approved: `future-assessment-design-brief.md`.
 
@@ -154,7 +154,7 @@ Supported conclusion: a filled form and a documented site are different kinds of
 
 Incorrect conclusion: that a high evidence tag raises 83, or that a withheld composite is a failing grade.
 
-The current ± band around a Signature is not this indicator. The MEASURED chip on `real_data_score` is not this indicator.
+The current ± band around a Signature is not this indicator. A stored `real_data_score` is not this indicator.
 
 ### What a reviewer is asked to judge
 

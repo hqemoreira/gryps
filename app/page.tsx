@@ -75,7 +75,14 @@ import {
 } from "@/lib/hero-demo";
 import type { DeterministicResult } from "@/lib/deterministic-score";
 import { MODEL_VERSION, SCORING_ENGINE, SCORING_MODEL_LABEL } from "@/lib/model-constants";
-import { catalogConfidenceLabel, localizeRankNote, localizeRiskLabel } from "@/lib/rank-copy";
+import {
+  advisorFormAutonomyLabel,
+  advisorFormCriticalityLabel,
+  advisorFormSectorLabel,
+  catalogConfidenceLabel,
+  localizeRankNote,
+  localizeRiskLabel,
+} from "@/lib/rank-copy";
 import dynamic from "next/dynamic";
 import { buildMimirSignatureContext, chipsFromResult } from "@/lib/mimir/signature-context";
 
@@ -504,15 +511,18 @@ function SignatureReveal({
                         abbreviated.resilience_signature.score,
                         lang
                       );
-                      const md = exportAssessmentMarkdown({
-                        id: "teaser",
-                        title,
-                        savedAt: new Date().toISOString(),
-                        depth: "abbreviated",
-                        inputs: assessmentInputs,
-                        abbreviated,
-                        environment: posture.environment,
-                      });
+                      const md = exportAssessmentMarkdown(
+                        {
+                          id: "teaser",
+                          title,
+                          savedAt: new Date().toISOString(),
+                          depth: "abbreviated",
+                          inputs: assessmentInputs,
+                          abbreviated,
+                          environment: posture.environment,
+                        },
+                        lang
+                      );
                       downloadTextFile(`gryps-${slugifyTitle(title)}.md`, md);
                     })();
                   }}
@@ -1266,14 +1276,22 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
                 <option value="" disabled>
                   {t.sectorPlaceholder}
                 </option>
-                <option value="forestry">Forestry</option>
-                <option value="mining">Mining</option>
-                <option value="maritime">Maritime</option>
-                <option value="energy">Energy</option>
-                <option value="research">Research</option>
-                <option value="arctic">Arctic / Polar</option>
-                <option value="integrator">Systems Integrator</option>
-                <option value="other">Other</option>
+                {(
+                  [
+                    "forestry",
+                    "mining",
+                    "maritime",
+                    "energy",
+                    "research",
+                    "arctic",
+                    "integrator",
+                    "other",
+                  ] as const
+                ).map((id) => (
+                  <option key={id} value={id}>
+                    {advisorFormSectorLabel(id, lang)}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -1287,10 +1305,11 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
                 <option value="" disabled>
                   {t.autonomyPlaceholder}
                 </option>
-                <option value="manual">Manual operations</option>
-                <option value="remote-operated">Remote-operated</option>
-                <option value="autonomous">Autonomous</option>
-                <option value="mixed">Mixed</option>
+                {(["manual", "remote-operated", "autonomous", "mixed"] as const).map((id) => (
+                  <option key={id} value={id}>
+                    {advisorFormAutonomyLabel(id, lang)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -1305,9 +1324,11 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
               <option value="" disabled>
                 {t.criticalityPlaceholder}
               </option>
-              <option value="standard">Standard</option>
-              <option value="high">High criticality</option>
-              <option value="safety-critical">Safety-critical</option>
+              {(["standard", "high", "safety-critical"] as const).map((id) => (
+                <option key={id} value={id}>
+                  {advisorFormCriticalityLabel(id, lang)}
+                </option>
+              ))}
             </select>
           </div>
         </div>

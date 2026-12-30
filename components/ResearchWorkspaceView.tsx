@@ -19,6 +19,7 @@ import { useLang } from "@/lib/use-lang";
 import { gradeColor, gradeTextColor } from "@/lib/resilience-colors";
 import {
   buildComparisonRows,
+  clearSavedAssessments,
   deleteSavedAssessment,
   downloadTextFile,
   environmentOf,
@@ -27,6 +28,7 @@ import {
   getSavedAssessmentsServerSnapshot,
   getSavedAssessmentsSnapshot,
   gradeOf,
+  groupAssessmentsBySite,
   postureOf,
   subscribeSavedAssessments,
   recommendedProvider,
@@ -43,10 +45,18 @@ import { SitePosturePanel } from "@/components/SitePosturePanel";
 import { SiteWhatIf } from "@/components/SiteWhatIf";
 import {
   catalogConfidenceLabel,
+  localizeAutonomy,
+  localizeCriticality,
+  localizeHeadline,
+  localizePriority,
   localizeRankNote,
   localizeRankType,
+  localizeRecommendationWhy,
+  localizeSector,
   localizeSignatureSummary,
 } from "@/lib/rank-copy";
+import { localizeEvidenceAssumption } from "@/lib/evidence-copy";
+import { localizePostureTri } from "@/lib/posture-copy";
 
 const COPY = {
   en: {
@@ -54,7 +64,11 @@ const COPY = {
     title: "Assessments",
     lead: "Saved research assessments for analytical modelling — coordinates, scenario, inputs, findings, provider comparison, recommendation, and evidence. Not a customer account or CRM.",
     disclosure:
-      "Local browser storage only · Non-commercial · No quotations or sales funnel. Clear site data removes saved assessments.",
+      "Local browser storage only · Non-commercial · No quotations or sales funnel. Clear all in this cabinet, or clear site data, removes saved assessments.",
+    versions: "{n} versions",
+    versionOne: "1 version",
+    clearAll: "Clear all",
+    clearAllConfirm: "Remove every saved assessment from this browser? This cannot be undone.",
     empty: "No saved assessments yet. Generate a Resilience Signature, then save to Assessments.",
     emptyCta: "Generate Resilience Signature",
     saved: "Saved assessments",
@@ -102,13 +116,23 @@ const COPY = {
     duty: "Duty that must continue",
     degraded: "Acceptable degraded state",
     backup: "Backup path tested",
+    autonomy: "Autonomy",
+    criticality: "Criticality",
+    setup: "Setup",
+    priorities: "Priorities",
+    assumptionSky: "Clear sky-view assumed unless contradicted by terrain evidence.",
+    assumptionCatalog: "Catalog confidence is a research heuristic, not measured availability.",
   },
   fi: {
     eyebrow: "GRYPS · ARVIOT",
     title: "Arviot",
     lead: "Tallennetut tutkimusarviot analyyttiseen mallinnukseen — koordinaatit, skenaario, syötteet, löydökset, toimittajavertailu, suositus ja näyttö. Ei asiakastiliä eikä CRM:ää.",
     disclosure:
-      "Vain paikallinen selainmuisti · Ei-kaupallinen · Ei tarjouksia eikä myyntisuppiloa. Sivuston tietojen tyhjennys poistaa tallenteet.",
+      "Vain paikallinen selainmuisti · Ei-kaupallinen · Ei tarjouksia eikä myyntisuppiloa. Tyhjennä kaikki tässä kaapissa tai tyhjennä sivuston tiedot, niin tallenteet poistuvat.",
+    versions: "{n} versiota",
+    versionOne: "1 versio",
+    clearAll: "Tyhjennä kaikki",
+    clearAllConfirm: "Poistetaanko kaikki tähän selaimeen tallennetut arviot? Tätä ei voi perua.",
     empty: "Ei tallennettuja arvioita. Luo Resilience Signature ja tallenna Arvioihin.",
     emptyCta: "Luo Resilience Signature",
     saved: "Tallennetut arviot",
@@ -156,6 +180,12 @@ const COPY = {
     duty: "Velvoite, jonka on jatkuttava",
     degraded: "Hyväksyttävä heikennetty tila",
     backup: "Varapolku testattu",
+    autonomy: "Autonomia",
+    criticality: "Kriittisyys",
+    setup: "Kokoonpano",
+    priorities: "Prioriteetit",
+    assumptionSky: "Selkeä taivasnäkymä oletetaan, ellei maastonäyttö sitä kumoa.",
+    assumptionCatalog: "Katalogiluottamus on tutkimusheuristiikka, ei mitattu käytettävyys.",
   },
 } as const;
 
@@ -222,6 +252,15 @@ export function ResearchWorkspaceView({ initialId }: { initialId?: string | null
     }
   }
 
+  function handleClearAll() {
+    if (!window.confirm(t.clearAllConfirm)) return;
+    clearSavedAssessments();
+    setActiveId(null);
+    setCompareA("");
+    setCompareB("");
+    setMode("list");
+  }
+
   async function ensureEnvironment(a: SavedResearchAssessment): Promise<SavedResearchAssessment> {
     const existing = environmentOf(a);
     if (
@@ -248,7 +287,7 @@ export function ResearchWorkspaceView({ initialId }: { initialId?: string | null
 
   async function handleExportMd(a: SavedResearchAssessment) {
     const ready = await ensureEnvironment(a);
-    const md = exportAssessmentMarkdown(ready);
+    const md = exportAssessmentMarkdown(ready, lang);
     downloadTextFile(`gryps-${slugifyTitle(a.title)}.md`, md);
   }
 
@@ -396,6 +435,7 @@ export function ResearchWorkspaceView({ initialId }: { initialId?: string | null
             items={items}
             t={t}
             lang={lang}
+            onClearAll={handleClearAll}
             onOpen={openDetail}
             onDelete={handleDelete}
             onExport={handleExportMd}
@@ -457,6 +497,7 @@ function ListPanel({
   lang,
   onOpen,
   onDelete,
+  onClearAll,
   onExport,
   onExportPrint,
   btn,
@@ -466,6 +507,7 @@ function ListPanel({
   lang: "en" | "fi";
   onOpen: (id: string) => void;
   onDelete: (id: string) => void;
+  onClearAll: () => void;
   onExport: (a: SavedResearchAssessment) => void;
   onExportPrint: (id: string) => void;
   btn: CSSProperties;
@@ -514,16 +556,24 @@ function ListPanel({
     );
   }
 
+  const groups = groupAssessmentsBySite(items);
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      {items.map((a) => {
-        const score = scoreOf(a);
-        const grade = gradeOf(a);
-        const gc = gradeColor(grade);
-        const gtc = gradeTextColor(grade);
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className="gryps-no-print" style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button type="button" style={{ ...btn, color: "var(--accent-red)" }} onClick={onClearAll}>
+          <Trash2 size={12} /> {t.clearAll}
+        </button>
+      </div>
+      {groups.map((group) => {
+        const latest = group.versions[0];
+        const versionLabel =
+          group.versions.length === 1
+            ? t.versionOne
+            : t.versions.replace("{n}", String(group.versions.length));
         return (
-          <div
-            key={a.id}
+          <section
+            key={group.key}
             style={{
               backgroundColor: "var(--surface)",
               border: "1px solid var(--border)",
@@ -531,81 +581,112 @@ function ListPanel({
               padding: "16px 18px",
             }}
           >
-            <div
+            <p
               style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 16,
-                flexWrap: "wrap",
+                fontFamily: "var(--font-ui)",
+                fontSize: 16,
+                fontWeight: 700,
+                color: "var(--text)",
+                margin: 0,
               }}
             >
-              <div style={{ flex: 1, minWidth: 200 }}>
-                <button
-                  type="button"
-                  onClick={() => onOpen(a.id)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    padding: 0,
-                    cursor: "pointer",
-                    textAlign: "left",
-                    fontFamily: "var(--font-ui)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                    color: "var(--text)",
-                  }}
-                >
-                  {a.title}
-                </button>
-                <p
-                  style={{
-                    fontFamily: "var(--font-data)",
-                    fontSize: 11,
-                    color: "var(--text-dim)",
-                    marginTop: 6,
-                  }}
-                >
-                  {fmtDate(a.savedAt, lang)} · {a.depth === "full" ? t.full : t.abbreviated} ·{" "}
-                  {recommendedProvider(a)}
-                </p>
-              </div>
-              <span
-                style={{
-                  fontFamily: "var(--font-data)",
-                  fontSize: 14,
-                  fontWeight: 900,
-                  color: gtc,
-                  border: `1px solid ${gc}55`,
-                  borderRadius: 6,
-                  padding: "4px 10px",
-                  alignSelf: "flex-start",
-                }}
-              >
-                {grade} · {score}
-              </span>
-            </div>
-            <div
-              className="gryps-no-print"
-              style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}
+              {latest.title}
+            </p>
+            <p
+              style={{
+                fontFamily: "var(--font-data)",
+                fontSize: 11,
+                color: "var(--text-dim)",
+                margin: "6px 0 12px",
+              }}
             >
-              <button type="button" style={btn} onClick={() => onOpen(a.id)}>
-                {t.open}
-              </button>
-              <button type="button" style={btn} onClick={() => onExport(a)}>
-                <Download size={12} /> {t.export}
-              </button>
-              <button type="button" style={btn} onClick={() => onExportPrint(a.id)}>
-                <FileText size={12} /> {t.exportPrint}
-              </button>
-              <button
-                type="button"
-                style={{ ...btn, color: "var(--accent-red)" }}
-                onClick={() => onDelete(a.id)}
-              >
-                <Trash2 size={12} /> {t.delete}
-              </button>
+              {versionLabel}
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {group.versions.map((a) => {
+                const score = scoreOf(a);
+                const grade = gradeOf(a);
+                const gc = gradeColor(grade);
+                const gtc = gradeTextColor(grade);
+                return (
+                  <div
+                    key={a.id}
+                    style={{
+                      backgroundColor: "var(--surface2)",
+                      border: "1px solid var(--border)",
+                      borderRadius: 8,
+                      padding: "12px 14px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: 16,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: 200 }}>
+                        <button
+                          type="button"
+                          onClick={() => onOpen(a.id)}
+                          style={{
+                            background: "none",
+                            border: "none",
+                            padding: 0,
+                            cursor: "pointer",
+                            textAlign: "left",
+                            fontFamily: "var(--font-ui)",
+                            fontSize: 14,
+                            fontWeight: 700,
+                            color: "var(--text)",
+                          }}
+                        >
+                          {fmtDate(a.savedAt, lang)} · {a.depth === "full" ? t.full : t.abbreviated}{" "}
+                          · {recommendedProvider(a)}
+                        </button>
+                      </div>
+                      <span
+                        style={{
+                          fontFamily: "var(--font-data)",
+                          fontSize: 14,
+                          fontWeight: 900,
+                          color: gtc,
+                          border: `1px solid ${gc}55`,
+                          borderRadius: 6,
+                          padding: "4px 10px",
+                          alignSelf: "flex-start",
+                        }}
+                      >
+                        {grade} · {score}
+                      </span>
+                    </div>
+                    <div
+                      className="gryps-no-print"
+                      style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}
+                    >
+                      <button type="button" style={btn} onClick={() => onOpen(a.id)}>
+                        {t.open}
+                      </button>
+                      <button type="button" style={btn} onClick={() => onExport(a)}>
+                        <Download size={12} /> {t.export}
+                      </button>
+                      <button type="button" style={btn} onClick={() => onExportPrint(a.id)}>
+                        {t.exportPrint}
+                      </button>
+                      <button
+                        type="button"
+                        style={{ ...btn, color: "var(--accent-red)" }}
+                        onClick={() => onDelete(a.id)}
+                      >
+                        <Trash2 size={12} /> {t.delete}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          </section>
         );
       })}
     </div>
@@ -757,17 +838,18 @@ function DetailPanel({
                 ? `${a.inputs.lat.toFixed(2)}°N · ${a.inputs.lng.toFixed(2)}°E`
                 : t.none,
             ],
-            [t.scenario, a.scenarioLabel ?? a.inputs.sector],
-            ["Autonomy", a.inputs.autonomy_level],
-            ["Criticality", a.inputs.operation_criticality],
-            ["Setup", a.inputs.current_setup?.trim() || t.none],
+            [t.scenario, a.scenarioLabel ?? localizeSector(a.inputs.sector, lang)],
+            [t.autonomy, localizeAutonomy(a.inputs.autonomy_level, lang)],
+            [t.criticality, localizeCriticality(a.inputs.operation_criticality, lang)],
+            [t.setup, a.inputs.current_setup?.trim() || t.none],
             [
-              "Priorities",
-              (a.inputs.priorities ?? []).map((p) => p.replace(/_/g, " ")).join(", ") || t.none,
+              t.priorities,
+              (a.inputs.priorities ?? []).map((p) => localizePriority(p, lang)).join(", ") ||
+                t.none,
             ],
             [t.duty, a.inputs.duty_must_continue?.trim() || t.none],
             [t.degraded, a.inputs.degraded_state?.trim() || t.none],
-            [t.backup, a.inputs.backup_tested ?? "unknown"],
+            [t.backup, localizePostureTri(a.inputs.backup_tested ?? "unknown", lang)],
           ].map(([k, v]) => (
             <div
               key={k as string}
@@ -803,12 +885,7 @@ function DetailPanel({
 
       <Section label={t.assumptions}>
         <ul style={{ margin: 0, paddingLeft: 18 }}>
-          {(
-            evidence?.assumptions ?? [
-              "Clear sky-view assumed unless contradicted by terrain evidence.",
-              "Catalog confidence is a research heuristic, not measured availability.",
-            ]
-          ).map((x) => (
+          {(evidence?.assumptions ?? [t.assumptionSky, t.assumptionCatalog]).map((x) => (
             <li
               key={x.slice(0, 40)}
               style={{
@@ -819,7 +896,7 @@ function DetailPanel({
                 marginBottom: 6,
               }}
             >
-              {x}
+              {localizeEvidenceAssumption(x, lang)}
             </li>
           ))}
         </ul>
@@ -959,7 +1036,12 @@ function DetailPanel({
             lineHeight: 1.7,
           }}
         >
-          {rec?.headline ?? a.result?.recommendation ?? a.abbreviated?.recommended.why ?? t.none}
+          {rec?.headline
+            ? localizeHeadline(rec.headline, lang)
+            : localizeRecommendationWhy(
+                a.result?.recommendation ?? a.abbreviated?.recommended.why ?? t.none,
+                lang
+              )}
         </p>
         {rec?.primary_reason && (
           <p
@@ -971,7 +1053,7 @@ function DetailPanel({
               marginTop: 8,
             }}
           >
-            {rec.primary_reason}
+            {localizeRecommendationWhy(rec.primary_reason, lang)}
           </p>
         )}
       </Section>
@@ -1101,10 +1183,10 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function compareOptionLabel(item: SavedResearchAssessment): string {
+function compareOptionLabel(item: SavedResearchAssessment, lang: "en" | "fi"): string {
   const when = item.savedAt.replace("T", " ").slice(0, 16);
-  const power = item.inputs.shared_power ?? "unknown";
-  return `${item.title} · ${when} · power ${power}`;
+  const power = localizePostureTri(item.inputs.shared_power ?? "unknown", lang);
+  return `${item.title} · ${when} · ${lang === "fi" ? "sähkö" : "power"} ${power}`;
 }
 
 function ComparePanel({
@@ -1213,7 +1295,7 @@ function ComparePanel({
                 <option value="">{t.none}</option>
                 {items.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {compareOptionLabel(i)}
+                    {compareOptionLabel(i, lang)}
                   </option>
                 ))}
               </select>
@@ -1238,7 +1320,7 @@ function ComparePanel({
                 <option value="">{t.none}</option>
                 {items.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {compareOptionLabel(i)}
+                    {compareOptionLabel(i, lang)}
                   </option>
                 ))}
               </select>
@@ -1462,9 +1544,9 @@ function ExportReport({
 
         <ExportSection title={t.scenario}>
           {[
-            a.scenarioLabel ?? a.inputs.sector,
+            a.scenarioLabel ?? localizeSector(a.inputs.sector, lang),
             a.inputs.priorities?.length
-              ? `priorities: ${a.inputs.priorities.map((p) => p.replace(/_/g, " ")).join(", ")}`
+              ? `${t.priorities}: ${a.inputs.priorities.map((p) => localizePriority(p, lang)).join(", ")}`
               : "",
           ]
             .filter(Boolean)
@@ -1473,13 +1555,13 @@ function ExportReport({
 
         <ExportSection title={t.inputs}>
           {[
-            `Coordinates: ${a.inputs.lat != null && a.inputs.lng != null ? `${a.inputs.lat}°N, ${a.inputs.lng}°E` : "—"}`,
-            `Autonomy: ${a.inputs.autonomy_level}`,
-            `Criticality: ${a.inputs.operation_criticality}`,
-            `Setup: ${a.inputs.current_setup?.trim() || "—"}`,
+            `${t.coords}: ${a.inputs.lat != null && a.inputs.lng != null ? `${a.inputs.lat}°N, ${a.inputs.lng}°E` : "—"}`,
+            `${t.autonomy}: ${localizeAutonomy(a.inputs.autonomy_level, lang)}`,
+            `${t.criticality}: ${localizeCriticality(a.inputs.operation_criticality, lang)}`,
+            `${t.setup}: ${a.inputs.current_setup?.trim() || "—"}`,
             `${t.duty}: ${a.inputs.duty_must_continue?.trim() || t.none}`,
             `${t.degraded}: ${a.inputs.degraded_state?.trim() || t.none}`,
-            `${t.backup}: ${a.inputs.backup_tested ?? "unknown"}`,
+            `${t.backup}: ${localizePostureTri(a.inputs.backup_tested ?? "unknown", lang)}`,
           ].join("\n")}
         </ExportSection>
 
@@ -1513,8 +1595,11 @@ function ExportReport({
 
         <ExportSection title={t.recommendation}>
           {rec
-            ? `${rec.headline}\n${rec.primary_reason}`
-            : (a.result?.recommendation ?? a.abbreviated?.recommended.why ?? t.none)}
+            ? `${localizeHeadline(rec.headline, lang)}\n${localizeRecommendationWhy(rec.primary_reason, lang)}`
+            : localizeRecommendationWhy(
+                a.result?.recommendation ?? a.abbreviated?.recommended.why ?? t.none,
+                lang
+              )}
         </ExportSection>
 
         <ExportSection title={t.evidence}>

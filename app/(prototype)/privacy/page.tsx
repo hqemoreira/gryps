@@ -17,6 +17,7 @@ const COPY = {
       "Email — only if you request a full assessment unlock, save, or updates. We send a confirmation link to that address; unverified requests are not treated as confirmed interest.",
       "Optional non-identifying feedback (e.g. use-case chips) if you choose to share it — no email required.",
       "Technical hosting logs from Vercel (request metadata) as needed to operate the site.",
+      "Saved Assessments stay in this browser’s local storage. They are not an account and are not uploaded as a customer cabinet. You can remove one item or clear the whole cabinet in Assessments, or clear site data.",
     ],
     basisH: "Why we process it",
     basisBody:
@@ -30,7 +31,7 @@ const COPY = {
     ],
     retentionH: "Retention",
     retentionBody:
-      "Demo submissions may be retained for learning and debugging of this R&D prototype. Email and unlock records can be deleted on request via the Terms contact form.",
+      "Demo submissions may be retained for learning and debugging of this R&D prototype. Email and unlock records can be deleted on request via the Terms contact form. Local Assessments remain in this browser until you delete them in the product or clear site data.",
     rightsH: "Your rights",
     rightsItems: [
       "Request access to or deletion of personal data you submitted (email and related submission / unlock request).",
@@ -56,6 +57,7 @@ const COPY = {
       "Sähköposti — vain jos pyydät täyden arvion avausta, tallennusta tai päivityksiä. Lähetämme vahvistuslinkin kyseiseen osoitteeseen; vahvistamattomia pyyntöjä ei käsitellä vahvistettuna kiinnostuksena.",
       "Valinnainen tunnisteeton palaute (esim. käyttötapausvalinta), jos jaat sen — sähköpostia ei tarvita.",
       "Vercelin tekniset hosting-lokit (pyyntömetadata) sivuston ylläpitoon tarpeen mukaan.",
+      "Tallennetut Arviot pysyvät tämän selaimen paikallisessa muistissa. Ne eivät ole tili eivätkä asiakaskaappi. Voit poistaa yhden tallenteen tai tyhjentää koko kaapin Arvioissa, tai tyhjentää sivuston tiedot.",
     ],
     basisH: "Miksi käsittelemme",
     basisBody:
@@ -69,7 +71,7 @@ const COPY = {
     ],
     retentionH: "Säilytys",
     retentionBody:
-      "Demolähetyksiä voidaan säilyttää tämän T&K-prototyypin oppimista ja virheenkorjausta varten. Sähköposti- ja unlock-tiedot voi pyytää poistettaviksi Ehdot-sivun lomakkeella.",
+      "Demolähetyksiä voidaan säilyttää tämän T&K-prototyypin oppimista ja virheenkorjausta varten. Sähköposti- ja unlock-tiedot voi pyytää poistettaviksi Ehdot-sivun lomakkeella. Paikalliset Arviot pysyvät tässä selaimessa, kunnes poistat ne tuotteessa tai tyhjennät sivuston tiedot.",
     rightsH: "Oikeutesi",
     rightsItems: [
       "Pyytää pääsyä lähettämääsi henkilötietoon tai sen poistoa (sähköposti ja siihen liittyvä lähetys / unlock-pyyntö).",

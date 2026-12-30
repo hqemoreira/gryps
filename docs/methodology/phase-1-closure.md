@@ -79,7 +79,7 @@ Site Conditions use the latitude bands in `latitudePoints` (see `scoring-model-v
 ## Excluded from the 0–100 Resilience Signature
 
 - The stored EU-DEM snapshot and the five-point variance sample.
-- `scoreTerrainPenalty` and Bittimittari municipality scores. The methodology page describes them as separate displays. `scoreDeterministic` does not read them. No function in this repository writes `real_data_score`. Signature pages display the database column when it is present. See `discrepancy-register.md`, D-09.
+- `scoreTerrainPenalty` and Bittimittari municipality scores. The methodology page describes them as separate displays. `scoreDeterministic` does not read them. No function in this repository writes `real_data_score`. Leftover signature pages no longer publish that column. See `discrepancy-register.md`, D-09.
 - Geometric masks, GEO elevation angles, and great-circle distances.
 - Illustrative architectures and mission-priority text.
 - Space-weather services that were identified and not fetched.

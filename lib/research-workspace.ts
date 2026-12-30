@@ -9,7 +9,40 @@ import { attachDerivedAssessment, postureFromInputs } from "@/lib/attach-derived
 import { scoreDeterministic } from "@/lib/deterministic-score";
 import type { AdvisoryResult, AssessmentInputs } from "@/lib/resilience-colors";
 import { METHODOLOGY_LABEL, MODEL_VERSION } from "@/lib/model-constants";
-import { catalogConfidenceLabel } from "@/lib/rank-copy";
+import {
+  catalogConfidenceLabel,
+  localizeBand,
+  localizeBestFor,
+  localizeBestIfCondition,
+  localizeHeadline,
+  localizeAutonomy,
+  localizeCriticality,
+  localizePriority,
+  localizeRankNote,
+  localizeRankType,
+  localizeRecommendationWhy,
+  localizeRiskDetail,
+  localizeRiskLabel,
+  localizeSector,
+  localizeSignatureSummary,
+  localizeTradeOff,
+} from "@/lib/rank-copy";
+import {
+  localizePostureGap,
+  localizePostureLevel,
+  localizePostureNote,
+  localizePostureStatus,
+  localizePostureTri,
+} from "@/lib/posture-copy";
+import {
+  localizeEvidenceAssumption,
+  localizeEvidenceChainLabel,
+  localizeEvidenceChainSummary,
+  localizeEvidenceLimitation,
+  localizeEvidenceMethodology,
+  localizeEvidenceRationale,
+  localizeEvidenceTheme,
+} from "@/lib/evidence-copy";
 import {
   applyAdjacentEnvironment,
   type AdjacentEnvironment,
@@ -207,6 +240,35 @@ export function deleteSavedAssessment(id: string): void {
   writeAll(listSavedAssessments().filter((a) => a.id !== id));
 }
 
+export function clearSavedAssessments(): void {
+  writeAll([]);
+}
+
+export function siteGroupKey(a: SavedResearchAssessment): string {
+  const lat = a.inputs.lat != null ? a.inputs.lat.toFixed(4) : "na";
+  const lng = a.inputs.lng != null ? a.inputs.lng.toFixed(4) : "na";
+  return `${lat}|${lng}|${a.inputs.sector}`;
+}
+
+export type AssessmentSiteGroup = {
+  key: string;
+  versions: SavedResearchAssessment[];
+};
+
+export function groupAssessmentsBySite(items: SavedResearchAssessment[]): AssessmentSiteGroup[] {
+  const groups = new Map<string, SavedResearchAssessment[]>();
+  for (const item of items) {
+    const key = siteGroupKey(item);
+    const list = groups.get(key) ?? [];
+    list.push(item);
+    groups.set(key, list);
+  }
+  return [...groups.entries()].map(([key, versions]) => ({
+    key,
+    versions: versions.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1)),
+  }));
+}
+
 export function updateSavedNotes(id: string, notes: string): void {
   const all = listSavedAssessments().map((a) => (a.id === id ? { ...a, notes } : a));
   writeAll(all);
@@ -361,7 +423,7 @@ export function buildComparisonRows(
   lang: "en" | "fi" = "en"
 ): CompareField[] {
   const pri = (p?: AdvisorPriorityId[]) =>
-    (p ?? []).map((x) => x.replace(/_/g, " ")).join(", ") || "—";
+    (p ?? []).map((x) => localizePriority(x, lang)).join(", ") || "—";
   const leftSig = left.result?.resilience_signature ?? left.abbreviated?.resilience_signature;
   const rightSig = right.result?.resilience_signature ?? right.abbreviated?.resilience_signature;
   const leftPosture = postureOf(left);
@@ -523,8 +585,15 @@ export function buildComparisonRows(
   ];
 }
 
+function exportLabel(en: string, fi: string, lang: "en" | "fi"): string {
+  return lang === "fi" ? fi : en;
+}
+
 /** Portfolio-style markdown export. */
-export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
+export function exportAssessmentMarkdown(
+  a: SavedResearchAssessment,
+  lang: "en" | "fi" = "en"
+): string {
   const score = scoreOf(a);
   const grade = gradeOf(a);
   const model = a.result?.modelVersion ?? a.abbreviated?.modelVersion ?? MODEL_VERSION;
@@ -537,85 +606,104 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
   const evidence = attached?.evidence;
   const comparison = a.result?.intelligence?.comparison ?? [];
   const lines: string[] = [
-    "# GRYPS Site Posture",
+    `# ${exportLabel("GRYPS Site Posture", "GRYPS-kohteen yhteysasento", lang)}`,
     "",
     `**${a.title}**`,
     "",
-    `Issued: ${issued} · Saved: ${saved}`,
-    `Methodology: ${METHODOLOGY_LABEL} · Model: ${model} · Depth: ${a.depth}`,
-    `Input hash: ${hash}`,
+    `${exportLabel("Issued", "Julkaistu", lang)}: ${issued} · ${exportLabel("Saved", "Tallennettu", lang)}: ${saved}`,
+    `${exportLabel("Methodology", "Menetelmä", lang)}: ${METHODOLOGY_LABEL} · ${exportLabel("Model", "Malli", lang)}: ${model} · ${exportLabel("Depth", "Syvyys", lang)}: ${a.depth}`,
+    `${exportLabel("Input hash", "Syötetiiviste", lang)}: ${hash}`,
     "",
-    "## Executive summary",
+    `## ${exportLabel("Executive summary", "Tiivistelmä", lang)}`,
     "",
-    a.result?.resilience_signature.summary ??
-      a.abbreviated?.resilience_signature.summary ??
-      "No summary available.",
+    localizeSignatureSummary(
+      a.result?.resilience_signature.summary ??
+        a.abbreviated?.resilience_signature.summary ??
+        exportLabel("No summary available.", "Tiivistelmää ei ole.", lang),
+      lang
+    ),
     "",
-    `Resilience Signature: **${score}/100 · ${grade}**. Recommended: **${recommendedProvider(a)}**.`,
+    `${exportLabel("Resilience Signature", "Resilience Signature", lang)}: **${score}/100 · ${grade}**. ${exportLabel("Recommended", "Suositus", lang)}: **${recommendedProvider(a)}**.`,
     "",
-    "## Scenario",
+    `## ${exportLabel("Scenario", "Skenaario", lang)}`,
     "",
     a.scenarioLabel
       ? `${a.scenarioLabel}${a.scenarioSlug ? ` (\`/scenarios/${a.scenarioSlug}\`)` : ""}`
-      : `Sector: ${a.inputs.sector}`,
+      : `${exportLabel("Sector", "Toimiala", lang)}: ${localizeSector(a.inputs.sector, lang)}`,
     "",
-    "## Inputs",
+    `## ${exportLabel("Inputs", "Syötteet", lang)}`,
     "",
-    `- Coordinates: ${a.inputs.lat != null && a.inputs.lng != null ? `${a.inputs.lat}°N, ${a.inputs.lng}°E` : "—"}`,
-    `- Sector: ${a.inputs.sector}`,
-    `- Autonomy: ${a.inputs.autonomy_level}`,
-    `- Criticality: ${a.inputs.operation_criticality}`,
-    `- Documented catalog paths: ${documentedPathsOf(a)}`,
-    `- Current setup: ${a.inputs.current_setup?.trim() || "—"}`,
-    `- Mission priorities: ${(a.inputs.priorities ?? []).join(", ") || "—"}`,
-    `- Duty that must continue: ${a.inputs.duty_must_continue?.trim() || "unknown"}`,
-    `- Acceptable degraded state: ${a.inputs.degraded_state?.trim() || "unknown"}`,
-    `- Shared power / backhaul / terminal: ${a.inputs.shared_power ?? "unknown"} / ${a.inputs.shared_backhaul ?? "unknown"} / ${a.inputs.shared_terminal ?? "unknown"}`,
-    `- Backup tested: ${a.inputs.backup_tested ?? "unknown"}`,
+    `- ${exportLabel("Coordinates", "Koordinaatit", lang)}: ${a.inputs.lat != null && a.inputs.lng != null ? `${a.inputs.lat}°N, ${a.inputs.lng}°E` : "—"}`,
+    `- ${exportLabel("Sector", "Toimiala", lang)}: ${localizeSector(a.inputs.sector, lang)}`,
+    `- ${exportLabel("Autonomy", "Autonomia", lang)}: ${localizeAutonomy(a.inputs.autonomy_level, lang)}`,
+    `- ${exportLabel("Criticality", "Kriittisyys", lang)}: ${localizeCriticality(a.inputs.operation_criticality, lang)}`,
+    `- ${exportLabel("Documented catalog paths", "Dokumentoidut hakemistopolut", lang)}: ${documentedPathsOf(a)}`,
+    `- ${exportLabel("Current setup", "Nykyinen kokoonpano", lang)}: ${a.inputs.current_setup?.trim() || "—"}`,
+    `- ${exportLabel("Mission priorities", "Tehtävän prioriteetit", lang)}: ${(a.inputs.priorities ?? []).map((p) => localizePriority(p, lang)).join(", ") || "—"}`,
+    `- ${exportLabel("Duty that must continue", "Velvoite, jonka on jatkuttava", lang)}: ${a.inputs.duty_must_continue?.trim() || exportLabel("unknown", "tuntematon", lang)}`,
+    `- ${exportLabel("Acceptable degraded state", "Hyväksyttävä heikennetty tila", lang)}: ${a.inputs.degraded_state?.trim() || exportLabel("unknown", "tuntematon", lang)}`,
+    `- ${exportLabel("Shared power / backhaul / terminal", "Jaettu sähkö / runkoyhteys / päätelaite", lang)}: ${localizePostureTri(a.inputs.shared_power ?? "unknown", lang)} / ${localizePostureTri(a.inputs.shared_backhaul ?? "unknown", lang)} / ${localizePostureTri(a.inputs.shared_terminal ?? "unknown", lang)}`,
+    `- ${exportLabel("Backup tested", "Varapolku testattu", lang)}: ${localizePostureTri(a.inputs.backup_tested ?? "unknown", lang)}`,
     "",
-    "## Findings",
+    `## ${exportLabel("Findings", "Löydökset", lang)}`,
     "",
   ];
 
   if (a.result?.risk_factors?.length) {
-    lines.push("### Risk factors", "");
+    lines.push(`### ${exportLabel("Risk factors", "Riskitekijät", lang)}`, "");
     for (const r of a.result.risk_factors) {
-      lines.push(`- **${r.label}** (${r.severity}): ${r.detail}`);
+      lines.push(
+        `- **${localizeRiskLabel(r.label, lang)}** (${r.severity}): ${localizeRiskDetail(r.detail, lang)}`
+      );
     }
     lines.push("");
   } else if (a.abbreviated?.top_risks?.length) {
-    lines.push("### Top risks (abbreviated)", "");
+    lines.push(`### ${exportLabel("Top risks (abbreviated)", "Pääriskit (lyhennetty)", lang)}`, "");
     for (const r of a.abbreviated.top_risks) {
-      lines.push(`- **${r.label}** (${r.severity})`);
+      lines.push(`- **${localizeRiskLabel(r.label, lang)}** (${r.severity})`);
     }
     lines.push("");
   } else if (a.abbreviated || a.result) {
-    lines.push(a.abbreviated ? "### Top risks (abbreviated)" : "### Risk factors", "");
-    lines.push("- No Model v0.4 risk flag. Unknown independence is not a pass.", "");
+    lines.push(
+      a.abbreviated
+        ? `### ${exportLabel("Top risks (abbreviated)", "Pääriskit (lyhennetty)", lang)}`
+        : `### ${exportLabel("Risk factors", "Riskitekijät", lang)}`,
+      ""
+    );
+    lines.push(
+      `- ${exportLabel("No Model v0.4 risk flag. Unknown independence is not a pass.", "Ei mallin v0.4 riskilippua. Tuntematon riippumattomuus ei ole hyväksyntä.", lang)}`,
+      ""
+    );
   }
 
   if (a.result?.redundancy_gaps?.length) {
-    lines.push("### Redundancy gaps", "");
+    lines.push(`### ${exportLabel("Redundancy gaps", "Redundanssiaukot", lang)}`, "");
     for (const g of a.result.redundancy_gaps) {
-      lines.push(`- **${g.label}**: ${g.detail}`);
+      lines.push(
+        `- **${localizeRiskLabel(g.label, lang)}**: ${localizeRiskDetail(g.detail, lang)}`
+      );
     }
     lines.push("");
   }
 
-  lines.push("## Provider comparison", "");
+  lines.push(`## ${exportLabel("Provider comparison", "Toimittajavertailu", lang)}`, "");
   if (comparison.length) {
-    lines.push("| Provider | Coverage | Latency | Resilience | Hardware | Best for |");
+    lines.push(
+      lang === "fi"
+        ? "| Toimittaja | Kattavuus | Latenssi | Resilienssi | Laitteisto | Paras kun |"
+        : "| Provider | Coverage | Latency | Resilience | Hardware | Best for |"
+    );
     lines.push("|---|---|---|---|---|---|");
     for (const row of comparison) {
       lines.push(
-        `| ${row.provider} | ${row.coverage} | ${row.latency} | ${row.resilience} | ${row.hardware} | ${row.best_for} |`
+        `| ${row.provider} | ${localizeBand(row.coverage, lang)} | ${localizeBand(row.latency, lang)} | ${localizeBand(row.resilience, lang)} | ${localizeBand(row.hardware, lang)} | ${localizeBestFor(row.best_for, lang)} |`
       );
     }
     lines.push("");
   } else if (a.result?.connectivity_options?.length) {
     for (const o of a.result.connectivity_options) {
       lines.push(
-        `- **${o.provider}** (${o.type}) — ${catalogConfidenceLabel(o.confidence, "en")} — ${o.note}`
+        `- **${o.provider}** (${localizeRankType(o.type, lang)}) — ${catalogConfidenceLabel(o.confidence, lang)} — ${localizeRankNote(o.note, lang)}`
       );
     }
     lines.push("");
@@ -624,7 +712,7 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
     if (ranked.length) {
       for (const o of ranked) {
         lines.push(
-          `- **${o.provider}** (${o.type}) — ${catalogConfidenceLabel(o.confidence, "en")} — ${o.note}`
+          `- **${o.provider}** (${localizeRankType(o.type, lang)}) — ${catalogConfidenceLabel(o.confidence, lang)} — ${localizeRankNote(o.note, lang)}`
         );
       }
       lines.push("");
@@ -633,115 +721,195 @@ export function exportAssessmentMarkdown(a: SavedResearchAssessment): string {
     }
   }
 
-  lines.push("## Recommendation", "");
+  lines.push(`## ${exportLabel("Recommendation", "Suositus", lang)}`, "");
   if (rec) {
-    lines.push(rec.headline, "", rec.primary_reason, "");
+    lines.push(
+      localizeHeadline(rec.headline, lang),
+      "",
+      localizeRecommendationWhy(rec.primary_reason, lang),
+      ""
+    );
     if (rec.trade_offs.length) {
-      lines.push("Trade-offs:", "");
-      for (const t of rec.trade_offs) lines.push(`- ${t}`);
+      lines.push(`${exportLabel("Trade-offs", "Kompromissit", lang)}:`, "");
+      for (const trade of rec.trade_offs) lines.push(`- ${localizeTradeOff(trade, lang)}`);
       lines.push("");
     }
     if (rec.best_if.length) {
-      lines.push("Best if…", "");
-      for (const b of rec.best_if) lines.push(`- Consider ${b.provider} if ${b.condition}`);
+      lines.push(`${exportLabel("Best if…", "Paras jos…", lang)}`, "");
+      for (const b of rec.best_if) {
+        lines.push(
+          `- ${exportLabel("Consider", "Harkitse", lang)} ${b.provider} ${exportLabel("if", "jos", lang)} ${localizeBestIfCondition(b.condition, lang)}`
+        );
+      }
       lines.push("");
     }
   } else {
-    lines.push(a.result?.recommendation ?? a.abbreviated?.recommended.why ?? "—", "");
+    lines.push(
+      localizeRecommendationWhy(
+        a.result?.recommendation ?? a.abbreviated?.recommended.why ?? "—",
+        lang
+      ),
+      ""
+    );
   }
 
   if (posture) {
     const p = posture;
-    lines.push("## Site posture", "");
-    lines.push(`Duty: ${p.duty_must_continue ?? "unknown"}`, "");
-    lines.push(`Degraded state: ${p.degraded_state ?? "unknown"}`, "");
-    lines.push(`Backup tested: ${p.backup_tested}`, "");
+    const unknown = exportLabel("unknown", "tuntematon", lang);
+    lines.push(`## ${exportLabel("Site posture", "Kohteen yhteysasento", lang)}`, "");
+    lines.push(`${exportLabel("Duty", "Velvoite", lang)}: ${p.duty_must_continue ?? unknown}`, "");
     lines.push(
-      `GEO elevation: ${p.geo_elevation_deg == null ? "unknown" : `${p.geo_elevation_deg.toFixed(1)}°`} — ${p.geo_elevation_note}`,
+      `${exportLabel("Degraded state", "Heikennetty tila", lang)}: ${p.degraded_state ?? unknown}`,
       ""
     );
-    lines.push(`Unknown independence cells: ${p.unknown_count}`, "");
+    lines.push(
+      `${exportLabel("Backup tested", "Varapolku testattu", lang)}: ${localizePostureTri(p.backup_tested, lang)}`,
+      ""
+    );
+    lines.push(
+      `${exportLabel("GEO elevation", "GEO-korkeus", lang)}: ${p.geo_elevation_deg == null ? unknown : `${p.geo_elevation_deg.toFixed(1)}°`} — ${localizePostureNote(p.geo_elevation_note, lang)}`,
+      ""
+    );
+    lines.push(
+      `${exportLabel("Unknown independence cells", "Tuntemattomat riippumattomuussolut", lang)}: ${p.unknown_count}`,
+      ""
+    );
     if (!p.environment) {
-      lines.push("### Adjacent environment series", "");
-      lines.push("Adjacent environment series were not attached to this saved assessment.", "");
+      lines.push(
+        `### ${exportLabel("Adjacent environment series", "Viereiset ympäristösarjat", lang)}`,
+        ""
+      );
+      lines.push(
+        exportLabel(
+          "Adjacent environment series were not attached to this saved assessment.",
+          "Viereisiä ympäristösarjoja ei liitetty tähän tallennettuun arvioon.",
+          lang
+        ),
+        ""
+      );
     }
     if (p.environment) {
       const w = p.environment.weather;
       const k = p.environment.space_weather;
-      lines.push("### Adjacent environment series", "");
       lines.push(
-        "Named public series. Not a Model v0.4 score input, not live RF, and not a site survey.",
+        `### ${exportLabel("Adjacent environment series", "Viereiset ympäristösarjat", lang)}`,
+        ""
+      );
+      lines.push(
+        exportLabel(
+          "Named public series. Not a Model v0.4 score input, not live RF, and not a site survey.",
+          "Nimetyt julkiset sarjat. Ei mallin v0.4 syötettä, ei live-RF:ää eikä kohdekatselmusta.",
+          lang
+        ),
         ""
       );
       if (w.status === "retrieved") {
-        const kind = w.kind === "forecast" ? "forecast" : "observation";
+        const kind =
+          w.kind === "forecast"
+            ? exportLabel("forecast", "ennuste", lang)
+            : exportLabel("observation", "havainto", lang);
         const station = w.station_name ? ` · ${w.station_name}` : "";
         lines.push(
-          `- Weather ${kind}: ${w.temperature_c == null ? "—" : `${w.temperature_c < 0 ? "−" : ""}${Math.abs(w.temperature_c)}`} °C · wind ${w.wind_ms ?? "—"} m/s · precip ${w.precip_1h_mm ?? "—"} mm/1 h · snow ${w.snow_depth_cm ?? "—"} cm · ${w.observed_at ?? "—"} · ${w.distance_km ?? "—"} km${station} · ${w.source} (${w.license})`
+          `- ${exportLabel("Weather", "Sää", lang)} ${kind}: ${w.temperature_c == null ? "—" : `${w.temperature_c < 0 ? "−" : ""}${Math.abs(w.temperature_c)}`} °C · ${exportLabel("wind", "tuuli", lang)} ${w.wind_ms ?? "—"} m/s · ${exportLabel("precip", "sade", lang)} ${w.precip_1h_mm ?? "—"} mm/1 h · ${exportLabel("snow", "lumi", lang)} ${w.snow_depth_cm ?? "—"} cm · ${w.observed_at ?? "—"} · ${w.distance_km ?? "—"} km${station} · ${w.source} (${w.license})`
         );
       } else {
-        lines.push(`- Weather: not retrieved. ${w.note}`);
+        lines.push(
+          `- ${exportLabel("Weather", "Sää", lang)}: ${exportLabel("not retrieved", "ei haettu", lang)}. ${localizePostureNote(w.note, lang)}`
+        );
       }
       if (k.status === "retrieved") {
-        lines.push(`- NOAA SWPC Kp: ${k.kp ?? "—"} at ${k.observed_at ?? "—"}`);
+        lines.push(
+          `- NOAA SWPC Kp: ${k.kp ?? "—"} ${exportLabel("at", "hetkellä", lang)} ${k.observed_at ?? "—"}`
+        );
       } else {
-        lines.push(`- NOAA SWPC Kp: not retrieved. ${k.note}`);
+        lines.push(
+          `- NOAA SWPC Kp: ${exportLabel("not retrieved", "ei haettu", lang)}. ${localizePostureNote(k.note, lang)}`
+        );
       }
-      lines.push(`- Icing: ${p.environment.icing.note}`, "");
+      lines.push(
+        `- ${exportLabel("Icing", "Jäätäminen", lang)}: ${localizePostureNote(p.environment.icing.note, lang)}`,
+        ""
+      );
     }
     for (const pair of p.pairs) {
       lines.push(`### ${pair.a} · ${pair.b}`, "");
       for (const cell of pair.cells) {
-        lines.push(`- **${cell.level}** (${cell.status}): ${cell.note}`);
+        lines.push(
+          `- **${localizePostureLevel(cell.level, lang)}** (${localizePostureStatus(cell.status, lang)}): ${localizePostureNote(cell.note, lang)}`
+        );
       }
       lines.push("");
     }
-    lines.push("### Survey gaps", "");
-    for (const gap of p.survey_gaps) lines.push(`- ${gap}`);
+    lines.push(`### ${exportLabel("Survey gaps", "Katselmusaukot", lang)}`, "");
+    for (const gap of p.survey_gaps) lines.push(`- ${localizePostureGap(gap, lang)}`);
     lines.push("");
   }
 
-  lines.push("## Evidence", "");
+  lines.push(`## ${exportLabel("Evidence", "Näyttö", lang)}`, "");
   if (evidence) {
-    lines.push(evidence.methodology_summary, "");
-    lines.push(`Environment: ${evidence.environment_theme}`, "");
+    lines.push(localizeEvidenceMethodology(evidence.methodology_summary, lang), "");
     lines.push(
-      `Assessment confidence: ${evidence.confidence.band} (${evidence.confidence.score}%) — ${evidence.confidence.rationale}`,
+      `${exportLabel("Environment", "Ympäristö", lang)}: ${localizeEvidenceTheme(evidence.environment_theme, lang)}`,
       ""
     );
-    lines.push("Chain:", "");
+    lines.push(
+      `${exportLabel("Assessment confidence", "Arviointiluottamus", lang)}: ${localizeBand(evidence.confidence.band, lang)} (${evidence.confidence.score}%) — ${localizeEvidenceRationale(evidence.confidence.rationale, lang)}`,
+      ""
+    );
+    lines.push(`${exportLabel("Chain", "Ketju", lang)}:`, "");
     for (const step of evidence.chain) {
-      lines.push(`1. **${step.label}**: ${step.summary}`);
+      lines.push(
+        `1. **${localizeEvidenceChainLabel(step.label, lang)}**: ${localizeEvidenceChainSummary(step.summary, lang)}`
+      );
     }
     lines.push("");
   } else {
-    lines.push("Full evidence package available on unlocked assessments.", "");
+    lines.push(
+      exportLabel(
+        "Full evidence package available on unlocked assessments.",
+        "Täysi näyttöpaketti on saatavilla avatuissa arvioissa.",
+        lang
+      ),
+      ""
+    );
   }
 
-  lines.push("## Assumptions", "");
+  lines.push(`## ${exportLabel("Assumptions", "Oletukset", lang)}`, "");
   if (evidence?.assumptions?.length) {
-    for (const x of evidence.assumptions) lines.push(`- ${x}`);
+    for (const x of evidence.assumptions) lines.push(`- ${localizeEvidenceAssumption(x, lang)}`);
   } else {
-    lines.push("- Clear sky-view assumed unless contradicted by separate terrain evidence.");
-    lines.push("- Catalog confidence is research heuristic, not measured availability.");
+    lines.push(
+      `- ${exportLabel("Clear sky-view assumed unless contradicted by separate terrain evidence.", "Selkeä taivasnäkymä oletetaan, ellei erillinen maastonäyttö sitä kumoa.", lang)}`
+    );
+    lines.push(
+      `- ${exportLabel("Catalog confidence is research heuristic, not measured availability.", "Katalogiluottamus on tutkimusheuristiikka, ei mitattu käytettävyys.", lang)}`
+    );
   }
   lines.push("");
 
-  lines.push("## Limitations", "");
+  lines.push(`## ${exportLabel("Limitations", "Rajoitteet", lang)}`, "");
   if (evidence?.limitations?.length) {
-    for (const x of evidence.limitations) lines.push(`- ${x}`);
+    for (const x of evidence.limitations) lines.push(`- ${localizeEvidenceLimitation(x, lang)}`);
   } else {
-    lines.push("- Not a site survey, live RF feed, procurement advice, or certification.");
+    lines.push(
+      `- ${exportLabel("Not a site survey, live RF feed, procurement advice, or certification.", "Ei kohdekatselmus, live-RF-syöte, hankintaneuvonta eikä sertifiointi.", lang)}`
+    );
   }
   lines.push("");
 
-  lines.push("## Methodology", "");
+  lines.push(`## ${exportLabel("Methodology", "Menetelmä", lang)}`, "");
   lines.push(
-    `GRYPS Model ${model} — experimental Connectivity Intelligence framework. Indicative research output; not procurement advice. See https://gryps.vercel.app/methodology`,
+    exportLabel(
+      `GRYPS Model ${model} — experimental Connectivity Intelligence framework. Indicative research output; not procurement advice. See https://gryps.vercel.app/methodology`,
+      `GRYPS-malli ${model} — kokeellinen Connectivity Intelligence -kehys. Suuntaa antava tutkimustulos; ei hankintaneuvontaa. Katso https://gryps.vercel.app/methodology`,
+      lang
+    ),
     ""
   );
   lines.push("---", "");
-  lines.push("*Research prototype · Non-commercial · Model-based analysis*");
+  lines.push(
+    `*${exportLabel("Research prototype · Non-commercial · Model-based analysis", "Tutkimusprototyyppi · Ei-kaupallinen · Mallipohjainen analyysi", lang)}*`
+  );
 
   return lines.join("\n");
 }

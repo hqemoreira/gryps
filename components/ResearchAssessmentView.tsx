@@ -16,6 +16,7 @@ import { SCORING_MODEL_LABEL } from "@/lib/model-constants";
 import type { ResolvedResearchAssessment } from "@/lib/research-library";
 import { getBittimittariReference } from "@/lib/bittimittari-reference";
 import { advisorRerunHref } from "@/lib/attach-derived";
+import { localizeResearchVertical } from "@/lib/rank-copy";
 import { useLang } from "@/lib/use-lang";
 
 const UI = {
@@ -41,7 +42,7 @@ const UI = {
     back: "← Research Library",
   },
   fi: {
-    eyebrow: "GRYPS RESEARCH LIBRARY",
+    eyebrow: "GRYPS TUTKIMUSKIRJASTO",
     context: "Konteksti",
     evidence: "Näyttöhygienia",
     measured: "Mitattu viite · Traficom Bittimittari",
@@ -156,7 +157,7 @@ export function ResearchAssessmentView({ data }: { data: ResolvedResearchAssessm
       >
         {location}
         {" · "}
-        {entry.vertical}
+        {localizeResearchVertical(entry.vertical, lang)}
         {" · "}
         {SCORING_MODEL_LABEL}
       </p>

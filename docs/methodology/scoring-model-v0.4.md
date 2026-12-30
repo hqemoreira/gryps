@@ -183,11 +183,11 @@ Caps do not change Site Conditions. Levers are counterfactual Mitigation changes
 - `score_composition.layers`: conditions (fixed) and mitigation (not fixed).
 - `raw_sum` before caps. `final_score` after caps. `caps_applied`.
 - `confidence_range` as defined above.
-- Up to four risk factors from `buildRisks`. A further line, “GEO unusable above 72°N”, is inserted only when latitude > 72, every provider is GEO, and no existing label contains “GEO”. The > 70 risk “GEO elevation degradation” is added whenever latitude > 70 and any provider is GEO, and it is not dropped by `slice(0, 4)` in the GEO-only cases the caps cover. The > 72 risk line is therefore unreachable. The score cap at 45 still runs.
+- Up to four risk factors from `buildRisks`. A further line, “GEO unusable above 72°N”, is inserted when latitude > 72, every provider is GEO, and no existing label equals that title. The > 70 risk “GEO elevation degradation” is added whenever latitude > 70 and any provider is GEO. The score cap at 45 still runs as a separate function.
 - Redundancy-gap text for zero paths, one path, or no orbit mix.
 - Up to three backup providers, excluding those already selected. Rank starts at `effectiveConfidence`, −20 if GEO and latitude > 70, −10 when the orbit is already selected unless the candidate is a LEO class not already selected, then a priority bonus. Notes and failover strings are model estimates, not measurements. “Clear sky-view assumed” is written into the elevation field for non-degraded rows.
 - Caveats that the output is a research prototype, that priorities do not change the score, and that it is not a site survey.
-- An evidence package from `buildEvidencePackage`. Chain steps for scoring and recommendation list source id `model-v03`. The source catalog id is `model-v04`. Those two chain ids do not resolve to a catalog row.
+- An evidence package from `buildEvidencePackage`. Chain steps for scoring and recommendation list source id `model-v04`. `pickSources` does not attach Bittimittari from latitude alone.
 
 ## Grades
 
@@ -200,19 +200,19 @@ From `gradeFromDeterministicScore` and `GRADE_BANDS`: A ≥ 85, B 70–84, C 55�
 - It does not check antenna installation, local sky view, or terrain, except the forestry elevation demerit.
 - It does not validate coordinates, datums, or sector-specific operations.
 - It does not treat criticality `high` differently from `standard` in the arithmetic.
-- `scoreTerrainPenalty` and `scoreRealWorldGap` in `lib/real-data.ts` are separate functions. Nothing in the repository assigns their results to `scoreDeterministic` or to `real_data_score`. `RealDataScore` is a type with no constructor. Signature pages and the map read `signature_sites.real_data_score` when the column is non-null. The panel chip in `ResilienceOutput.tsx` says MEASURED. The writer and the blend formula are not in this tree. See D-09.
+- `scoreTerrainPenalty` and `scoreRealWorldGap` in `lib/real-data.ts` are separate functions. Nothing in the repository assigns their results to `scoreDeterministic` or to `real_data_score`. `RealDataScore` is a type with no constructor. The map payload still reads `signature_sites.real_data_score`. Leftover signature pages no longer pass that column into the Signature view. The panel chip in `ResilienceOutput.tsx` says DERIVED, and the panel copy says the composite is not labelled MEASURED. The writer and the blend formula are not in this tree. See D-09.
 
 ## Known weaknesses
 
 - Latitude bands are a step function. A site at 70.0°N and a site at 60.0°N differ by 8 conditions points with no other geographic input.
 - Southern and mid-latitude sites at or below 60°N receive the maximum conditions score.
-- The GEO confidence branch for latitude > 72 is unreachable. Degradation above 70°N is a 50% catalog cut, not the `min(40, …)` expression.
+- GEO above 70°N, including above 72°N, uses a 50% catalog cut. The older `min(40, …)` branch is no longer in `effectiveConfidence`.
 - Three or more providers do not score more raw redundancy than two providers that already have an orbit mix, and they do not receive the +6 mix bonus.
 - Two LEO broadband providers do not count as an orbit mix.
 - Catalog confidences are fixed research heuristics.
 - The forestry demerit depends on a caller remembering to pass elevation. The default forestry elevation already triggers it. Other sectors ignore elevation entirely.
 - Advisor headline, summary, and composition use the `scoreDeterministic` integer. `mixed` does not take the autonomous cap at 50. D-02.
-- Evidence-chain source ids `model-v03` do not match the catalog.
+- Evidence-chain source ids now cite `model-v04`.
 - Risk and recommendation sentences use operational words (“unreliable”, “acceptable threshold”) for model outputs. They are not measured performance.
 
-Last updated: 2026-12-28. Describes the implementation on that date. A change to the arithmetic requires a model-version bump in `lib/model-constants.ts` and an update to this note.
+Last updated: 2026-12-30. Describes the implementation on that date. A change to the arithmetic requires a model-version bump in `lib/model-constants.ts` and an update to this note.

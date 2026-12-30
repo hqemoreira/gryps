@@ -52,7 +52,7 @@ The same inputs produce the same score. That reproducibility is a property of th
 - 83 · B is a regression result for one hard-coded input object. It is not the resilience of a mine at 67°N 26°E.
 - Reference pages withhold a 0–100 Signature. Their Site Conditions figures are engine latitude bands. Those pages and `npm run test:terrain` are outside the engine package.
 - Catalog integers are untraced heuristics. Backup notes that say “seconds–minutes” are model text.
-- `real_data_score` can be displayed from storage. This repository has no writer for that column (D-09).
+- `real_data_score` has no writer in this repository. Leftover signature pages no longer publish it (D-09).
 - Some stored Research Library bodies are labelled v0.4 without a v0.4 computation (D-10).
 - Passing `npm run test:score` shows that the recorded integers return. It does not validate operational resilience.
 - Candidate dimensions and the four unselected presentation forms in `future-assessment-design-brief.md` are material for criticism. None is an approved successor.
@@ -110,7 +110,7 @@ The written classes are in `evidence-classification.md`: public-source fact, dir
 Points of strain already recorded, for the reviewer to accept or reject:
 
 - Catalog confidence is a model constant. The 0–25 label can be read as evidence about the path (D-11).
-- The MEASURED chip can appear on `real_data_score` with no writer in the tree (D-09).
+- `real_data_score` still has no writer in the tree. Leftover signature pages no longer publish that column (D-09).
 - Chain steps cite a source id that is not in the catalog (D-05).
 - Bittimittari is selected by a latitude window (D-12).
 - Missing latitude and omitted forestry elevation are silent defaults. Illustrative architecture is specified not to be passed as `providers`. The reference pages follow that rule. The homepage demo passes catalog ids that are not a surveyed site.

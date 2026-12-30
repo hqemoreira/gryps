@@ -133,7 +133,7 @@ Composite or indicator. Continuity requirements can sit beside architecture. Usi
 
 What it would measure. The class and completeness of the record: what is sourced, what is calculated, what is assumed, what is missing. Section E.
 
-Why it matters. Model v0.4 publishes a 20–92 assessment-confidence figure from catalog averages, path count, orbit mix, and latitude. It is not added to the Signature, but it sets a ±3, ±6, or ±10 band around the score. That band is not a derived uncertainty of the inputs. Bittimittari is attached for any latitude from 55 to 72, without a country check (D-12). `real_data_score` can appear as MEASURED with no writer in the repository (D-09).
+Why it matters. Model v0.4 publishes a 20–92 assessment-confidence figure from catalog averages, path count, orbit mix, and latitude. It is not added to the Signature, but it sets a ±3, ±6, or ±10 band around the score. That band is not a derived uncertainty of the inputs. Bittimittari is attached for any latitude from 55 to 72, without a country check (D-12). `real_data_score` has no writer in the repository. Leftover signature pages no longer publish it (D-09).
 
 Potential sources. The evidence classes themselves. A retrieval date. A datum. An archived sample.
 
@@ -249,7 +249,7 @@ Advantages. Keeps a comparable number for cases where inputs are complete, and b
 
 Limitations. Requires a rule for when the composite is withheld. Phase 1 withholds it for unknown providers. The older D-02 split showed how two integers for one run confuse a reader. The current checkout publishes one integer. The indicator must not use the same inputs as the composite or it is not independent.
 
-Risk of misreading. The ± band around today’s score looks like this option and is not it. A coloured MEASURED chip on an untraceable column looks like evidence quality and is not it (D-09).
+Risk of misreading. The ± band around today’s score looks like this option and is not it. An untraceable stored column looks like evidence quality and is not it (D-09).
 
 What scrutiny should compare. For one reference site, write all four presentations from the same facts and ask which sentences a non-author can utter that the evidence does not support. That exercise is a review method, not a choice.
 

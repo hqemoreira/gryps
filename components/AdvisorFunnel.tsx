@@ -655,7 +655,7 @@ export function UnlockFullAssessment({
           headline: "Avaa yksityiskohtainen arvio",
           body: "Sähköposti vahvistaa linkin — ei tiliä. Voit myös pyytää päivityksiä ilman että se sekoittuu paikalliseen tallennukseen.",
           saveHint:
-            "Paikallinen tallennus (Save to Assessments) on erillinen: se säilyttää esikatselun tässä selaimessa.",
+            "Paikallinen tallennus (Tallenna Arvioihin) on erillinen: se säilyttää esikatselun tässä selaimessa.",
           placeholder: "sähköposti@esimerkki.fi",
           submit: "Lähetä vahvistuslinkki",
           sending: "Lähetetään…",

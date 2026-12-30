@@ -50,7 +50,7 @@ User interface. Phase 1 label `calculated`.
 
 ## 4. Model-generated outputs
 
-What qualifies. A number or sentence produced by Model v0.4, or by a named heuristic in code such as `scoreTerrainPenalty` or `scoreRealWorldGap`: Site Conditions, Mitigation Quality, the 0–100 Signature, grade, risk lines, ranked backups, assessment-confidence band. The Signature-page chip MEASURED on `real_data_score` is a user-interface label. The repository does not contain the function that writes that column, so a stored value is not by itself evidence that GRYPS measured the site. See D-09.
+What qualifies. A number or sentence produced by Model v0.4, or by a named heuristic in code such as `scoreTerrainPenalty` or `scoreRealWorldGap`: Site Conditions, Mitigation Quality, the 0–100 Signature, grade, risk lines, ranked backups, assessment-confidence band. A stored `real_data_score` is not by itself evidence that GRYPS measured the site. The repository does not contain the function that writes that column. Leftover signature pages no longer publish it. See D-09.
 
 Required documentation. Model version (`gryps-signature-v0.4`), the exact inputs, and whether the full Signature or only Site Conditions is published. Link the formula note `scoring-model-v0.4.md`.
 
@@ -123,6 +123,6 @@ Direct measurements have no label because none are in Phase 1.
 - Model bands do not upgrade a public fact. “12/20 moderate” is not a statement that the mine is moderately connected.
 - Illustrative text lives in the architecture block, not in the findings table, and carries the not-measured chip.
 - Unknown stays unknown. The offshore page leaves elevation null rather than substituting a land model or a Norwegian DTM that was not queried.
-- Evidence-panel source ids must name a row that exists. The current chain ids `model-v03` do not. That is an implementation defect, recorded in `scoring-model-v0.4.md`, not a seventh class of evidence.
+- Evidence-panel source ids must name a row that exists. Current chain steps cite `model-v04`.
 
 Last updated: 2026-11-26.
