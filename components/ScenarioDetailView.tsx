@@ -42,7 +42,7 @@ const UI = {
     technology: "Teknologiavaihtoehdot",
     providers: "Toimittajanäkökohdat",
     architecture: "Arkkitehtuurikehys",
-    relatedResearch: "Liittyvä Research Library",
+    relatedResearch: "Liittyvä tutkimuskirjasto",
     relatedKnowledge: "Liittyvä näyttö",
     methodology: "Tutkimusmenetelmä →",
     ctaTitle: "Pisteytä kohde tässä skenaariossa",

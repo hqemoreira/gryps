@@ -11,7 +11,7 @@ export type NextStepLink = {
 
 const DEFAULT_STEPS: NextStepLink[] = [
   { href: "/map", en: "Map", fi: "Kartta" },
-  { href: "/research", en: "Research Library", fi: "Research Library" },
+  { href: "/research", en: "Research Library", fi: "Tutkimuskirjasto" },
   { href: "/providers", en: "Providers", fi: "Toimittajat" },
   { href: "/scenarios", en: "Scenarios", fi: "Skenaariot" },
   { href: "/knowledge", en: "Evidence", fi: "Näyttö" },

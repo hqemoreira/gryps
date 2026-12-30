@@ -6,19 +6,19 @@ Date of this status: 2026-12-30. The 2026-11-26 draft is superseded where it sai
 
 ## Current checkout
 
-| Item                                                       | Current fact                                                                                                                                                  |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Branch                                                     | `main`                                                                                                                                                        |
-| HEAD                                                       | `04024535a9dea27beb8e187430489c89469d4c02` (`Merge pull request #3 from hqemoreira/development/phase-c-posture-file`)                                         |
-| Phase 1 reference routes and methodology notes             | Committed                                                                                                                                                     |
-| Engine packages `review-package/` and `review-package-02/` | Untracked historical snapshots. Both still name HEAD `dc73abc`. They are not the current application.                                                         |
-| Hiring-path polish                                         | Catalog-confidence labels, Finnish Signature and Advisor form copy, Site Posture, what-if compare, a versioned posture file, and a local Assessments cabinet. |
-| Portfolio screenshots                                      | Untracked. Do not add them to a methodology send.                                                                                                             |
-| Licence                                                    | Proprietary. No written distribution permission has been recorded here.                                                                                       |
-| Reviewer contact                                           | None                                                                                                                                                          |
-| Model v0.5                                                 | Not started. Entry gates unmet.                                                                                                                               |
+| Item                                                       | Current fact                                                                                                                                                                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Branch                                                     | `main`                                                                                                                                                                                                                   |
+| HEAD                                                       | `e4db0835836f0c0ac18c0708f66d85b7374a518a` (`Merge pull request #4 from hqemoreira/development/finnish-hiring-hygiene`)                                                                                                  |
+| Phase 1 reference routes and methodology notes             | Committed                                                                                                                                                                                                                |
+| Engine packages `review-package/` and `review-package-02/` | Untracked historical snapshots. Both still name HEAD `dc73abc`. They are not the current application.                                                                                                                    |
+| Hiring-path polish                                         | Catalog-confidence labels, Finnish Signature and Advisor form copy, Site Posture, what-if compare, a versioned posture file, a local Assessments cabinet, leftover Signature pages, and Finnish research-library chrome. |
+| Portfolio screenshots                                      | Untracked. Do not add them to a methodology send.                                                                                                                                                                        |
+| Licence                                                    | Proprietary. No written distribution permission has been recorded here.                                                                                                                                                  |
+| Reviewer contact                                           | None                                                                                                                                                                                                                     |
+| Model v0.5                                                 | Not started. Entry gates unmet.                                                                                                                                                                                          |
 
-REVIEW-02 remains the named engine-review identifier from 2026-11-26. Current `main` has since changed Advisor cap publication (D-02 closed on this checkout), public path labels (D-01 closed for v0.4 copy), the 0–25 component label (now catalog confidence), live Signature recompute (D-10), the >72 GEO risk insert (D-04), evidence-chain id `model-v04` (D-05), and Bittimittari attachment (D-12 no longer uses latitude alone). A send of REVIEW-02 reviews that older snapshot. A send of current `main` still needs one identified revision, and the copyright holder still has to write what may leave the repository. Uncommitted Finnish report copy, if still local, is not that frozen revision.
+REVIEW-02 remains the named engine-review identifier from 2026-11-26. Current `main` has since changed Advisor cap publication (D-02 closed on this checkout), public path labels (D-01 closed for v0.4 copy), the 0–25 component label (now catalog confidence), live Signature recompute (D-10), the >72 GEO risk insert (D-04), evidence-chain id `model-v04` (D-05), and Bittimittari attachment (D-12 no longer uses latitude alone). Leftover signature pages no longer publish `real_data_score`. A send of REVIEW-02 reviews that older snapshot. A send of current `main` still needs one identified revision, and the copyright holder still has to write what may leave the repository. Uncommitted later polish, if still local, is not that frozen revision.
 
 Do not rewrite `review-package-02/BASELINE.md` hashes to pretend REVIEW-02 is current `main`.
 
@@ -54,7 +54,7 @@ Do not present D-03, D-06 through D-09, D-11, or D-13 as solved. D-01, D-02, D-0
 - D-06. Path count is distinct catalog ids, not terminals.
 - D-07. Ivalo page label and archived query string differ in the sixth decimal.
 - D-08, D-13. Some tests lock ranges, not the integers in nearby comments. Homepage 83 and conditions 12, 16, and 12 are equality-locked.
-- D-09. `real_data_score` has no writer in the tree. Leftover signature pages no longer pass that column into the Signature view. The map payload can still carry it.
+- D-09. `real_data_score` has no writer in the tree. Leftover signature pages no longer pass that column into the Signature view. The map payload no longer carries it. The database column remains.
 - D-10. Closed for live Signature integers. Research Library, map, and leftover signature pages re-score from stored inputs. Archive payloads in `example-signatures.ts` were not rewritten.
 - D-11. The 0–25 term is catalog confidence. The current label says so. The term still sits inside one composite.
 - D-12. Closed on the Advisor evidence package. `pickSources` does not attach Bittimittari from latitude alone.
@@ -89,7 +89,7 @@ Left open on purpose. `model-development-decisions.md` and section C of the revi
 The package is not cleared for sending until the maintainer checks these. This file does not perform the checks.
 
 1. Distribution rights. `LICENSE` at the repository root is proprietary (all rights reserved, limited local evaluation). The methodology files sit in that repository. Confirm in writing what may be sent, to whom, and whether code accompanies the notes. Do not assume an open licence.
-2. Frozen revision. Current `main` HEAD is `0402453`. Untracked review-package folders and portfolio screenshots stay outside a send. A reviewer still needs one identified revision after any later polish is the object under review.
+2. Frozen revision. Current `main` HEAD is `e4db083`. Untracked review-package folders and portfolio screenshots stay outside a send. A reviewer still needs one identified revision after any later polish is the object under review.
 3. Which object is under review. REVIEW-02 is the 2026-11-26 engine snapshot. Current `main` is a later implementation. Do not mix the two.
 4. Entry point. Send `phase-3-review-package.md` with the discrepancy register and the scoring note. Sending an engine-package folder alone hides D-01 through D-13.
 5. No performance claim in the cover note. 83 · B stays described as a regression baseline. Reference Signatures stay withheld. Illustrative architectures stay labelled not measured.

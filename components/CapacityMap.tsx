@@ -46,11 +46,13 @@ export function CapacityMap({
   sites,
   selectedSlug,
   onSelect,
+  lang = "en",
 }: {
   sites: CapacityMapSite[];
   dark?: boolean;
   selectedSlug: string | null;
   onSelect: (slug: string) => void;
+  lang?: "en" | "fi";
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<Map | null>(null);
@@ -155,7 +157,7 @@ export function CapacityMap({
         const selected = site.slug === selectedSlug;
         const el = document.createElement("button");
         el.type = "button";
-        el.setAttribute("aria-label", `${site.name}: ${capacityStatusLabel(site.status)}`);
+        el.setAttribute("aria-label", `${site.name}: ${capacityStatusLabel(site.status, lang)}`);
         el.style.cssText = `
           width: ${selected ? 18 : 12}px; height: ${selected ? 18 : 12}px;
           border-radius: 50%; background: ${color};
@@ -176,7 +178,7 @@ export function CapacityMap({
 
     if (map.isStyleLoaded()) paint();
     else map.once("load", paint);
-  }, [sites, selectedSlug]);
+  }, [sites, selectedSlug, lang]);
 
   return (
     <div
@@ -234,13 +236,16 @@ export function CapacityMap({
         }}
       >
         <span>
-          <span style={{ color: CAPACITY_STATUS_COLOR.ok }}>●</span> OK
+          <span style={{ color: CAPACITY_STATUS_COLOR.ok }}>●</span>{" "}
+          {capacityStatusLabel("ok", lang)}
         </span>
         <span>
-          <span style={{ color: CAPACITY_STATUS_COLOR.degraded }}>●</span> Degraded
+          <span style={{ color: CAPACITY_STATUS_COLOR.degraded }}>●</span>{" "}
+          {capacityStatusLabel("degraded", lang)}
         </span>
         <span>
-          <span style={{ color: CAPACITY_STATUS_COLOR.down }}>●</span> Down
+          <span style={{ color: CAPACITY_STATUS_COLOR.down }}>●</span>{" "}
+          {capacityStatusLabel("down", lang)}
         </span>
       </div>
 

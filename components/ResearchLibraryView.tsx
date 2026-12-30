@@ -52,8 +52,8 @@ const COPY = {
     count: (n: number) => `${n} of ${RESEARCH_LIBRARY_COUNT} research assessments`,
   },
   fi: {
-    eyebrow: "GRYPS · RESEARCH LIBRARY",
-    title: "Research Library",
+    eyebrow: "GRYPS · TUTKIMUSKIRJASTO",
+    title: "Tutkimuskirjasto",
     lead: "Tutki mallinnettua satelliittiyhteyden resilienssiä etäisissä ja autonomisissa toimintaympäristöissä. Kuratoituja tutkimusarvioita — ei asiakastarinoita eikä hankintaraportteja.",
     disclosure:
       "Tutkimusprototyyppi · Ei-kaupallinen · Mallipohjainen analyysi. Jokainen arvio käyttää determinististä mallia v0.4. Kuratoitu otos — havainnollistavia skenaarioita todellisilla koordinaateilla, ei live-RF-seurantaa.",
@@ -62,7 +62,7 @@ const COPY = {
     empty: "Yksikään arvio ei vastaa suodattimia.",
     view: "Katso arvio →",
     model: "Malli v0.4",
-    sampleNote: `Kuratoitu Research Library — ${RESEARCH_LIBRARY_COUNT} arviota (karttaportfolio sisältää myös siemenkohteita).`,
+    sampleNote: `Kuratoitu tutkimuskirjasto — ${RESEARCH_LIBRARY_COUNT} arviota (karttaportfolio sisältää myös siemenkohteita).`,
     ctaHeading: "Luo Resilience Signature",
     ctaSub: "Ei tiliä tarvita. Sama pisteytysmalli kuin yllä olevissa tutkimusarvioissa.",
     ctaBtn: "Luo Resilience Signature",
@@ -122,7 +122,7 @@ export function ResearchLibraryView({ cards }: { cards: CardMeta[] }) {
           lang={lang}
           items={[
             { en: "Explore", fi: "Tutki" },
-            { en: "Research Library", fi: "Research Library" },
+            { en: "Research Library", fi: "Tutkimuskirjasto" },
           ]}
         />
         <ResearchDocsNav lang={lang} active="research" />

@@ -35,13 +35,13 @@ export function LeftoverSignatureView({
     lang === "fi"
       ? {
           banner: thin
-            ? "Sisäinen / havainnollistava Site XX -arvio — ei osa julkista Research Libraryä. Tutkimusprototyyppi · Ei-kaupallinen · Mallipohjainen analyysi."
+            ? "Sisäinen / havainnollistava Site XX -arvio — ei osa julkista tutkimuskirjastoa. Tutkimusprototyyppi · Ei-kaupallinen · Mallipohjainen analyysi."
             : "Havainnollistava kohde — Tutkimusprototyyppi · Ei-kaupallinen · Mallipohjainen analyysi.",
           kicker: "RESILIENCE SIGNATURE",
           ctaTitle: "Luo Resilience Signature",
           ctaBody: `Tämä kohde sai pisteet ${score} (${grade}). Samat mallin v0.4 syötteet täyttävät Advisorin uudelleen.`,
           cta: "Luo Resilience Signature",
-          library: "Research Library",
+          library: "Tutkimuskirjasto",
         }
       : {
           banner: thin
@@ -56,7 +56,7 @@ export function LeftoverSignatureView({
 
   return (
     <LangPageChrome
-      secondaryLink={{ href: "/research", en: "Research Library", fi: "Research Library" }}
+      secondaryLink={{ href: "/research", en: "Research Library", fi: "Tutkimuskirjasto" }}
     >
       <div
         className="gryps-page-under-nav"

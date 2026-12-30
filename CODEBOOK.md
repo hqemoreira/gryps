@@ -502,8 +502,9 @@ site is in the Research Library.
 - There is **no** live link-monitoring, SNMP, or capacity-telemetry table in
   this product. Status is model-derived from the stored Resilience Signature,
   not real-time “link up/down.”
-- Optional side-panel fields (`real_data_score`, terrain, Bittimittari gap) are
-  enrichment already on the row; null when unavailable (e.g. non-FI sites).
+- Stored enrichment columns (`real_data_score`, terrain penalty, Bittimittari gap)
+  stay on `signature_sites`. The map payload no longer carries `real_data_score`.
+  Terrain and Bittimittari remain separate from the Signature integer.
 - Map tiles: **MapLibre GL** + key-free **Esri** imagery / dark raster basemap
   (`lib/basemap.ts`, `lib/ops-map-style.ts`). Carto free styles now require an
   API key — do not revert to them. Keep Esri attribution badge visible.

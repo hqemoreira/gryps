@@ -111,7 +111,7 @@ const LEARNED = [
 const PROTOTYPE_LINKS = [
   { href: "/#advisor", en: "Generate Resilience Signature", fi: "Luo Resilience Signature" },
   { href: "/map", en: "Connectivity Intelligence map", fi: "Connectivity Intelligence -kartta" },
-  { href: "/research", en: "Research Library", fi: "Research Library" },
+  { href: "/research", en: "Research Library", fi: "Tutkimuskirjasto" },
   { href: "/scenarios", en: "Mission scenarios", fi: "Tehtäväskenaariot" },
   { href: "/workspace", en: "Assessments", fi: "Arviot" },
   { href: "/methodology", en: "Methodology & scoring", fi: "Menetelmä ja pisteytys" },

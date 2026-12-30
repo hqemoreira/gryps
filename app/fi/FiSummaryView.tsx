@@ -66,7 +66,7 @@ function Article() {
         </li>
         <li>
           <Link href="/research" style={{ color: "var(--accent-blue)" }}>
-            Research Library →
+            Tutkimuskirjasto →
           </Link>
         </li>
         <li>
