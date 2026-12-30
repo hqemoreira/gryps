@@ -61,7 +61,9 @@ const COPY = {
     compare: "Compare",
     compareTitle: "Compare assessments",
     compareHint:
-      "Select two assessments — e.g. Northern Finland vs Lapland, Forestry vs Mining, or High uptime vs Low latency priorities.",
+      "Select two saved runs. Re-run the same site after a path or duty fact changes, then compare what moved. Score, catalog paths, independence unknowns, and survey gaps stay separate.",
+    compareMoved: "{n} fields moved",
+    compareSame: "No compared field moved",
     export: "Export markdown",
     exportPrint: "Print / PDF",
     delete: "Remove",
@@ -113,7 +115,9 @@ const COPY = {
     compare: "Vertaa",
     compareTitle: "Vertaa arvioita",
     compareHint:
-      "Valitse kaksi arviota — esim. Pohjois-Suomi vs Lappi, Metsä vs Kaivos, tai Korkea käytettävyys vs Matala latenssi.",
+      "Valitse kaksi tallennettua ajoa. Aja sama kohde uudelleen, kun polku tai velvoite muuttuu, ja vertaa mikä siirtyi. Piste, hakemistopolut, riippumattomuuden tuntemattomat ja katselmusaukot pysyvät erillään.",
+    compareMoved: "{n} kenttää siirtyi",
+    compareSame: "Mikään vertailtu kenttä ei siirtynyt",
     export: "Vie markdown",
     exportPrint: "Tulosta / PDF",
     delete: "Poista",
@@ -203,7 +207,7 @@ export function ResearchWorkspaceView({ initialId }: { initialId?: string | null
 
   const left = compareA ? getSavedAssessment(compareA) : undefined;
   const right = compareB ? getSavedAssessment(compareB) : undefined;
-  const compareRows = left && right ? buildComparisonRows(left, right) : [];
+  const compareRows = left && right ? buildComparisonRows(left, right, lang) : [];
 
   function openDetail(id: string) {
     setActiveId(id);
@@ -1097,6 +1101,12 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+function compareOptionLabel(item: SavedResearchAssessment): string {
+  const when = item.savedAt.replace("T", " ").slice(0, 16);
+  const power = item.inputs.shared_power ?? "unknown";
+  return `${item.title} · ${when} · power ${power}`;
+}
+
 function ComparePanel({
   items,
   t,
@@ -1154,6 +1164,22 @@ function ComparePanel({
       >
         {t.compareHint}
       </p>
+      {rows.length > 0 && (
+        <p
+          style={{
+            fontFamily: "var(--font-data)",
+            fontSize: 11,
+            color: "var(--text-muted)",
+            letterSpacing: "0.04em",
+            marginBottom: 12,
+          }}
+        >
+          {(() => {
+            const moved = rows.filter((row) => row.a !== row.b).length;
+            return moved === 0 ? t.compareSame : t.compareMoved.replace("{n}", String(moved));
+          })()}
+        </p>
+      )}
 
       {items.length < 2 ? (
         <p style={{ fontFamily: "var(--font-ui)", fontSize: 14, color: "var(--text-dim)" }}>
@@ -1187,7 +1213,7 @@ function ComparePanel({
                 <option value="">{t.none}</option>
                 {items.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {i.title}
+                    {compareOptionLabel(i)}
                   </option>
                 ))}
               </select>
@@ -1212,7 +1238,7 @@ function ComparePanel({
                 <option value="">{t.none}</option>
                 {items.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {i.title}
+                    {compareOptionLabel(i)}
                   </option>
                 ))}
               </select>
@@ -1276,46 +1302,51 @@ function ComparePanel({
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((row) => (
-                    <tr key={row.key}>
-                      <td
-                        style={{
-                          padding: "10px 8px",
-                          borderTop: "1px solid var(--border)",
-                          fontFamily: "var(--font-data)",
-                          fontSize: 10,
-                          color: "var(--text-dim)",
-                          verticalAlign: "top",
-                        }}
-                      >
-                        {lang === "fi" ? row.labelFi : row.labelEn}
-                      </td>
-                      <td
-                        style={{
-                          padding: "10px 8px",
-                          borderTop: "1px solid var(--border)",
-                          fontFamily: "var(--font-ui)",
-                          fontSize: 13,
-                          color: "var(--text)",
-                          verticalAlign: "top",
-                        }}
-                      >
-                        {row.a}
-                      </td>
-                      <td
-                        style={{
-                          padding: "10px 8px",
-                          borderTop: "1px solid var(--border)",
-                          fontFamily: "var(--font-ui)",
-                          fontSize: 13,
-                          color: "var(--text)",
-                          verticalAlign: "top",
-                        }}
-                      >
-                        {row.b}
-                      </td>
-                    </tr>
-                  ))}
+                  {rows.map((row) => {
+                    const moved = row.a !== row.b;
+                    return (
+                      <tr key={row.key}>
+                        <td
+                          style={{
+                            padding: "10px 8px",
+                            borderTop: "1px solid var(--border)",
+                            fontFamily: "var(--font-data)",
+                            fontSize: 10,
+                            color: moved ? "var(--accent-amber)" : "var(--text-dim)",
+                            verticalAlign: "top",
+                          }}
+                        >
+                          {lang === "fi" ? row.labelFi : row.labelEn}
+                        </td>
+                        <td
+                          style={{
+                            padding: "10px 8px",
+                            borderTop: "1px solid var(--border)",
+                            fontFamily: "var(--font-ui)",
+                            fontSize: 13,
+                            color: "var(--text)",
+                            verticalAlign: "top",
+                            backgroundColor: moved ? "rgba(245,184,74,0.08)" : "transparent",
+                          }}
+                        >
+                          {row.a}
+                        </td>
+                        <td
+                          style={{
+                            padding: "10px 8px",
+                            borderTop: "1px solid var(--border)",
+                            fontFamily: "var(--font-ui)",
+                            fontSize: 13,
+                            color: "var(--text)",
+                            verticalAlign: "top",
+                            backgroundColor: moved ? "rgba(245,184,74,0.08)" : "transparent",
+                          }}
+                        >
+                          {row.b}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
