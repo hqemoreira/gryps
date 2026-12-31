@@ -1,14 +1,14 @@
-// Municipality/country lookup for the 33 EXISTING signature_sites coordinates only.
+// Municipality/country lookup for the EXISTING signature_sites / seed coordinates only.
 // This is a hardcoded, public-geographic-fact lookup — confirmed safe (not
 // company-identifying) — and is deliberately scoped to these known sites, not a
 // general-purpose reverse geocoder for arbitrary coordinates.
 //
 // Bittimittari (Traficom) is a FINNISH regulator dataset with zero coverage
-// outside Finland. Of the 33 seed sites, only 11 sit in Finland; 8 are in
-// Sweden, 11 in Norway, 3 in Iceland. Non-Finnish sites get `municipality: null`
-// and rely on terrain-only real-data scoring — this is a real coverage
-// limitation of the confirmed data source, not an oversight.
-export type Country = "FI" | "SE" | "NO" | "IS";
+// outside Finland. Of the 34 seed sites, only 11 sit in Finland; 8 are in
+// Sweden, 11 in Norway, 3 in Iceland, 1 in the Faroe Islands. Non-Finnish sites
+// get `municipality: null` and rely on terrain-only real-data scoring — this is
+// a real coverage limitation of the confirmed data source, not an oversight.
+export type Country = "FI" | "SE" | "NO" | "IS" | "FO";
 
 export const SITE_GEOGRAPHY: Record<string, { municipality: string | null; country: Country }> = {
   "site-01-lapland-harvester-fleet": { municipality: "Sodankylä", country: "FI" },
@@ -44,4 +44,5 @@ export const SITE_GEOGRAPHY: Record<string, { municipality: string | null; count
   "site-31-straumsvik-aluminum-smelter": { municipality: null, country: "IS" },
   "site-32-akureyri-fishing-fleet": { municipality: null, country: "IS" },
   "site-33-vestmannaeyjar-geothermal": { municipality: null, country: "IS" },
+  "site-34-torshavn-maritime": { municipality: null, country: "FO" },
 };

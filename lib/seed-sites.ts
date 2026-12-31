@@ -1,5 +1,5 @@
 // Synthesized Nordic/Arctic sites for the Capacity map / internal portfolio.
-// Public Research Library is curated separately in lib/research-library.ts (8–12 assessments).
+// Public Research Library is curated separately in lib/research-library.ts.
 // Thin Site XX pages remain available at /signatures/[slug] for map/dev but are noindex.
 
 export type SeedSite = {
@@ -344,5 +344,15 @@ export const SEED_SITES: SeedSite[] = [
     autonomy_level: "manual",
     operation_criticality: "standard",
     current_setup: "Iridium Certus, satellite phone backup",
+  },
+  {
+    slug: "site-34-torshavn-maritime",
+    name: "Site 34 — Tórshavn Harbour Coordination",
+    lat: 62.01,
+    lng: -6.77,
+    sector: "maritime",
+    autonomy_level: "remote-operated",
+    operation_criticality: "high",
+    current_setup: "VSAT primary, Iridium backup",
   },
 ];

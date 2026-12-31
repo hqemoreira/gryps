@@ -1,12 +1,13 @@
 /**
  * GRYPS Research Library — curated public assessments (client-safe catalog).
  *
- * Sprint 2 audit of 33 seed sites + 4 homepage examples:
+ * Sprint 2 audit of 34 seed sites + 4 homepage examples:
  *
  * 🟢 Keep / upgrade (in this catalog)
  *   Examples: forestry-mixed, mining-autonomous, maritime-offshore, iceland-autonomous-fleet
  *   Seeds: site-04 Inari forestry, site-07 Lofoten, site-09 Svalbard, site-12 Hammerfest,
- *          site-22 Kittilä, site-25 Jokkmokk, site-31 Straumsvík, site-32 Akureyri
+ *          site-22 Kittilä, site-25 Jokkmokk, site-31 Straumsvík, site-32 Akureyri,
+ *          site-34 Tórshavn
  *
  * 🟡 Potential (kept in DB/map, noindex, not in public library)
  * 🔴 Thin / synthetic (noindex, excluded from sitemap & research nav)
@@ -51,7 +52,7 @@ export type ResearchEntry = {
   evidenceNotes?: ResearchEvidenceNote[];
 };
 
-/** Public research set — aim 8–12 excellent assessments. */
+/** Public research set — curated named assessments. Count is RESEARCH_LIBRARY_COUNT. */
 export const RESEARCH_LIBRARY: ResearchEntry[] = [
   {
     slug: "finnish-arctic-forestry-lapland",
@@ -463,6 +464,41 @@ export const RESEARCH_LIBRARY: ResearchEntry[] = [
         kind: "RESEARCH",
         en: "Extends the maritime research set into Icelandic conditions; not a measured harbour survey.",
         fi: "Laajentaa merellisen tutkimusjoukon islantilaisiin olosuhteisiin — ei mitattu satamamittaus.",
+      },
+      {
+        kind: "DERIVED",
+        en: "Risks and ranked options follow the same deterministic Advisor path as other library maritime seeds.",
+        fi: "Riskit ja sijoitetut vaihtoehdot seuraavat samaa determinististä Advisor-polkua kuin muut merelliset kirjastosiemenet.",
+      },
+    ],
+  },
+  {
+    slug: "faroese-maritime-torshavn",
+    title: "Faroese Maritime — Tórshavn Harbour",
+    titleFi: "Färsaarten merenkulku — Tórshavnin satama",
+    subtitle: "Harbour coordination connectivity resilience assessment",
+    subtitleFi: "Satamakoordinaation yhteysresilienssin tutkimusarvio",
+    vertical: "maritime",
+    region: "nordics",
+    locationLabel: "Tórshavn, Faroe Islands · ~62.0°N",
+    locationLabelFi: "Tórshavn, Färsaaret · ~62.0°N",
+    context:
+      "Remote-operated harbour coordination with VSAT primary and Iridium backup. Names a Faroese pin inside the current research envelope; national measured broadband for the Faroes is out of scope.",
+    contextFi:
+      "Etäohjattu satamakoordinointi VSAT-pääyhteydellä ja Iridium-varalla. Nimeää färsaarelaisen pisteen nykyisen tutkimuskehyksen sisällä; Färsaarten kansallinen mitattu laajakaista on rajattu pois.",
+    source: "seed",
+    sourceId: "site-34-torshavn-maritime",
+    legacySignatureSlug: "site-34-torshavn-maritime",
+    evidenceNotes: [
+      {
+        kind: "MODELLED",
+        en: "VSAT primary + Iridium backup at ~62.0°N — Model v0.4 dual-path maritime composition for the stated inputs.",
+        fi: "VSAT-pääyhteys + Iridium-vara ~62.0°N — mallin v0.4 kaksoispolun merikoostumus annetuille syötteille.",
+      },
+      {
+        kind: "RESEARCH",
+        en: "Seed site with real-region coordinates inside lat 55–85°, lng −30–40°. Traficom Bittimittari does not cover the Faroes. Adjacent weather, if retrieved, is MET Norway Locationforecast — not a Faroese station observation.",
+        fi: "Siemenkohde alueellisesti tosilla koordinaateilla kehyksessä lat 55–85°, lng −30–40°. Traficom Bittimittari ei kata Färsaaria. Viereinen sää, jos haettu, on MET Norway Locationforecast — ei färsaarelainen asemahavainto.",
       },
       {
         kind: "DERIVED",
