@@ -350,7 +350,7 @@ export function buildEvidencePackage(opts: {
       "Provider catalog confidence is a research heuristic, not a measured site availability rate.",
       "Mission priorities re-rank recommendations; they do not change the Signature score.",
       "Optional AI-assisted interpretation may polish wording only — never score, grade, risks, or ranks.",
-      "Coordinates are interpreted within the Nordic / Arctic / Iceland research envelope.",
+      "Coordinates are interpreted within the Nordic / Arctic / Iceland research envelope (lat 55–85°, lng −30–40°). Svalbard is inside; Greenland is mostly outside.",
     ],
     limitations: [
       "Not a substitute for an on-site RF / sky-view survey or professional connectivity engineering.",

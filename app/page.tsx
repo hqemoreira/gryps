@@ -48,6 +48,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { TopChrome } from "@/components/TopChrome";
 import { grypsCopyright } from "@/lib/gryps-copyright";
+import { coordsInNordicEnvelope } from "@/lib/nordic-envelope";
 import { useLang } from "@/lib/use-lang";
 import { PolarAtmosphere } from "@/components/PolarAtmosphere";
 import { HomeOrientation } from "@/components/HomeOrientation";
@@ -217,10 +218,6 @@ function StickyMobileCta({ label, href }: { label: string; href: string }) {
   );
 }
 
-const NORDIC_LAT_MIN = 55;
-const NORDIC_LAT_MAX = 85;
-const NORDIC_LNG_MIN = -30;
-const NORDIC_LNG_MAX = 40;
 const DEFAULT_LAT = String(HERO_DEMO_INPUT.lat);
 const DEFAULT_LNG = String(HERO_DEMO_INPUT.lng);
 
@@ -242,12 +239,6 @@ function inferProvidersFromSetup(setup: string): string[] {
     }
   }
   return ids.length ? ids : [];
-}
-
-function coordsInNordicBounds(lat: number, lng: number): boolean {
-  return (
-    lat >= NORDIC_LAT_MIN && lat <= NORDIC_LAT_MAX && lng >= NORDIC_LNG_MIN && lng <= NORDIC_LNG_MAX
-  );
 }
 
 // ── Advisor form ──────────────────────────────────────────────────────────────
@@ -640,7 +631,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
   const [realData, setRealData] = useState<RealDataEvidence | undefined>(undefined);
   const [useCase, setUseCase] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [boundsError, setBoundsError] = useState("");
+  const [boundsError, setBoundsError] = useState(false);
   const [geoBusy, setGeoBusy] = useState(false);
   const [geoNote, setGeoNote] = useState("");
   const [shareId, setShareId] = useState<string | null>(null);
@@ -715,7 +706,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
       setDepth("abbreviated");
       setRealData(undefined);
       setError("");
-      setBoundsError("");
+      setBoundsError(false);
       setUnlockBanner(null);
     }
 
@@ -874,10 +865,10 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
         setLat(la);
         setLng(ln);
         setGeoBusy(false);
-        if (!coordsInNordicBounds(parseFloat(la), parseFloat(ln))) {
-          setBoundsError(t.boundsHint);
+        if (!coordsInNordicEnvelope(parseFloat(la), parseFloat(ln))) {
+          setBoundsError(true);
         } else {
-          setBoundsError("");
+          setBoundsError(false);
         }
         setGeoNote(
           lang === "fi"
@@ -903,11 +894,11 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
 
     const latNum = lat ? parseFloat(lat) : parseFloat(DEFAULT_LAT);
     const lngNum = lng ? parseFloat(lng) : parseFloat(DEFAULT_LNG);
-    if (!coordsInNordicBounds(latNum, lngNum)) {
-      setBoundsError(t.boundsHint);
+    if (!coordsInNordicEnvelope(latNum, lngNum)) {
+      setBoundsError(true);
       return;
     }
-    setBoundsError("");
+    setBoundsError(false);
 
     const setupStr = providers.length
       ? providersToSetupString(providers)
@@ -1238,8 +1229,8 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
             }}
           >
             {lang === "fi"
-              ? "Sijaintia käytetään vain tähän resilienssiarvioon — ei seurata."
-              : "Location is used only for this resilience assessment — not tracked."}
+              ? "Sijaintia käytetään vain tähän resilienssiarvioon — ei seurata. Tutkimuskehys: lat 55–85°, lng −30–40°. Huippuvuoret kuuluvat kehykseen; Grönlanti jää pääosin sen ulkopuolelle."
+              : "Location is used only for this resilience assessment — not tracked. Research envelope: lat 55–85°, lng −30–40°. Svalbard is in; Greenland is mostly out."}
           </p>
           {geoNote && (
             <p
@@ -1567,7 +1558,7 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
                 marginBottom: 6,
               }}
             >
-              {boundsError || error || unlockBanner}
+              {boundsError ? t.boundsHint : error || unlockBanner}
             </p>
             <p
               style={{
@@ -1579,8 +1570,8 @@ function AdvisorForm({ t, lang }: { t: typeof COPY.en; lang: "en" | "fi" }) {
             >
               {boundsError
                 ? lang === "fi"
-                  ? "Seuraava: siirrä koordinaatit Nordic/Arctic-alueelle ja yritä uudelleen."
-                  : "Next: move coordinates into the Nordic/Arctic bounds and try again."
+                  ? "Seuraava: siirrä koordinaatit tutkimuskehykseen ja yritä uudelleen."
+                  : "Next: move coordinates into the research envelope and try again."
                 : error
                   ? lang === "fi"
                     ? "Seuraava: tarkista syötteet ja paina Generoi uudelleen. Jos virhe toistuu, odota hetki (rajoitus) tai kokeile ilman tekoälytulkintaa."
@@ -2140,7 +2131,8 @@ const COPY = {
     triUnknown: "Unknown",
     triYes: "Yes",
     triNo: "No",
-    boundsHint: "Coordinates must be within Nordic/Arctic bounds (lat 55–85°, lng −30–40°).",
+    boundsHint:
+      "Coordinates must be within the research envelope (lat 55–85°, lng −30–40°). Svalbard is in; Greenland is mostly out.",
     noAccountNote:
       "No account · no email required for the initial Resilience Signature (score, grade, top risks, ranked options). Email is optional — only if you want the longer report.",
     runAdvisor: "Generate Resilience Signature",
@@ -2260,7 +2252,7 @@ const COPY = {
     triYes: "Kyllä",
     triNo: "Ei",
     boundsHint:
-      "Koordinaattien on oltava Pohjoismaiden tai arktisen alueen rajoissa (lat 55–85°, lng −30–40°).",
+      "Koordinaattien on oltava tutkimuskehyksessä (lat 55–85°, lng −30–40°). Huippuvuoret kuuluvat kehykseen; Grönlanti jää pääosin sen ulkopuolelle.",
     noAccountNote:
       "Ei tiliä · ei sähköpostia alustavaan Resilience Signatureen (pisteet, arvosana, pääriskit, sijoitetut vaihtoehdot). Sähköposti on valinnainen — vain jos haluat pidemmän raportin.",
     runAdvisor: "Luo Resilience Signature",

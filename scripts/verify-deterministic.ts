@@ -44,7 +44,12 @@ import {
   localizeSignatureSummary,
   localizeTradeOff,
 } from "../lib/rank-copy";
-import { localizeEvidenceChainSummary, localizeEvidenceLimitation } from "../lib/evidence-copy";
+import {
+  localizeEvidenceAssumption,
+  localizeEvidenceChainSummary,
+  localizeEvidenceLimitation,
+} from "../lib/evidence-copy";
+import { coordsInNordicEnvelope } from "../lib/nordic-envelope";
 import { localizePostureNote } from "../lib/posture-copy";
 import {
   buildComparisonRows,
@@ -473,6 +478,26 @@ if (localizeOptionField("Clear sky-view assumed", "fi") !== "Selkeä taivasnäky
 }
 if (advisorFormSectorLabel("mining", "fi") !== "Kaivostoiminta") {
   throw new Error("Finnish Advisor sector label must localize");
+}
+if (!coordsInNordicEnvelope(67, 26) || !coordsInNordicEnvelope(78.22, 15.65)) {
+  throw new Error("Mining and Svalbard must sit inside the research envelope");
+}
+if (!coordsInNordicEnvelope(70.48, -21.97) || !coordsInNordicEnvelope(62.01, -6.77)) {
+  throw new Error("East Greenland slice and Faroes must sit inside the current envelope");
+}
+if (
+  coordsInNordicEnvelope(64.18, -51.72) ||
+  coordsInNordicEnvelope(999, 26) ||
+  coordsInNordicEnvelope(67, Number.NaN)
+) {
+  throw new Error(
+    "Nuuk, invalid latitude, and non-finite longitude must stay outside the envelope"
+  );
+}
+const envelopeAssumption =
+  "Coordinates are interpreted within the Nordic / Arctic / Iceland research envelope (lat 55–85°, lng −30–40°). Svalbard is inside; Greenland is mostly outside.";
+if (!localizeEvidenceAssumption(envelopeAssumption, "fi").includes("Huippuvuoret")) {
+  throw new Error("Finnish Signature envelope assumption must name Svalbard");
 }
 const researchNav = IA_MODES.flatMap((mode) => mode.items).find(
   (item) => item.href === "/research"

@@ -330,7 +330,7 @@ Product brand is **Reveal** (Orbital G retired). Mimir remains a system glyph on
 
 Canonical product mark: dense **field** with a precise **cut/window**; a second **inner** structure appears in the aperture. Concept **05 Reveal** from Phase 1.5 (`docs/brand/resilience-core-05-reveal.svg`). Brand idea: GRYPS makes hidden connectivity structure visible enough to support better decisions. Flat vector only — no gradients, glow, or 3D.
 
-Variants: Micro (≤24px, enlarged aperture for 16px legibility), Core (default), Display (≥40px). Screen fills use `--mark-g-mid` (field) and `--mark-line-head` (inner). Print: `#0B1220` / `#0B5FBF`.
+Production geometry is Micro Reveal on every surface (nav, footer, print, favicon, OG, avatar): enlarged aperture for 16px legibility. Screen fills use `--mark-g-mid` (field) and `--mark-line-head` (inner). Print: `#0B1220` / `#0B5FBF`. Tiled icons: `#B3D1F8` / `#9FE2FD` on `#070B12`.
 
 On-screen marks pulse the inner aperture bar (~2.4s). Honors `prefers-reduced-motion`. Print stays static. Not trademark-cleared.
 
@@ -408,7 +408,7 @@ When Resend rejects a send (unverified domain / test-mode recipient), `/api/advi
 
 ### Advisor funnel (product)
 
-- Anonymous `/api/advise` returns **abbreviated** result; full `output` JSON stays in `advisor_submissions`.
+- Anonymous `/api/advise` returns **abbreviated** result; full `output` JSON stays in `advisor_submissions`. Form, `/api/advise`, and `/api/environment` share the research envelope lat 55–85°, lng −30–40° (`lib/nordic-envelope.ts`). Svalbard is inside; Greenland is mostly outside.
 - Unlock: `POST /api/advise/unlock` → `notify_requests` row + Resend magic link → `GET /api/notify/verify?token=…` sets `verified_at` / `unlocked_at`.
 - Topics drive `intent`: `unlock` · `notify` · `both` (full_assessment vs reports_launch/monitoring).
 - Soft anonymous budget: client tracks `gryps-anon-runs` for soft UX only; funnel signal uses Vercel Analytics custom events (no email/PII) via `lib/funnel-analytics.ts`.

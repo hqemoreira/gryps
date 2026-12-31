@@ -14,8 +14,8 @@ const ASSUMPTION_FI: Record<string, string> = {
     "Tehtävän prioriteetit sijoittavat suositukset uudelleen; ne eivät muuta Signature-pistettä.",
   "Optional AI-assisted interpretation may polish wording only — never score, grade, risks, or ranks.":
     "Valinnainen tekoälyavusteinen tulkinta voi viimeistellä sanamuotoa — ei koskaan pistettä, arvosanaa, riskejä tai sijoituksia.",
-  "Coordinates are interpreted within the Nordic / Arctic / Iceland research envelope.":
-    "Koordinaatit tulkitaan pohjoismaisen / arktisen / Islannin tutkimuskehyksen sisällä.",
+  "Coordinates are interpreted within the Nordic / Arctic / Iceland research envelope (lat 55–85°, lng −30–40°). Svalbard is inside; Greenland is mostly outside.":
+    "Koordinaatit tulkitaan pohjoismaisen / arktisen / Islannin tutkimuskehyksen sisällä (lat 55–85°, lng −30–40°). Huippuvuoret kuuluvat kehykseen; Grönlanti jää pääosin sen ulkopuolelle.",
 };
 
 const LIMITATION_FI: Record<string, string> = {

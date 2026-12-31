@@ -68,7 +68,7 @@ const COPY = {
       "Clear sky-view and correct antenna installation unless contradicted by separate terrain evidence.",
       "Provider catalog confidence is a research heuristic, not a measured site availability rate.",
       "Optional language-model text may polish the recommendation paragraph only — never numbers or ranks.",
-      "Coordinates are interpreted inside the Nordic / Arctic / Iceland research envelope.",
+      "Coordinates are interpreted inside the Nordic / Arctic / Iceland research envelope (lat 55–85°, lng −30–40°). Svalbard is inside that box. Greenland is mostly west of −30° and stays outside, except a thin east-coast slice.",
     ],
     limitationsH2: "Limitations",
     limitations: [
@@ -186,7 +186,7 @@ const COPY = {
       "Selkeä taivasnäkymä ja oikea antenniasennus, ellei erillinen maastonäyttö toisin osoita.",
       "Toimittajahakemiston luottamus on tutkimusheuristiikka, ei mitattu kohteen saatavuus.",
       "Valinnainen kielimalliteksti voi viimeistellä vain suosituskappaleen — ei koskaan lukuja tai sijoituksia.",
-      "Koordinaatit tulkitaan Pohjoismaiden / arktisen alueen / Islannin tutkimuskehyksessä.",
+      "Koordinaatit tulkitaan Pohjoismaiden / arktisen alueen / Islannin tutkimuskehyksessä (lat 55–85°, lng −30–40°). Huippuvuoret kuuluvat kehykseen. Grönlanti jää pääosin −30°:n länsipuolelle eikä kuulu kehykseen, lukuun ottamatta kapeaa itärannikon kaistaa.",
     ],
     limitationsH2: "Rajoitteet",
     limitations: [
