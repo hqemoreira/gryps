@@ -50,6 +50,8 @@ import {
   localizeEvidenceLimitation,
 } from "../lib/evidence-copy";
 import { coordsInNordicEnvelope } from "../lib/nordic-envelope";
+import { RESEARCH_LIBRARY, getResearchEntry } from "../lib/research-library";
+import { SEED_SITES } from "../lib/seed-sites";
 import { localizePostureNote } from "../lib/posture-copy";
 import {
   buildComparisonRows,
@@ -498,6 +500,38 @@ const envelopeAssumption =
   "Coordinates are interpreted within the Nordic / Arctic / Iceland research envelope (lat 55–85°, lng −30–40°). Svalbard is inside; Greenland is mostly outside.";
 if (!localizeEvidenceAssumption(envelopeAssumption, "fi").includes("Huippuvuoret")) {
   throw new Error("Finnish Signature envelope assumption must name Svalbard");
+}
+const faroesSeed = SEED_SITES.find((site) => site.slug === "site-34-torshavn-maritime");
+const faroesEntry = getResearchEntry("faroese-maritime-torshavn");
+if (
+  !faroesSeed ||
+  !coordsInNordicEnvelope(faroesSeed.lat, faroesSeed.lng) ||
+  faroesEntry?.sourceId !== faroesSeed.slug ||
+  !RESEARCH_LIBRARY.some((entry) => entry.slug === "faroese-maritime-torshavn")
+) {
+  throw new Error("Faroes library assessment must resolve to the Tórshavn seed inside the envelope");
+}
+const faroesScore = scoreSiteSync({
+  site_coordinates: { lat: faroesSeed.lat, lng: faroesSeed.lng },
+  sector: faroesSeed.sector,
+  autonomy_level: faroesSeed.autonomy_level,
+  operation_criticality: faroesSeed.operation_criticality,
+  current_setup: faroesSeed.current_setup,
+});
+const faroesRerun = scoreSiteSync({
+  site_coordinates: { lat: faroesSeed.lat, lng: faroesSeed.lng },
+  sector: faroesSeed.sector,
+  autonomy_level: faroesSeed.autonomy_level,
+  operation_criticality: faroesSeed.operation_criticality,
+  current_setup: faroesSeed.current_setup,
+});
+if (
+  faroesScore.resilience_signature.score !== 83 ||
+  faroesScore.resilience_signature.grade !== "B" ||
+  faroesRerun.resilience_signature.score !== 83 ||
+  faroesRerun.resilience_signature.grade !== "B"
+) {
+  throw new Error("Faroes Tórshavn Signature must stay 83 · B for the stated seed inputs");
 }
 const researchNav = IA_MODES.flatMap((mode) => mode.items).find(
   (item) => item.href === "/research"

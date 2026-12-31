@@ -15,7 +15,7 @@
 - **Legal chrome:** Terms/Privacy at `/terms` and `/privacy` — labeled non-commercial R&D — not multi-section commercial “Legal”.
 - **Monitoring:** versioning fields support future T0/T1 comparison; live drift alerting is **not** productized. No freemium / free-trial CTAs. Prototype line: Research prototype · Non-commercial · Model-based analysis.
 - **Claims:** Confidence = assessment/data-basis confidence (not availability %). Provider orbital notes = reference / model commentary (not SLA). Optional GroqCloud prose must not invent availability %, precise latency SLAs, or live telemetry.
-- **Research Library:** Curated 8–12 named assessments at `/research` — not customer cases. Catalog in `lib/research-library.ts`.
+- **Research Library:** Curated named assessments at `/research` — not customer cases. Catalog in `lib/research-library.ts`. Count is `RESEARCH_LIBRARY_COUNT`.
 - **Language:** Prefer Research / Prototype / Experimental / Assessment / Methodology / Evidence / Scenario / Intelligence. Avoid Buy / Get a quote / For customers / Our solution / Book a consultation / Enterprise plans.
 - **Deferred commercial (internal — do not build now; do not publish as a public checklist):** payments, subscriptions, customer billing, sales CRM, commercial lead capture, customer contracts, paid reports, customer onboarding, team collaboration, commercial API, marketplace, advertising.
 - **SEO:** `Allow: /` + indexed metadata; `Disallow: /signatures/`. Ops loop (not public UI): Search Console + Keyword Planner scripts under `scripts/seo/` → `seo/*.json` → `/knowledge` notes for issue #3.
@@ -83,7 +83,7 @@ See `HOMEPAGE_CONTENT_MOVES` in `lib/ia-nav.ts`.
 - Research & Prototype (`/research-prototype`): public product posture only; `/roadmap` redirects away. Career objectives and personal benefit notes stay out of the product UI.
 - Portfolio case study (`/case-study`); Methodology v0.5 demonstration layer.
 - Research quality docs: `/data-sources`, `/assumptions`, `/limitations`, `/changelog` (Methodology v0.4).
-- Research Library (`/research`): curated 12 named assessments from existing examples + seeds; thin Site XX noindex + removed from sitemap; `/signatures` redirects to `/research`.
+- Research Library (`/research`): curated named assessments from existing examples + seeds, including a Faroese Tórshavn pin inside the current envelope; thin Site XX noindex + removed from sitemap; `/signatures` redirects to `/research`. Map pins include seed sites missing from Neon so a named seed can appear without a manual insert.
 - Map productization (`/map`): Explore Connectivity Intelligence — Region · Vertical · Priority filters; site panel → Generate Resilience Signature (prefill) + Research Library link; no live tracking.
 - Product language + claim hygiene: canonical CTA **Generate Resilience Signature**; confidence ≠ availability; provenance labels on Signature output.
 - Knowledge notes at `/knowledge` (EN+FI, FAQ JSON-LD) seeded from early GSC + issue #3 backlog; `seo:propose` early-stage fallback; weekly GitHub Action `.github/workflows/seo-weekly.yml` (needs `GSC_SERVICE_ACCOUNT_JSON` secret).

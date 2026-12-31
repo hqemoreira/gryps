@@ -79,7 +79,7 @@ function providerChunks(): RetrievalChunk[] {
 }
 
 function researchChunks(): RetrievalChunk[] {
-  return RESEARCH_LIBRARY.slice(0, 12).map((e) => ({
+  return RESEARCH_LIBRARY.map((e) => ({
     id: `research-${e.slug}`,
     title: e.title,
     source: `/research/${e.slug}`,

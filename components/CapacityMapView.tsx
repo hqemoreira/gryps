@@ -590,7 +590,10 @@ export function CapacityMapView({ sites }: { sites: CapacitySiteView[] }) {
                   {[selected.municipality, selected.country].filter(Boolean).join(" · ") ||
                     selected.region}
                   {" · "}
-                  {selected.lat.toFixed(2)}°N · {selected.lng.toFixed(2)}°E
+                  {selected.lat.toFixed(2)}°N ·{" "}
+                  {selected.lng < 0
+                    ? `${Math.abs(selected.lng).toFixed(2)}°W`
+                    : `${selected.lng.toFixed(2)}°E`}
                 </p>
 
                 <div

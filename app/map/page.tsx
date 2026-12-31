@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = {
   title: "Assessed sites on the map | GRYPS",
   description:
-    "Assessed sites, providers and research on a map across Nordic, Arctic, and Icelandic sites. Select a region and vertical, then Generate a Resilience Signature. Research prototype — not live RF.",
+    "Assessed sites, providers and research on a map across Nordic, Arctic, Icelandic, and Faroese sites. Select a region and vertical, then Generate a Resilience Signature. Research prototype — not live RF.",
   alternates: { canonical: "https://gryps.vercel.app/map" },
   openGraph: {
     title: "Assessed sites on the map | GRYPS",
