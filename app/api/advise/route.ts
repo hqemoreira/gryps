@@ -3,6 +3,11 @@ import { scoreSite } from "@/lib/scoring";
 import { abbreviateResult } from "@/lib/abbreviate-result";
 import { normalizePriorities } from "@/lib/advisor-priorities";
 import { ensureAdvisorSchema, getSql } from "@/lib/db-schema";
+import {
+  NORDIC_BOUNDS_ERROR,
+  coordsInNordicEnvelope,
+  parseEnvelopeCoord,
+} from "@/lib/nordic-envelope";
 
 const RATE_LIMIT_MAX = 200;
 // Prototype: generous ceiling so local testing is not blocked. Still caps abuse.
@@ -30,6 +35,13 @@ export async function POST(req: NextRequest) {
   if (!vertical || !autonomy_level || !operation_criticality) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
+
+  const lat = parseEnvelopeCoord(site_coordinates?.lat);
+  const lng = parseEnvelopeCoord(site_coordinates?.lng);
+  if (lat == null || lng == null || !coordsInNordicEnvelope(lat, lng)) {
+    return NextResponse.json({ error: NORDIC_BOUNDS_ERROR }, { status: 400 });
+  }
+  input.site_coordinates = { lat, lng };
 
   if (Array.isArray(providers)) {
     input.providers = providers.filter((p: unknown) => typeof p === "string");
@@ -91,8 +103,6 @@ export async function POST(req: NextRequest) {
   }
 
   // Full output is persisted; abbreviated teaser is returned to the client.
-  const lat = site_coordinates?.lat ?? null;
-  const lng = site_coordinates?.lng ?? null;
   let submissionId: number | null = null;
   try {
     const rows = await sql`

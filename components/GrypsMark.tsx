@@ -9,11 +9,10 @@ export type GrypsMarkVariant = "micro" | "core" | "display";
 
 type MarkTone = "screen" | "print";
 
-function resolveVariant(size: number, variant?: GrypsMarkVariant): GrypsMarkVariant {
+/** Production surfaces share Micro Reveal so nav, print, favicon, and OG match. */
+function resolveVariant(_size: number, variant?: GrypsMarkVariant): GrypsMarkVariant {
   if (variant) return variant;
-  if (size <= 24) return "micro";
-  if (size >= 40) return "display";
-  return "core";
+  return "micro";
 }
 
 /** Square artboard — favicon / OG / nav share one viewBox. */
@@ -65,8 +64,6 @@ export const MARK_PALETTE = {
   innerLight: "#0B7680",
   print: "#0B1220",
   printInner: "#0B5FBF",
-  ogField: "#9EB6D4",
-  ogInner: "#5EC8F0",
   tile: "#070B12",
 } as const;
 
@@ -134,7 +131,7 @@ function GrypsMarkPrint({ size = 24 }: { size?: number }) {
       aria-hidden="true"
       style={{ display: "block", flexShrink: 0 }}
     >
-      <RevealMark variant="core" tone="print" animate={false} />
+      <RevealMark variant="micro" tone="print" animate={false} />
     </svg>
   );
 }
@@ -160,13 +157,12 @@ export function GrypsPrintBrand({ subtitle = "Connectivity resilience" }: { subt
  * Satori-safe: solid fills only.
  */
 export function GrypsIconSvg({ size = 24, bg = "#070B12" }: { size?: number; bg?: string }) {
-  const v: GrypsMarkVariant = size <= 40 ? "micro" : "core";
   const p = MARK_PALETTE;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${ARTBOARD} ${ARTBOARD}`} fill="none">
       <rect x="0" y="0" width={ARTBOARD} height={ARTBOARD} rx={ARTBOARD * 0.18} fill={bg} />
-      <path d={revealCompound(v)} fill={p.ogField} fillRule="evenodd" />
-      <path d={revealInner(v)} fill={p.ogInner} />
+      <path d={revealCompound("micro")} fill={p.field} fillRule="evenodd" />
+      <path d={revealInner("micro")} fill={p.inner} />
     </svg>
   );
 }

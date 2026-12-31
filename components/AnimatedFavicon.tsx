@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { ARTBOARD, MARK_PALETTE, revealCompound, revealInner } from "@/components/GrypsMark";
+import { MARK_PALETTE, revealCompound, revealInner } from "@/components/GrypsMark";
 
 /**
  * Browser-tab pulse for the Reveal inner bar.
@@ -31,8 +31,6 @@ export function AnimatedFavicon() {
 
     const fieldPath = new Path2D(revealCompound("micro"));
     const innerPath = new Path2D(revealInner("micro"));
-    const scale = 26 / ARTBOARD;
-    const off = 3;
 
     function roundRect(x: number, y: number, w: number, h: number, r: number) {
       drawCtx.beginPath();
@@ -62,10 +60,9 @@ export function AnimatedFavicon() {
       drawCtx.globalAlpha = 1;
       drawCtx.clearRect(0, 0, 32, 32);
       drawCtx.fillStyle = MARK_PALETTE.tile;
-      roundRect(0, 0, 32, 32, 6);
+      roundRect(0, 0, 32, 32, 5.8);
       drawCtx.fill();
 
-      drawCtx.setTransform(scale, 0, 0, scale, off, off);
       drawCtx.fillStyle = MARK_PALETTE.field;
       drawCtx.fill(fieldPath, "evenodd");
       drawCtx.globalAlpha = innerAlpha;

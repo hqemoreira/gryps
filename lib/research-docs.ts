@@ -258,8 +258,8 @@ export const RESEARCH_ASSUMPTIONS: AssumptionItem[] = [
     fi: "Toimittajahakemiston luottamus on tutkimusheuristiikka, ei mitattu kohteen saatavuus tai SLA.",
   },
   {
-    en: "Coordinates are interpreted inside the Nordic / Arctic / Iceland research envelope (approximately lat 55–85°, lng −30–40°).",
-    fi: "Koordinaatit tulkitaan Pohjoismaiden / arktisen alueen / Islannin tutkimuskehyksessä (noin lat 55–85°, lng −30–40°).",
+    en: "Coordinates are interpreted inside the Nordic / Arctic / Iceland research envelope (lat 55–85°, lng −30–40°). Svalbard is inside that box. Greenland is mostly west of −30° and stays outside, except a thin east-coast slice.",
+    fi: "Koordinaatit tulkitaan Pohjoismaiden / arktisen alueen / Islannin tutkimuskehyksessä (lat 55–85°, lng −30–40°). Huippuvuoret kuuluvat kehykseen. Grönlanti jää pääosin −30°:n länsipuolelle eikä kuulu kehykseen, lukuun ottamatta kapeaa itärannikon kaistaa.",
   },
   {
     en: "Mission priorities re-rank recommendations only; they do not change the Signature score.",
