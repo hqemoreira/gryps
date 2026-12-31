@@ -509,7 +509,9 @@ if (
   faroesEntry?.sourceId !== faroesSeed.slug ||
   !RESEARCH_LIBRARY.some((entry) => entry.slug === "faroese-maritime-torshavn")
 ) {
-  throw new Error("Faroes library assessment must resolve to the Tórshavn seed inside the envelope");
+  throw new Error(
+    "Faroes library assessment must resolve to the Tórshavn seed inside the envelope"
+  );
 }
 const faroesScore = scoreSiteSync({
   site_coordinates: { lat: faroesSeed.lat, lng: faroesSeed.lng },
